@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import type { SessionUser } from '@/lib/api-client'
 
 export type PortalPage =
+  | 'landing'
+  | 'login'
   | 'dashboard'
   | 'new-quote'
   | 'quotes'
@@ -29,11 +31,11 @@ export interface AppState {
 
 export const useAppStore = create<AppState>((set) => ({
   user: null,
-  page: 'dashboard',
+  page: 'landing',
   activeId: null,
   authChecked: false,
   setUser: (user) => set({ user }),
   setAuthChecked: () => set({ authChecked: true }),
   navigate: (page, id) => set({ page, activeId: id ?? null }),
-  reset: () => set({ user: null, page: 'dashboard', activeId: null }),
+  reset: () => set({ user: null, page: 'landing', activeId: null }),
 }))

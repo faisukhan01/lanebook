@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Anton, Archivo, Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -13,10 +13,29 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jbMono = JetBrains_Mono({
+  variable: "--font-jbmono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Lanebook — Freight Operations Platform",
   description:
-    "Freight/TMS operations platform: quote, booking, rate confirmation, GPS tracking and proof of delivery — one auditable system of record for customers, carriers and ops.",
+    "Lanebook runs quoting, booking, carrier tendering, live GPS tracking and proof of delivery as one auditable network under one accountable team.",
   keywords: ["Lanebook", "TMS", "freight", "logistics", "carrier portal", "shipment tracking"],
   authors: [{ name: "Faisal Arslan Khan" }],
 };
@@ -29,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} ${archivo.variable} ${jbMono.variable} antialiased bg-background text-foreground`}
       >
         {children}
         <Toaster />

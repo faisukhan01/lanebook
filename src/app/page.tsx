@@ -13,13 +13,14 @@ import {
   CustomerShipments,
   ShipmentDetailView,
 } from '@/components/lanebook/customer-portal'
+import { LandingPage } from '@/components/lanebook/landing'
 import { LoginView } from '@/components/lanebook/login-view'
 import { api, type SessionUser } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { Toaster } from '@/components/ui/sonner'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -103,6 +104,11 @@ function SessionGate() {
     staleTime: Infinity,
   })
 
+  // reset scroll when switching between public views (landing / login / apply)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page, user?.id])
+
   if (!authChecked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
@@ -115,6 +121,7 @@ function SessionGate() {
   }
 
   if (!user) {
+    if (page === 'landing') return <LandingPage />
     return page === 'apply-carrier' ? <CarrierApplyView /> : <LoginView />
   }
 

@@ -69,6 +69,13 @@ export function LoginView() {
             <p className="text-lg font-semibold tracking-tight text-white">Lanebook</p>
             <p className="text-xs text-stone-400">Freight Operations Platform</p>
           </div>
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="ml-auto rounded-full border border-stone-800 px-3.5 py-1.5 text-xs font-medium text-stone-400 transition-colors hover:border-amber-300/50 hover:text-amber-400"
+          >
+            ← Back to site
+          </button>
         </div>
 
         <div className="relative max-w-md">
@@ -110,6 +117,14 @@ export function LoginView() {
 
           <h2 className="text-xl font-semibold tracking-tight text-stone-900">Sign in to your portal</h2>
           <p className="mt-1 text-sm text-stone-500">Customer, carrier and operations consoles.</p>
+
+          <button
+            type="button"
+            onClick={() => navigate('landing')}
+            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-stone-500 transition-colors hover:text-amber-600 lg:hidden"
+          >
+            ← Back to site
+          </button>
 
           <form onSubmit={submit} className="mt-8 space-y-4">
             <div className="space-y-1.5">

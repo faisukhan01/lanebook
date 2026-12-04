@@ -63,3 +63,4 @@ server.log
 /tests/
 /db/
 Caddyfile
+tool-results/
