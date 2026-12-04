@@ -25,7 +25,8 @@
 
 ## 3. Build state
 
-### DONE — Slice 1 (quote-to-booking core) ✅ verified working
+### DONE — Slice 1 (quote-to-booking core) ✅ browser-verified end-to-end
+- **Verification (agent-browser, Dec 2026 session):** login (customer+admin), customer dashboard stats from Neon, shipment detail (7-step stepper, SVG GPS route map, audit timeline), admin KPI overview, quote pricing with live margin preview (25.5% · $600), quote issued, lifecycle advance BOOKED→DISPATCHED via UI, mobile viewport responsive, zero console/runtime errors, curl-tested golden path (submit → price → accept → engine notifications delivered).
 - Prisma schema (full domain: users, customers, carriers, documents, quotes, shipments, events, pings, docs/extraction, rate confirmations, Job/Outbox engine tables, notifications, audit, idempotency) — **pushed to Neon**
 - Seed: 3 demo accounts, 3 quotes, 3 shipments (one IN_TRANSIT with GPS ping history), notifications. `bun run db:seed` (idempotent)
 - Auth: JWT httpOnly cookie sessions (`src/lib/auth/`), bcrypt, RBAC helpers (`requireRole`), audit log writes
