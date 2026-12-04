@@ -51,6 +51,14 @@ interface ShipmentRow {
   commodity: string
   customerRate: string
   createdAt: string
+  openRateCon: { id: string; number: string; status: string; rate: string; carrierId: string } | null
+}
+
+interface CarrierOption {
+  id: string
+  legalName: string
+  mcNumber: string
+  status: string
 }
 
 interface Overview {
@@ -63,7 +71,7 @@ interface Overview {
 }
 
 const NEXT_STATUSES: Record<string, Array<{ value: string; label: string }>> = {
-  BOOKED: [{ value: 'DISPATCHED', label: 'Dispatch to carrier' }, { value: 'CANCELLED', label: 'Cancel shipment' }],
+  BOOKED: [{ value: 'CANCELLED', label: 'Cancel shipment' }],
   DISPATCHED: [{ value: 'PICKED_UP', label: 'Confirm pickup' }],
   PICKED_UP: [{ value: 'IN_TRANSIT', label: 'Mark in transit' }],
   IN_TRANSIT: [{ value: 'AT_DELIVERY', label: 'Arrived at delivery' }],
@@ -153,8 +161,8 @@ export function AdminOverview() {
             <Button variant="outline" className="justify-start" onClick={() => navigate('shipments')}>
               <Truck className="h-4 w-4 text-amber-600" /> Manage shipments
             </Button>
-            <Button variant="outline" className="justify-start" disabled>
-              <Boxes className="h-4 w-4 text-stone-400" /> Carrier onboarding — Slice 2
+            <Button variant="outline" className="justify-start" onClick={() => navigate('carriers')}>
+              <Boxes className="h-4 w-4 text-amber-600" /> Carrier onboarding ({data.carriers.pending} pending)
             </Button>
           </CardContent>
         </Card>
@@ -348,10 +356,38 @@ export function AdminShipments() {
   const [advanceFor, setAdvanceFor] = useState<ShipmentRow | null>(null)
   const [nextStatus, setNextStatus] = useState('')
   const [reason, setReason] = useState('')
+  const [tenderFor, setTenderFor] = useState<ShipmentRow | null>(null)
+  const [tenderCarrier, setTenderCarrier] = useState('')
+  const [tenderRate, setTenderRate] = useState('')
 
   const { data: shipments, isLoading } = useQuery({
     queryKey: ['shipments'],
     queryFn: () => api<ShipmentRow[]>('/shipments'),
+  })
+
+  const { data: carriers } = useQuery({
+    queryKey: ['admin-carriers'],
+    queryFn: () => api<CarrierOption[]>('/admin/carriers'),
+    enabled: !!tenderFor,
+  })
+
+  const approvedCarriers = useMemo(() => (carriers ?? []).filter((c) => c.status === 'APPROVED'), [carriers])
+
+  const tender = useMutation({
+    mutationFn: () =>
+      api(`/shipments/${tenderFor!.id}/rate-confirmations`, {
+        method: 'POST',
+        json: { carrierId: tenderCarrier, rate: Number(tenderRate), send: true },
+      }),
+    onSuccess: () => {
+      toast.success(`${tenderFor!.number} tendered — carrier notified`)
+      setTenderFor(null)
+      setTenderCarrier('')
+      setTenderRate('')
+      qc.invalidateQueries({ queryKey: ['shipments'] })
+      qc.invalidateQueries({ queryKey: ['rate-confirms'] })
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Tender failed'),
   })
 
   const advance = useMutation({
@@ -376,6 +412,12 @@ export function AdminShipments() {
     const options = NEXT_STATUSES[s.status] ?? []
     setNextStatus(options[0]?.value ?? '')
     setReason('')
+  }
+
+  const openTender = (s: ShipmentRow) => {
+    setTenderFor(s)
+    setTenderCarrier('')
+    setTenderRate('')
   }
 
   return (
@@ -404,6 +446,8 @@ export function AdminShipments() {
                         <StatusBadge status={s.status} />
                         <Badge variant="outline" className="border-stone-200 text-stone-600">{s.customer}</Badge>
                         {s.carrier && <Badge variant="outline" className="border-stone-200 text-stone-600">{s.carrier}</Badge>}
+                        {s.openRateCon?.status === 'SENT' && <StatusBadge status="SENT" kind="rateconf" />}
+                        {s.openRateCon?.status === 'DRAFT' && <StatusBadge status="DRAFT" kind="rateconf" />}
                       </div>
                       <RouteLine className="mt-1.5" origin={`${s.origin.city}, ${s.origin.state}`} destination={`${s.destination.city}, ${s.destination.state}`} />
                       <p className="mt-1 text-xs text-stone-500">
@@ -414,6 +458,11 @@ export function AdminShipments() {
                       <Button size="sm" variant="outline" onClick={() => navigate('shipment-detail', s.id)}>
                         Detail
                       </Button>
+                      {s.status === 'BOOKED' && !s.openRateCon && (
+                        <Button size="sm" variant="outline" className="border-amber-300 text-amber-800 hover:bg-amber-50" onClick={() => openTender(s)}>
+                          Tender
+                        </Button>
+                      )}
                       {!terminal && (
                         <Button size="sm" className="bg-amber-600 text-white hover:bg-amber-700" onClick={() => openAdvance(s)}>
                           Advance
@@ -477,21 +526,63 @@ export function AdminShipments() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
-  )
-}
 
-// ── Carriers (Slice 2 placeholder) ───────────────────────────
-
-export function AdminCarriers() {
-  return (
-    <div className="space-y-6">
-      <PageHeader title="Carrier Network" description="Onboarding, document approval and compliance tracking." />
-      <EmptyState
-        title="Carrier portal ships in Slice 2"
-        description="Profiles, document upload with expiry tracking, and the approval workflow — the next milestone of the build."
-        icon={Boxes}
-      />
+      {/* Tender dialog */}
+      <Dialog open={!!tenderFor} onOpenChange={(open) => !open && setTenderFor(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Tender {tenderFor?.number}</DialogTitle>
+            <DialogDescription>
+              Send a rate confirmation to an approved carrier — they accept or decline from their portal.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="space-y-1.5">
+              <Label>Carrier</Label>
+              <Select value={tenderCarrier} onValueChange={setTenderCarrier}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select approved carrier" />
+                </SelectTrigger>
+                <SelectContent>
+                  {approvedCarriers.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.legalName} · MC {c.mcNumber}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {approvedCarriers.length === 0 && (
+                <p className="text-xs text-amber-700">No approved carriers — approve an application in the Carrier Network page first.</p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Carrier rate ($)</Label>
+              <Input type="number" min={0} placeholder="1850" value={tenderRate} onChange={(e) => setTenderRate(e.target.value)} />
+              {tenderFor && Number(tenderRate) > 0 && (
+                <p className="text-xs text-stone-500">
+                  Customer pays {fmtMoney(tenderFor.customerRate)} · margin{' '}
+                  <span className="font-medium text-stone-700">
+                    {((((Number(tenderFor.customerRate) - Number(tenderRate)) / Number(tenderFor.customerRate)) * 100) || 0).toFixed(1)}%
+                  </span>
+                </p>
+              )}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTenderFor(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => tender.mutate()}
+              disabled={tender.isPending || !tenderCarrier || !Number(tenderRate)}
+              className="bg-amber-600 text-white hover:bg-amber-700"
+            >
+              {tender.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Send rate con
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
-import { AdminCarriers, AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
+import { AdminCarriers } from '@/components/lanebook/admin-carriers'
+import { AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
 import { AppShell } from '@/components/lanebook/app-shell'
 import { CarrierApplyView } from '@/components/lanebook/carrier-apply'
 import { CarrierDocuments, CarrierLoads, CarrierRateInbox } from '@/components/lanebook/carrier-portal'

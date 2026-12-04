@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator'
 import { api, type SessionUser } from '@/lib/api-client'
 import { useAppStore, type PortalPage } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Boxes, Bell, FileText, LayoutDashboard, Loader2, LogOut, MapPinned, PlusCircle, ScrollText, Truck } from 'lucide-react'
+import { Boxes, Bell, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, ScrollText, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LucideIcon } from 'lucide-react'
 
@@ -32,7 +32,7 @@ const NAV: Record<SessionUser['role'], NavItem[]> = {
     { page: 'overview', label: 'Overview', icon: LayoutDashboard },
     { page: 'quote-queue', label: 'Quote Queue', icon: ScrollText },
     { page: 'shipments', label: 'Shipments', icon: Truck },
-    { page: 'carriers', label: 'Carriers', icon: Boxes, badge: 'Soon' },
+    { page: 'carriers', label: 'Carriers', icon: Boxes },
   ],
   CUSTOMER: [
     { page: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -42,7 +42,8 @@ const NAV: Record<SessionUser['role'], NavItem[]> = {
   ],
   CARRIER: [
     { page: 'loads', label: 'My Loads', icon: Truck },
-    { page: 'shipments', label: 'Documents', icon: FileText, badge: 'Soon' },
+    { page: 'rate-inbox', label: 'Rate Inbox', icon: Mail },
+    { page: 'carrier-docs', label: 'Documents', icon: FileText },
   ],
 }
 
@@ -56,6 +57,8 @@ const PAGE_TITLES: Record<PortalPage, string> = {
   'quote-queue': 'Quote Queue',
   carriers: 'Carrier Network',
   loads: 'My Loads',
+  'rate-inbox': 'Rate Inbox',
+  'carrier-docs': 'Compliance Documents',
 }
 
 interface NotificationRow {
