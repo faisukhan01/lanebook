@@ -35,8 +35,11 @@ import {
   FileText,
   Loader2,
   MapPin,
+  Navigation,
   Package,
   PlusCircle,
+  RadioTower,
+  Square,
   Truck,
   XCircle,
 } from 'lucide-react'
@@ -597,6 +600,7 @@ interface ShipmentDetail {
 
 export function ShipmentDetailView({ id }: { id: string }) {
   const navigate = useAppStore((s) => s.navigate)
+  const userRole = useAppStore((s) => s.user?.role)
   const { data: shipment, isLoading } = useQuery({
     queryKey: ['shipment', id],
     queryFn: () => api<ShipmentDetail>(`/shipments/${id}`),
@@ -608,7 +612,8 @@ export function ShipmentDetailView({ id }: { id: string }) {
 
   const cancelled = shipment.status === 'CANCELLED'
   const currentIdx = STEPS.indexOf(shipment.status as (typeof STEPS)[number])
-  const isCustomer = useAppStore.getState().user?.role === 'CUSTOMER'
+  const isCustomer = userRole === 'CUSTOMER'
+  const isAdmin = userRole === 'ADMIN'
 
   return (
     <div className="space-y-6">
@@ -668,6 +673,15 @@ export function ShipmentDetailView({ id }: { id: string }) {
           </CardHeader>
           <CardContent className="pt-0">
             <RouteMap pings={shipment.pings} originLabel={`${shipment.origin.city}, ${shipment.origin.state}`} destLabel={`${shipment.destination.city}, ${shipment.destination.state}`} />
+            {isAdmin && !cancelled && (
+              <DeviceSimulatorControls
+                shipmentId={shipment.id}
+                shipmentNumber={shipment.number}
+                status={shipment.status}
+                origin={{ city: shipment.origin.city, state: shipment.origin.state }}
+                dest={{ city: shipment.destination.city, state: shipment.destination.state }}
+              />
+            )}
           </CardContent>
         </Card>
 
@@ -802,6 +816,93 @@ function RouteMap({ pings, originLabel, destLabel }: { pings: ShipmentDetail['pi
           GPS FEED · {pings.length} PINGS · IDEMPOTENT INGESTION
         </text>
       </svg>
+    </div>
+  )
+}
+
+// ── Device simulator controls (admin demo tool) ──────────────
+
+function DeviceSimulatorControls({
+  shipmentId,
+  shipmentNumber,
+  status,
+  origin,
+  dest,
+}: {
+  shipmentId: string
+  shipmentNumber: string
+  status: string
+  origin: { city: string; state: string }
+  dest: { city: string; state: string }
+}) {
+  const qc = useQueryClient()
+  const [simRunning, setSimRunning] = useState(false)
+
+  const simulatePing = useMutation({
+    mutationFn: () => api(`/admin/shipments/${shipmentId}/simulate-ping`, { method: 'POST' }),
+    onSuccess: () => {
+      toast.success('Device ping ingested — position updated')
+      qc.invalidateQueries({ queryKey: ['shipment', shipmentId] })
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Ping simulation failed'),
+  })
+
+  const startSim = useMutation({
+    mutationFn: () =>
+      api('/simulate', {
+        method: 'POST',
+        body: JSON.stringify({
+          shipmentNumber,
+          originCity: origin.city,
+          originState: origin.state,
+          destCity: dest.city,
+          destState: dest.state,
+          intervalSec: 8,
+          maxSteps: 12,
+        }),
+        port: 3031,
+      }),
+    onSuccess: () => {
+      setSimRunning(true)
+      toast.success('Live device simulation started — pings every 8s')
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Could not reach the device gateway'),
+  })
+
+  const stopSim = useMutation({
+    mutationFn: () => api('/stop', { method: 'POST', body: JSON.stringify({ shipmentNumber }), port: 3031 }),
+    onSuccess: () => {
+      setSimRunning(false)
+      toast.success('Simulation stopped')
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Could not reach the device gateway'),
+  })
+
+  const routeEligible = status !== 'BOOKED' && status !== 'CANCELLED' && status !== 'POD_RECEIVED'
+
+  if (!routeEligible) return null
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-stone-300 bg-stone-50 px-3 py-2.5">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
+        <RadioTower className="h-3.5 w-3.5 text-amber-600" /> Device gateway (dev)
+      </span>
+      <div className="ml-auto flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="h-8" disabled={simulatePing.isPending} onClick={() => simulatePing.mutate()}>
+          {simulatePing.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Navigation className="mr-1.5 h-3.5 w-3.5" />}
+          Simulate ping
+        </Button>
+        {simRunning ? (
+          <Button size="sm" variant="outline" className="h-8 text-red-600 hover:bg-red-50" disabled={stopSim.isPending} onClick={() => stopSim.mutate()}>
+            <Square className="mr-1.5 h-3 w-3" /> Stop simulation
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" className="h-8" disabled={startSim.isPending} onClick={() => startSim.mutate()}>
+            {startSim.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Navigation className="mr-1.5 h-3.5 w-3.5" />}
+            Start live simulation
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

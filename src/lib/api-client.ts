@@ -12,10 +12,22 @@ export class ApiClientError extends Error {
 /**
  * Typed fetch wrapper for the Lanebook REST API.
  * Unwraps the { data, meta } envelope and normalizes errors.
+ *
+ * `port` targets a local mini-service through the dev gateway
+ * (relative URLs only — the gateway rewrites via ?XTransformPort).
  */
-export async function api<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
-  const { json, ...rest } = init ?? {}
-  const res = await fetch(`/api/v1${path}`, {
+export async function api<T>(path: string, init?: RequestInit & { json?: unknown; port?: number }): Promise<T> {
+  const { json, port, ...rest } = init ?? {}
+
+  let url: string
+  if (port) {
+    const separator = path.includes('?') ? '&' : '?'
+    url = `${path}${separator}XTransformPort=${port}`
+  } else {
+    url = `/api/v1${path}`
+  }
+
+  const res = await fetch(url, {
     ...rest,
     credentials: 'same-origin',
     headers: {

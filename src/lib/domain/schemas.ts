@@ -88,6 +88,45 @@ export const rateConfDeclineSchema = z.object({
   reason: z.string().min(3).max(500),
 })
 
+// ── Tracking webhook (inbound GPS ingest) ──────────────────────
+
+const trackingEventSchema = z.object({
+  eventId: z.string().min(6).max(120),
+  shipmentNumber: z.string().min(3).max(40),
+  deviceId: z.string().min(1).max(80),
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  speedKph: z.coerce.number().min(0).max(200).optional(),
+  headingDeg: z.coerce.number().min(0).max(360).optional(),
+  seq: z.coerce.number().int().min(0).optional(),
+  recordedAt: z.string().datetime({ offset: true }).or(z.string().datetime()).optional(),
+})
+
+export const trackingIngestSchema = z.object({
+  events: z.array(trackingEventSchema).min(1).max(100),
+})
+
+// ── Outbound webhook endpoints ─────────────────────────────────
+
+export const webhookEndpointCreateSchema = z.object({
+  label: z.string().min(2).max(120),
+  url: z.string().url().refine((u) => u.startsWith('http://') || u.startsWith('https://'), 'URL must be http(s)'),
+  events: z.array(z.enum(['tracking.ping', 'shipment.status.changed', 'shipment.created', 'rate.accepted', '*'])).min(1),
+  active: z.boolean().optional(),
+})
+
+export const webhookEndpointUpdateSchema = z.object({
+  label: z.string().min(2).max(120).optional(),
+  url: z
+    .string()
+    .url()
+    .refine((u) => u.startsWith('http://') || u.startsWith('https://'), 'URL must be http(s)')
+    .optional(),
+  events: z.array(z.enum(['tracking.ping', 'shipment.status.changed', 'shipment.created', 'rate.accepted', '*'])).min(1).optional(),
+  active: z.boolean().optional(),
+  rotateSecret: z.boolean().optional(),
+})
+
 export type CarrierApplyInput = z.infer<typeof carrierApplySchema>
 export type AddressInput = z.infer<typeof addressSchema>
 export type QuoteSubmitInput = z.infer<typeof quoteSubmitSchema>

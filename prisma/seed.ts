@@ -25,6 +25,7 @@ async function main() {
     console.log('Core seed skipped — demo data already present.')
   }
   await ensureSlice2()
+  await ensureSlice3()
 }
 
 async function seedCore() {
@@ -360,6 +361,30 @@ async function ensureSlice2() {
   })
 
   console.log('Slice 2 seed ensured: pending carrier application with documents, rate con history, tender demo load.')
+}
+
+/**
+ * Slice 3: outbound webhook demo — a customer subscription pointing at the
+ * local receiver (mini-services/gps-simulator :3031). The secret matches the
+ * receiver's DEMO_RECEIVER_SECRET so deliveries verify end-to-end in demos.
+ */
+async function ensureSlice3() {
+  await db.webhookEndpoint.upsert({
+    where: { id: 'seed-endpoint-meridian' },
+    create: {
+      id: 'seed-endpoint-meridian',
+      label: 'Meridian Foods — live tracking feed',
+      url: 'http://localhost:3031/webhook-receiver',
+      secret: 'whsec_demo_receiver_9f3ac2b1',
+      events: ['tracking.ping', 'shipment.status.changed'],
+      active: true,
+    },
+    update: {
+      url: 'http://localhost:3031/webhook-receiver',
+      active: true,
+    },
+  })
+  console.log('Slice 3 seed ensured: demo webhook endpoint for the tracking feed.')
 }
 
 main()

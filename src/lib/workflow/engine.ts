@@ -33,16 +33,26 @@ export async function enqueue(params: {
   maxAttempts?: number
   idempotencyKey?: string
 }) {
-  return db.job.create({
-    data: {
-      type: params.type,
-      payload: params.payload as never,
-      priority: params.priority ?? 5,
-      runAt: params.runAt ?? new Date(),
-      maxAttempts: params.maxAttempts ?? 5,
-      idempotencyKey: params.idempotencyKey,
-    },
-  })
+  try {
+    return await db.job.create({
+      data: {
+        type: params.type,
+        payload: params.payload as never,
+        priority: params.priority ?? 5,
+        runAt: params.runAt ?? new Date(),
+        maxAttempts: params.maxAttempts ?? 5,
+        idempotencyKey: params.idempotencyKey,
+      },
+    })
+  } catch (error) {
+    // Idempotent enqueue: a duplicate key means the job already exists
+    // (e.g. daily scan re-scheduled by a previous boot) — return the winner.
+    const code = (error as { code?: string })?.code
+    if (code === 'P2002' && params.idempotencyKey) {
+      return db.job.findUniqueOrThrow({ where: { idempotencyKey: params.idempotencyKey } })
+    }
+    throw error
+  }
 }
 
 function backoffMs(attempt: number) {

@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { registerHandler, enqueue } from '@/lib/workflow/engine'
 import { processJobs, processOutbox } from '@/lib/workflow/engine'
+import { outboundDeliveryHeaders } from '@/lib/webhooks/signing'
 
 /**
  * Workflow engine bootstrap.
@@ -41,6 +42,72 @@ export function startEngine() {
     if (rows.length === 0) throw new Error('notification.send resolved to zero recipients')
 
     await db.notification.createMany({ data: rows })
+  })
+
+  /**
+   * Outbound webhook delivery: POST the signed payload to a subscribed
+   * endpoint. Retries/backoff are provided by the engine (8 attempts,
+   * exponential with jitter); after exhaustion the delivery is dead-lettered
+   * so ops can inspect and replay it from the admin console.
+   */
+  registerHandler('webhook.deliver', async (payload, job) => {
+    const deliveryId = String(payload.deliveryId ?? '')
+    const delivery = await db.webhookDelivery.findUnique({
+      where: { id: deliveryId },
+      include: { endpoint: { select: { id: true, url: true, secret: true, active: true, label: true } } },
+    })
+    if (!delivery) throw new Error(`webhook.deliver: delivery ${deliveryId} not found`)
+
+    if (!delivery.endpoint.active) {
+      await db.webhookDelivery.update({
+        where: { id: delivery.id },
+        data: { status: 'DEAD', lastError: 'Endpoint deactivated', attempts: { increment: 0 } },
+      })
+      return
+    }
+
+    const body = JSON.stringify(delivery.payload)
+    const headers = outboundDeliveryHeaders({
+      secret: delivery.endpoint.secret,
+      body,
+      eventType: delivery.eventType,
+      deliveryId: delivery.id,
+    })
+
+    try {
+      const response = await fetch(delivery.endpoint.url, {
+        method: 'POST',
+        headers,
+        body,
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) {
+        throw new Error(`Endpoint responded ${response.status} ${response.statusText}`)
+      }
+      await db.webhookDelivery.update({
+        where: { id: delivery.id },
+        data: {
+          status: 'DELIVERED',
+          responseStatus: response.status,
+          lastError: null,
+          deliveredAt: new Date(),
+          attempts: { increment: 1 },
+        },
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      const exhausted = job.attempts >= job.maxAttempts
+      await db.webhookDelivery.update({
+        where: { id: delivery.id },
+        data: {
+          status: exhausted ? 'DEAD' : 'PENDING',
+          lastError: message.slice(0, 300),
+          responseStatus: null,
+          attempts: { increment: 1 },
+        },
+      })
+      throw error
+    }
   })
 
   /**
@@ -87,11 +154,11 @@ export function startEngine() {
   })
 
   // Seed today's scan on boot; the tick picks it up within seconds.
-  void enqueue({
+  enqueue({
     type: 'insurance.expiryScan',
     payload: {},
     idempotencyKey: `insurance-scan:${dayKey(new Date())}`,
-  })
+  }).catch((error) => console.error('[lanebook:engine] boot scan enqueue failed', error))
 
   const tick = async () => {
     try {

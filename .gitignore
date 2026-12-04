@@ -54,7 +54,8 @@ server.log
 /skills/
 # Lanebook repo hygiene — sandbox-local infrastructure
 /examples/
-/mini-services/
+/mini-services/*
+!/mini-services/gps-simulator/
 /.zscripts/
 /skills/
 /download/

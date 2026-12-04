@@ -280,6 +280,7 @@ model TrackingPing {
   lng        Float
   speedKph   Float?
   headingDeg Float?
+  seq        Int?
   recordedAt DateTime
   receivedAt DateTime @default(now())
 
@@ -358,6 +359,47 @@ model RateConfirmation {
   declinedAt DateTime?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+}
+
+// ── Outbound Webhooks (event subscriptions) ─────────────────────────────────
+
+enum WebhookDeliveryStatus {
+  PENDING
+  DELIVERED
+  DEAD
+}
+
+model WebhookEndpoint {
+  id         String   @id @default(cuid())
+  label      String
+  url        String
+  secret     String
+  events     String[] @default([])
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  deliveries WebhookDelivery[]
+
+  @@index([active])
+}
+
+model WebhookDelivery {
+  id             String                @id @default(cuid())
+  endpointId     String
+  endpoint       WebhookEndpoint       @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventType      String
+  shipmentId     String?
+  payload        Json
+  status         WebhookDeliveryStatus @default(PENDING)
+  attempts       Int                   @default(0)
+  responseStatus Int?
+  lastError      String?
+  deliveredAt    DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([endpointId, createdAt])
+  @@index([status, createdAt])
 }
 
 // ── In-House Workflow Engine (transactional jobs + outbox) ───────────────────
