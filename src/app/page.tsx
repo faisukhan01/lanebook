@@ -78,6 +78,7 @@ function PortalContent() {
 
 function SessionGate() {
   const user = useAppStore((s) => s.user)
+  const page = useAppStore((s) => s.page)
   const authChecked = useAppStore((s) => s.authChecked)
   const setUser = useAppStore((s) => s.setUser)
   const setAuthChecked = useAppStore((s) => s.setAuthChecked)
