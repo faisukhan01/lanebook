@@ -1,31 +1,121 @@
 'use client'
 
-export default function Home() {
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      gap: '2rem',
-      padding: '1rem'
-    }}>
-      <div style={{
-        position: 'relative',
-        width: '6rem',
-        height: '6rem'
-      }}>
-        <img
-          src="/logo.svg"
-          alt="Z.ai Logo"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain'
-          }}
-        />
+import { AdminCarriers, AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
+import { AppShell } from '@/components/lanebook/app-shell'
+import { CarrierLoads } from '@/components/lanebook/carrier-portal'
+import {
+  CustomerDashboard,
+  CustomerNewQuote,
+  CustomerQuotes,
+  CustomerShipments,
+  ShipmentDetailView,
+} from '@/components/lanebook/customer-portal'
+import { LoginView } from '@/components/lanebook/login-view'
+import { api, type SessionUser } from '@/lib/api-client'
+import { useAppStore } from '@/lib/store/app-store'
+import { Toaster } from '@/components/ui/sonner'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { Loader2 } from 'lucide-react'
+import { useMemo } from 'react'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false },
+  },
+})
+
+function PortalContent() {
+  const user = useAppStore((s) => s.user)!
+  const page = useAppStore((s) => s.page)
+  const activeId = useAppStore((s) => s.activeId)
+
+  if (page === 'shipment-detail' && activeId) {
+    return <ShipmentDetailView key={activeId} id={activeId} />
+  }
+
+  switch (user.role) {
+    case 'ADMIN':
+      switch (page) {
+        case 'overview':
+          return <AdminOverview />
+        case 'quote-queue':
+          return <AdminQuoteQueue />
+        case 'shipments':
+          return <AdminShipments />
+        case 'carriers':
+          return <AdminCarriers />
+        default:
+          return <AdminOverview />
+      }
+    case 'CUSTOMER':
+      switch (page) {
+        case 'dashboard':
+          return <CustomerDashboard />
+        case 'new-quote':
+          return <CustomerNewQuote />
+        case 'quotes':
+          return <CustomerQuotes />
+        case 'shipments':
+          return <CustomerShipments />
+        default:
+          return <CustomerDashboard />
+      }
+    case 'CARRIER':
+      return <CarrierLoads />
+    default:
+      return null
+  }
+}
+
+function SessionGate() {
+  const user = useAppStore((s) => s.user)
+  const authChecked = useAppStore((s) => s.authChecked)
+  const setUser = useAppStore((s) => s.setUser)
+  const setAuthChecked = useAppStore((s) => s.setAuthChecked)
+
+  useQuery({
+    queryKey: ['session'],
+    queryFn: async () => {
+      try {
+        const data = await api<{ user: SessionUser | null }>('/auth/me')
+        setUser(data.user)
+      } catch {
+        setUser(null)
+      } finally {
+        setAuthChecked()
+      }
+      return true
+    },
+    refetchOnMount: false,
+    staleTime: Infinity,
+  })
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-stone-100">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-amber-600" />
+          <p className="text-sm text-stone-500">Loading Lanebook…</p>
+        </div>
       </div>
-    </div>
+    )
+  }
+
+  if (!user) return <LoginView />
+
+  return (
+    <AppShell>
+      <PortalContent />
+    </AppShell>
+  )
+}
+
+export default function Page() {
+  const client = useMemo(() => queryClient, [])
+  return (
+    <QueryClientProvider client={client}>
+      <SessionGate />
+      <Toaster position="bottom-right" richColors />
+    </QueryClientProvider>
   )
 }

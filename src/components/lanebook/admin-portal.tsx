@@ -1,0 +1,497 @@
+'use client'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { EmptyState, PageHeader, RouteLine, StatusBadge, StatCard, fmtDateTime, fmtMoney } from '@/components/lanebook/shared'
+import { api, ApiClientError } from '@/lib/api-client'
+import { useAppStore } from '@/lib/store/app-store'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { ArrowRight, Boxes, CircleDollarSign, FileText, Loader2, PackageCheck, ScrollText, Truck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
+// ── Types ────────────────────────────────────────────────────
+
+interface AddressJson {
+  city: string
+  state: string
+}
+
+interface QuoteRow {
+  id: string
+  number: string
+  status: string
+  customer: string
+  origin: AddressJson
+  destination: AddressJson
+  equipmentType: string
+  commodity: string
+  weightLbs: number | null
+  pickupDate: string | null
+  quotedRate: string | null
+  validUntil: string | null
+  createdAt: string
+}
+
+interface ShipmentRow {
+  id: string
+  number: string
+  status: string
+  customer: string
+  carrier: string | null
+  origin: AddressJson
+  destination: AddressJson
+  equipmentType: string
+  commodity: string
+  customerRate: string
+  createdAt: string
+}
+
+interface Overview {
+  quotesPending: number
+  shipmentsActive: number
+  deliveredThisMonth: number
+  carriers: { approved: number; pending: number }
+  revenue: { booked: number; delivered: number }
+  recentEvents: Array<{ id: string; number: string; type: string; description: string; createdAt: string }>
+}
+
+const NEXT_STATUSES: Record<string, Array<{ value: string; label: string }>> = {
+  BOOKED: [{ value: 'DISPATCHED', label: 'Dispatch to carrier' }, { value: 'CANCELLED', label: 'Cancel shipment' }],
+  DISPATCHED: [{ value: 'PICKED_UP', label: 'Confirm pickup' }],
+  PICKED_UP: [{ value: 'IN_TRANSIT', label: 'Mark in transit' }],
+  IN_TRANSIT: [{ value: 'AT_DELIVERY', label: 'Arrived at delivery' }],
+  AT_DELIVERY: [{ value: 'DELIVERED', label: 'Confirm delivery' }],
+  DELIVERED: [{ value: 'POD_RECEIVED', label: 'File POD' }],
+}
+
+// ── Overview ─────────────────────────────────────────────────
+
+export function AdminOverview() {
+  const navigate = useAppStore((s) => s.navigate)
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-overview'],
+    queryFn: () => api<Overview>('/admin/overview'),
+    refetchInterval: 30_000,
+  })
+
+  if (isLoading || !data) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Operations Overview" description="The control tower — every number here is live from the audit stream." />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Quotes pending" value={data.quotesPending} icon={ScrollText} hint="Waiting for pricing" />
+        <StatCard label="Active shipments" value={data.shipmentsActive} icon={Truck} hint="Booked → in transit" />
+        <StatCard label="Delivered (MTD)" value={data.deliveredThisMonth} icon={PackageCheck} hint="Calendar month" />
+        <StatCard
+          label="Carriers"
+          value={`${data.carriers.approved} / ${data.carriers.pending}`}
+          icon={Boxes}
+          hint="Approved / pending review"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatCard label="Revenue booked" value={fmtMoney(data.revenue.booked)} icon={CircleDollarSign} hint="All non-cancelled shipments" />
+        <StatCard label="Revenue delivered" value={fmtMoney(data.revenue.delivered)} icon={CircleDollarSign} hint="Delivered + POD filed" />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card className="border-stone-200 shadow-none">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Live event stream</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            {data.recentEvents.length === 0 ? (
+              <EmptyState title="No events yet" icon={FileText} />
+            ) : (
+              <div className="divide-y divide-stone-100">
+                {data.recentEvents.map((e) => (
+                  <button
+                    key={e.id}
+                    onClick={() => navigate('shipments')}
+                    className="flex w-full items-start justify-between gap-3 py-2.5 text-left"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm text-stone-800">{e.description}</p>
+                      <p className="mt-0.5 text-xs text-stone-400">
+                        <span className="font-mono">{e.number}</span> · {fmtDateTime(e.createdAt)}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="shrink-0 border-stone-200 text-[11px] text-stone-600">
+                      {e.type.replaceAll('_', ' ').toLowerCase()}
+                    </Badge>
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-stone-200 shadow-none">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Quick actions</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 pt-0">
+            <Button variant="outline" className="justify-start" onClick={() => navigate('quote-queue')}>
+              <ScrollText className="h-4 w-4 text-amber-600" /> Price pending quotes ({data.quotesPending})
+            </Button>
+            <Button variant="outline" className="justify-start" onClick={() => navigate('shipments')}>
+              <Truck className="h-4 w-4 text-amber-600" /> Manage shipments
+            </Button>
+            <Button variant="outline" className="justify-start" disabled>
+              <Boxes className="h-4 w-4 text-stone-400" /> Carrier onboarding — Slice 2
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+// ── Quote queue ──────────────────────────────────────────────
+
+export function AdminQuoteQueue() {
+  const qc = useQueryClient()
+  const [priceQuote, setPriceQuote] = useState<QuoteRow | null>(null)
+  const [rate, setRate] = useState('')
+  const [cost, setCost] = useState('')
+  const [days, setDays] = useState('7')
+  const [notes, setNotes] = useState('')
+
+  const { data: quotes, isLoading } = useQuery({
+    queryKey: ['admin-quotes'],
+    queryFn: () => api<QuoteRow[]>('/quotes'),
+  })
+
+  const pending = useMemo(() => (quotes ?? []).filter((q) => q.status === 'SUBMITTED'), [quotes])
+  const others = useMemo(() => (quotes ?? []).filter((q) => q.status !== 'SUBMITTED'), [quotes])
+
+  const margin = useMemo(() => {
+    const r = Number(rate)
+    const c = Number(cost)
+    if (!r || !c || r <= 0) return null
+    return (((r - c) / r) * 100).toFixed(1)
+  }, [rate, cost])
+
+  const price = useMutation({
+    mutationFn: () =>
+      api(`/quotes/${priceQuote!.id}/price`, {
+        method: 'POST',
+        json: {
+          quotedRate: Number(rate),
+          costRate: cost ? Number(cost) : undefined,
+          validUntil: new Date(Date.now() + Number(days) * 86400000).toISOString(),
+          internalNotes: notes || undefined,
+        },
+      }),
+    onSuccess: () => {
+      toast.success(`${priceQuote!.number} priced and issued to customer`)
+      setPriceQuote(null)
+      setRate('')
+      setCost('')
+      setNotes('')
+      qc.invalidateQueries({ queryKey: ['admin-quotes'] })
+      qc.invalidateQueries({ queryKey: ['admin-overview'] })
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Could not price quote'),
+  })
+
+  const openPricing = (q: QuoteRow) => {
+    setPriceQuote(q)
+    setRate('')
+    setCost('')
+    setDays('7')
+    setNotes('')
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Quote Queue" description="Price incoming requests — margin is computed automatically." />
+      <Card className="border-stone-200 shadow-none">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Awaiting pricing ({pending.length})</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
+            </div>
+          ) : pending.length === 0 ? (
+            <EmptyState title="Queue is clear" description="New customer quote requests will appear here." icon={ScrollText} />
+          ) : (
+            <div className="divide-y divide-stone-100">
+              {pending.map((q) => (
+                <div key={q.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-sm font-semibold text-stone-900">{q.number}</span>
+                      <StatusBadge status={q.status} kind="quote" />
+                      <Badge variant="outline" className="border-stone-200 text-stone-600">{q.customer}</Badge>
+                    </div>
+                    <RouteLine className="mt-1.5" origin={`${q.origin.city}, ${q.origin.state}`} destination={`${q.destination.city}, ${q.destination.state}`} />
+                    <p className="mt-1 text-xs text-stone-500">
+                      {q.commodity}
+                      {q.weightLbs ? ` · ${q.weightLbs.toLocaleString()} lbs` : ''} · submitted {fmtDateTime(q.createdAt)}
+                    </p>
+                  </div>
+                  <Button size="sm" className="shrink-0 bg-amber-600 text-white hover:bg-amber-700" onClick={() => openPricing(q)}>
+                    Price &amp; issue
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-stone-200 shadow-none">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Recently processed</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="divide-y divide-stone-100">
+            {others.slice(0, 8).map((q) => (
+              <div key={q.id} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm text-stone-700">{q.number}</span>
+                    <StatusBadge status={q.status} kind="quote" />
+                  </div>
+                  <RouteLine className="mt-1" origin={`${q.origin.city}, ${q.origin.state}`} destination={`${q.destination.city}, ${q.destination.state}`} />
+                </div>
+                <span className="shrink-0 text-sm font-medium text-stone-700">{q.quotedRate ? fmtMoney(q.quotedRate) : '—'}</span>
+              </div>
+            ))}
+            {others.length === 0 && <p className="py-6 text-center text-sm text-stone-400">Nothing processed yet.</p>}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Pricing dialog */}
+      <Dialog open={!!priceQuote} onOpenChange={(open) => !open && setPriceQuote(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Price {priceQuote?.number}</DialogTitle>
+            <DialogDescription>
+              {priceQuote && `${priceQuote.commodity} — ${priceQuote.origin.city}, ${priceQuote.origin.state} → ${priceQuote.destination.city}, ${priceQuote.destination.state}`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Customer rate ($)</Label>
+                <Input type="number" min={0} placeholder="2650" value={rate} onChange={(e) => setRate(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Est. carrier cost ($)</Label>
+                <Input type="number" min={0} placeholder="1850" value={cost} onChange={(e) => setCost(e.target.value)} />
+              </div>
+            </div>
+            {margin && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+                <span className="text-emerald-800">
+                  Projected margin: <span className="font-semibold">{margin}%</span>
+                  {Number(rate) > 0 && Number(cost) > 0 && ` · $${(Number(rate) - Number(cost)).toLocaleString()}`}
+                </span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Valid for (days)</Label>
+                <Input type="number" min={1} max={30} value={days} onChange={(e) => setDays(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Internal notes</Label>
+                <Input placeholder="Lane heat, capacity notes…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPriceQuote(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => price.mutate()}
+              disabled={price.isPending || !rate}
+              className="bg-amber-600 text-white hover:bg-amber-700"
+            >
+              {price.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Issue quote
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+// ── Shipments board ──────────────────────────────────────────
+
+export function AdminShipments() {
+  const navigate = useAppStore((s) => s.navigate)
+  const qc = useQueryClient()
+  const [advanceFor, setAdvanceFor] = useState<ShipmentRow | null>(null)
+  const [nextStatus, setNextStatus] = useState('')
+  const [reason, setReason] = useState('')
+
+  const { data: shipments, isLoading } = useQuery({
+    queryKey: ['shipments'],
+    queryFn: () => api<ShipmentRow[]>('/shipments'),
+  })
+
+  const advance = useMutation({
+    mutationFn: () =>
+      api(`/shipments/${advanceFor!.id}/advance`, {
+        method: 'POST',
+        json: { to: nextStatus, reason: reason || undefined },
+      }),
+    onSuccess: () => {
+      toast.success(`${advanceFor!.number} → ${nextStatus.replaceAll('_', ' ').toLowerCase()}`)
+      setAdvanceFor(null)
+      setNextStatus('')
+      setReason('')
+      qc.invalidateQueries({ queryKey: ['shipments'] })
+      qc.invalidateQueries({ queryKey: ['admin-overview'] })
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Transition rejected'),
+  })
+
+  const openAdvance = (s: ShipmentRow) => {
+    setAdvanceFor(s)
+    const options = NEXT_STATUSES[s.status] ?? []
+    setNextStatus(options[0]?.value ?? '')
+    setReason('')
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Shipments" description="Drive the lifecycle — transitions are validated against the state machine." />
+      <Card className="border-stone-200 shadow-none">
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
+            </div>
+          ) : (shipments ?? []).length === 0 ? (
+            <div className="p-4">
+              <EmptyState title="No shipments yet" icon={Truck} />
+            </div>
+          ) : (
+            <div className="divide-y divide-stone-100">
+              {shipments!.map((s) => {
+                const options = NEXT_STATUSES[s.status] ?? []
+                const terminal = !options.length
+                return (
+                  <div key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <button className="min-w-0 text-left" onClick={() => navigate('shipment-detail', s.id)}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-semibold text-stone-900 hover:underline">{s.number}</span>
+                        <StatusBadge status={s.status} />
+                        <Badge variant="outline" className="border-stone-200 text-stone-600">{s.customer}</Badge>
+                        {s.carrier && <Badge variant="outline" className="border-stone-200 text-stone-600">{s.carrier}</Badge>}
+                      </div>
+                      <RouteLine className="mt-1.5" origin={`${s.origin.city}, ${s.origin.state}`} destination={`${s.destination.city}, ${s.destination.state}`} />
+                      <p className="mt-1 text-xs text-stone-500">
+                        {s.commodity} · customer rate {fmtMoney(s.customerRate)}
+                      </p>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Button size="sm" variant="outline" onClick={() => navigate('shipment-detail', s.id)}>
+                        Detail
+                      </Button>
+                      {!terminal && (
+                        <Button size="sm" className="bg-amber-600 text-white hover:bg-amber-700" onClick={() => openAdvance(s)}>
+                          Advance
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Advance dialog */}
+      <Dialog open={!!advanceFor} onOpenChange={(open) => !open && setAdvanceFor(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Advance {advanceFor?.number}</DialogTitle>
+            <DialogDescription>Transitions are validated server-side against the lifecycle state machine.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="space-y-1.5">
+              <Label>Next status</Label>
+              <Select value={nextStatus} onValueChange={setNextStatus}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select transition" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(NEXT_STATUSES[advanceFor?.status ?? ''] ?? []).map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {nextStatus === 'CANCELLED' && (
+              <div className="space-y-1.5">
+                <Label>Cancellation reason (required)</Label>
+                <Textarea placeholder="Tender cancelled by customer, capacity failure…" value={reason} onChange={(e) => setReason(e.target.value)} />
+              </div>
+            )}
+            <div className="flex items-center gap-2 text-xs text-stone-400">
+              <ArrowRight className="h-3.5 w-3.5" />
+              {advanceFor?.status} → {nextStatus.replaceAll('_', ' ') || '…'}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAdvanceFor(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => advance.mutate()}
+              disabled={advance.isPending || !nextStatus || (nextStatus === 'CANCELLED' && !reason)}
+              className="bg-amber-600 text-white hover:bg-amber-700"
+            >
+              {advance.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Apply transition
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+// ── Carriers (Slice 2 placeholder) ───────────────────────────
+
+export function AdminCarriers() {
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Carrier Network" description="Onboarding, document approval and compliance tracking." />
+      <EmptyState
+        title="Carrier portal ships in Slice 2"
+        description="Profiles, document upload with expiry tracking, and the approval workflow — the next milestone of the build."
+        icon={Boxes}
+      />
+    </div>
+  )
+}

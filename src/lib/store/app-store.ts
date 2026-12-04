@@ -1,0 +1,35 @@
+import { create } from 'zustand'
+import type { SessionUser } from '@/lib/api-client'
+
+export type PortalPage =
+  | 'dashboard'
+  | 'new-quote'
+  | 'quotes'
+  | 'shipments'
+  | 'shipment-detail'
+  | 'overview'
+  | 'quote-queue'
+  | 'carriers'
+  | 'loads'
+
+export interface AppState {
+  user: SessionUser | null
+  page: PortalPage
+  activeId: string | null
+  authChecked: boolean
+  setUser: (user: SessionUser | null) => void
+  setAuthChecked: () => void
+  navigate: (page: PortalPage, id?: string) => void
+  reset: () => void
+}
+
+export const useAppStore = create<AppState>((set) => ({
+  user: null,
+  page: 'dashboard',
+  activeId: null,
+  authChecked: false,
+  setUser: (user) => set({ user }),
+  setAuthChecked: () => set({ authChecked: true }),
+  navigate: (page, id) => set({ page, activeId: id ?? null }),
+  reset: () => set({ user: null, page: 'dashboard', activeId: null }),
+}))

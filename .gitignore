@@ -52,3 +52,13 @@ prompt
 server.log
 # Skills directory
 /skills/
+# Lanebook repo hygiene — sandbox-local infrastructure
+/examples/
+/mini-services/
+/.zscripts/
+/skills/
+/download/
+/upload/
+/tests/
+/db/
+Caddyfile

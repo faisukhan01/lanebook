@@ -1,32 +1,447 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// ─────────────────────────────────────────────────────────────────────────────
+// Lanebook TMS — Freight Operations & Carrier Portal Platform
+// Domain schema: identity, quoting, shipment lifecycle, tracking,
+// documents & AI extraction, workflow engine, audit & notifications.
+// ─────────────────────────────────────────────────────────────────────────────
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Identity & Access ────────────────────────────────────────────────────────
+
+enum UserRole {
+  ADMIN
+  CUSTOMER
+  CARRIER
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         UserRole  @default(CUSTOMER)
+  phone        String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  customerId    String?
+  customer      Customer?  @relation("UserCustomer", fields: [customerId], references: [id])
+  carrierId     String?
+  carrier       Carrier?   @relation("UserCarrier", fields: [carrierId], references: [id])
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  shipmentEvents ShipmentEvent[]
 }
 
-model Post {
-  id        String   @id @default(cuid())
+model Customer {
+  id             String   @id @default(cuid())
+  companyName    String
+  contactName    String
+  email          String   @unique
+  phone          String?
+  billingAddress Json?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users     User[] @relation("UserCustomer")
+  quotes    Quote[]
+  shipments Shipment[]
+}
+
+enum CarrierStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model Carrier {
+  id              String        @id @default(cuid())
+  legalName       String
+  dbaName         String?
+  mcNumber        String        @unique
+  dotNumber       String?
+  email           String
+  phone           String?
+  address         Json?
+  status          CarrierStatus @default(PENDING)
+  insuranceExpiry DateTime?
+  submittedAt     DateTime      @default(now())
+  reviewedAt      DateTime?
+  reviewedById    String?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  users             User[]             @relation("UserCarrier")
+  documents         CarrierDocument[]
+  shipments         Shipment[]         @relation("CarrierShipments")
+  rateConfirmations RateConfirmation[]
+}
+
+enum CarrierDocType {
+  MC_AUTHORITY
+  INSURANCE_CERT
+  W9
+  SIGNED_RATE_CON
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  UPLOADED
+  PROCESSING
+  PROCESSED
+  NEEDS_REVIEW
+  FAILED
+  ARCHIVED
+}
+
+model CarrierDocument {
+  id           String         @id @default(cuid())
+  carrierId    String
+  carrier      Carrier        @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  type         CarrierDocType
+  fileName     String
+  fileKey      String
+  status       DocumentStatus @default(PENDING)
+  expiryDate   DateTime?
+  reviewedById String?
+  reviewedAt   DateTime?
+  notes        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([carrierId, type])
+}
+
+// ── Quoting ──────────────────────────────────────────────────────────────────
+
+enum QuoteStatus {
+  SUBMITTED
+  QUOTED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum EquipmentType {
+  DRY_VAN
+  FLATBED
+  REEFER
+  BOX_TRUCK
+  INTERMODAL
+  POWER_ONLY
+}
+
+model Quote {
+  id                  String      @id @default(cuid())
+  number              String      @unique
+  customerId          String
+  customer            Customer    @relation(fields: [customerId], references: [id])
+  status              QuoteStatus @default(SUBMITTED)
+
+  origin              Json
+  destination         Json
+  equipmentType       EquipmentType
+  commodity           String
+  weightLbs           Int?
+  pickupDate          DateTime?
+  deliveryDate        DateTime?
+
+  quotedRate          Decimal?    @db.Decimal(12, 2)
+  costRate            Decimal?    @db.Decimal(12, 2)
+  marginPct           Decimal?    @db.Decimal(5, 2)
+  validUntil          DateTime?
+
+  customerNotes       String?
+  internalNotes       String?
+  quotedById          String?
+  quotedAt            DateTime?
+  acceptedAt          DateTime?
+  declinedAt          DateTime?
+  declinedReason      String?
+  convertedShipmentId String?     @unique
+
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  shipment Shipment?
+}
+
+// ── Shipments ────────────────────────────────────────────────────────────────
+
+enum ShipmentStatus {
+  BOOKED
+  DISPATCHED
+  PICKED_UP
+  IN_TRANSIT
+  AT_DELIVERY
+  DELIVERED
+  POD_RECEIVED
+  CANCELLED
+}
+
+enum ShipmentEventType {
+  CREATED
+  STATUS_CHANGED
+  CARRIER_ASSIGNED
+  TRACKING_PING
+  GEO_FENCE_ARRIVAL
+  GEO_FENCE_DEPARTURE
+  DOCUMENT_UPLOADED
+  DOCUMENT_PROCESSED
+  DOCUMENT_FLAGGED
+  EXCEPTION_RAISED
+  NOTE_ADDED
+  POD_RECEIVED
+  CANCELLED
+}
+
+model Shipment {
+  id                 String         @id @default(cuid())
+  number             String         @unique
+  quoteId            String?        @unique
+  quote              Quote?         @relation(fields: [quoteId], references: [id])
+  customerId         String
+  customer           Customer       @relation(fields: [customerId], references: [id])
+  carrierId          String?
+  carrier            Carrier?       @relation("CarrierShipments", fields: [carrierId], references: [id])
+  status             ShipmentStatus @default(BOOKED)
+
+  origin             Json
+  destination        Json
+  equipmentType      EquipmentType
+  commodity          String
+  weightLbs          Int?
+  pickupDate         DateTime?
+  deliveryDate       DateTime?
+
+  customerRate       Decimal        @db.Decimal(12, 2)
+  carrierRate        Decimal?       @db.Decimal(12, 2)
+
+  currentLat         Float?
+  currentLng         Float?
+  lastPingAt         DateTime?
+  podReceivedAt      DateTime?
+  deliveredAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  notes              String?
+
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  events            ShipmentEvent[]
+  pings             TrackingPing[]
+  documents         ShipmentDocument[]
+  rateConfirmations RateConfirmation[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([carrierId])
+}
+
+model ShipmentEvent {
+  id          String            @id @default(cuid())
+  shipmentId  String
+  shipment    Shipment          @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  type        ShipmentEventType
+  description String
+  actorId     String?
+  actor       User?             @relation(fields: [actorId], references: [id])
+  actorRole   UserRole?
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+
+  @@index([shipmentId, createdAt])
+}
+
+model TrackingPing {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  eventId    String   @unique
+  deviceId   String
+  lat        Float
+  lng        Float
+  speedKph   Float?
+  headingDeg Float?
+  recordedAt DateTime
+  receivedAt DateTime @default(now())
+
+  @@index([shipmentId, recordedAt])
+}
+
+// ── Documents & AI Extraction ────────────────────────────────────────────────
+
+enum ShipmentDocType {
+  BOL
+  INVOICE
+  RATE_CONFIRMATION
+  POD
+  OTHER
+}
+
+model ShipmentDocument {
+  id           String          @id @default(cuid())
+  shipmentId   String
+  shipment     Shipment        @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  type         ShipmentDocType
+  fileName     String
+  fileKey      String
+  status       DocumentStatus  @default(UPLOADED)
+  uploadedById String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  extraction Extraction?
+}
+
+enum ExtractionStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  NEEDS_REVIEW
+  FAILED
+}
+
+model Extraction {
+  id           String           @id @default(cuid())
+  documentId   String           @unique
+  document     ShipmentDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  engine       String
+  status       ExtractionStatus @default(PENDING)
+  confidence   Float?
+  rawOutput    Json?
+  output       Json?
+  error        String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+// ── Rate Confirmations (carrier acceptance) ──────────────────────────────────
+
+enum RateConfStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+}
+
+model RateConfirmation {
+  id         String         @id @default(cuid())
+  number     String         @unique
+  shipmentId String
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id])
+  carrierId  String
+  carrier    Carrier        @relation(fields: [carrierId], references: [id])
+  rate       Decimal        @db.Decimal(12, 2)
+  status     RateConfStatus @default(DRAFT)
+  sentAt     DateTime?
+  acceptedAt DateTime?
+  declinedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+// ── In-House Workflow Engine (transactional jobs + outbox) ───────────────────
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  DEAD
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  type           String
+  payload        Json
+  status         JobStatus @default(PENDING)
+  priority       Int       @default(5)
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5)
+  runAt          DateTime  @default(now())
+  lastError      String?
+  idempotencyKey String?   @unique
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, runAt, priority])
+}
+
+model OutboxEvent {
+  id            String    @id @default(cuid())
+  aggregateType String
+  aggregateId   String
+  type          String
+  payload       Json
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([processedAt])
+}
+
+// ── Platform: Audit, Notifications, Idempotency ─────────────────────────────
+
+enum NotificationLevel {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+model Notification {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  body      String
+  level     NotificationLevel @default(INFO)
+  readAt    DateTime?
+  metadata  Json?
+  createdAt DateTime          @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  actorId    String?
+  actor      User?     @relation(fields: [actorId], references: [id])
+  actorRole  UserRole?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model IdempotencyKey {
+  key         String   @id
+  requestHash String
+  response    Json?
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
 }
