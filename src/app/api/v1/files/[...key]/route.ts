@@ -29,8 +29,20 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ key
         if (!doc) throw ApiError.notFound('File not found')
       }
     } else if (fileKey.startsWith('shipment-docs/')) {
-      // Shipment document access lands with Slice 4; block for now.
-      throw ApiError.forbidden()
+      // Shipment documents: ADMIN any; CARRIER/CUSTOMER only if the document
+      // belongs to a shipment of their own account.
+      if (user.role !== 'ADMIN') {
+        const doc = await db.shipmentDocument.findFirst({
+          where: {
+            fileKey,
+            shipment: user.role === 'CARRIER'
+              ? { carrierId: user.carrierId ?? '__none__' }
+              : { customerId: user.customerId ?? '__none__' },
+          },
+          select: { id: true },
+        })
+        if (!doc) throw ApiError.notFound('File not found')
+      }
     } else {
       throw ApiError.notFound('Unknown file namespace')
     }

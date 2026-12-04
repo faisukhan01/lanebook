@@ -29,6 +29,9 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
 
   const res = await fetch(url, {
     ...rest,
+    // A JSON payload implies a write — default to POST unless told otherwise,
+    // otherwise fetch() throws on GET-with-body before a request is even sent.
+    method: rest.method ?? (json !== undefined ? 'POST' : 'GET'),
     credentials: 'same-origin',
     headers: {
       ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),

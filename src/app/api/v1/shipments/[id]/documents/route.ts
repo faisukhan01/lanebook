@@ -1,0 +1,232 @@
+import { NextRequest } from 'next/server'
+import { db } from '@/lib/db'
+import { ok, fail, ApiError } from '@/lib/api/response'
+import { requireRole } from '@/lib/auth/session'
+import { saveUpload, UploadError } from '@/lib/storage'
+import { audit } from '@/lib/audit'
+import { enqueue } from '@/lib/workflow/engine'
+import { EVENT_DESCRIPTIONS } from '@/lib/domain/lifecycle'
+import type { ShipmentDocType } from '@prisma/client'
+
+const DOC_TYPES = new Set<ShipmentDocType>(['BOL', 'INVOICE', 'RATE_CONFIRMATION', 'POD', 'OTHER'])
+
+/**
+ * GET /api/v1/shipments/:id/documents — role-scoped document list (with AI
+ * extraction status for every document).
+ * POST /api/v1/shipments/:id/documents — multipart upload (ADMIN or the
+ * assigned carrier). Uploading a POD while the shipment is AT_DELIVERY or
+ * DELIVERED atomically files it and advances the lifecycle to POD_RECEIVED.
+ */
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await requireRole('ADMIN', 'CARRIER', 'CUSTOMER')
+    const { id } = await params
+
+    const shipment = await db.shipment.findUnique({
+      where: { id },
+      select: { id: true, customerId: true, carrierId: true, status: true },
+    })
+    if (!shipment) throw ApiError.notFound('Shipment not found')
+
+    if (user.role === 'CUSTOMER' && shipment.customerId !== user.customerId) throw ApiError.forbidden()
+    if (user.role === 'CARRIER' && shipment.carrierId !== user.carrierId) throw ApiError.forbidden()
+
+    const documents = await db.shipmentDocument.findMany({
+      where: { shipmentId: id },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        extraction: {
+          select: { id: true, status: true, confidence: true, output: true, error: true, reviewedAt: true },
+        },
+      },
+    })
+
+    return ok(
+      documents.map((d) => ({
+        id: d.id,
+        type: d.type,
+        fileName: d.fileName,
+        fileKey: d.fileKey,
+        status: d.status,
+        createdAt: d.createdAt,
+        extraction: d.extraction
+          ? {
+              id: d.extraction.id,
+              status: d.extraction.status,
+              confidence: d.extraction.confidence,
+              fields:
+                d.extraction.output && typeof d.extraction.output === 'object'
+                  ? ((d.extraction.output as Record<string, unknown>).fields as Record<string, unknown>) ?? null
+                  : null,
+              summary:
+                d.extraction.output && typeof d.extraction.output === 'object'
+                  ? ((d.extraction.output as Record<string, unknown>).summary as string) ?? null
+                  : null,
+              error: d.extraction.error,
+              reviewedAt: d.extraction.reviewedAt,
+            }
+          : null,
+      })),
+    )
+  } catch (error) {
+    return fail(error)
+  }
+}
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await requireRole('ADMIN', 'CARRIER')
+    const { id } = await params
+    const form = await req.formData()
+
+    const type = String(form.get('type') ?? '')
+    if (!DOC_TYPES.has(type as ShipmentDocType)) {
+      throw ApiError.badRequest('Invalid document type — expected BOL, INVOICE, RATE_CONFIRMATION, POD or OTHER')
+    }
+
+    const file = form.get('file')
+    if (!(file instanceof File)) throw ApiError.badRequest('Missing "file" field in multipart form')
+
+    const shipment = await db.shipment.findUnique({
+      where: { id },
+      select: { id: true, number: true, status: true, customerId: true, carrierId: true },
+    })
+    if (!shipment) throw ApiError.notFound('Shipment not found')
+    if (shipment.status === 'CANCELLED') throw ApiError.conflict('Cancelled shipments accept no documents')
+    if (user.role === 'CARRIER' && shipment.carrierId !== user.carrierId) throw ApiError.forbidden()
+
+    let stored
+    try {
+      stored = await saveUpload({ folder: 'shipment-docs', file })
+    } catch (err) {
+      if (err instanceof UploadError) throw ApiError.unprocessable(err.message)
+      throw err
+    }
+
+    // POD filing: an accepted POD upload on a shipment that is at delivery
+    // (or already delivered) closes the loop. Filing a POD means the freight
+    // was delivered, so the lifecycle walks AT_DELIVERY → DELIVERED →
+    // POD_RECEIVED (each with its own auditable event) in one transaction.
+    const filesPod = type === 'POD' && (shipment.status === 'AT_DELIVERY' || shipment.status === 'DELIVERED')
+
+    const created = await db.$transaction(async (tx) => {
+      const document = await tx.shipmentDocument.create({
+        data: {
+          shipmentId: shipment.id,
+          type: type as ShipmentDocType,
+          fileName: stored.fileName,
+          fileKey: stored.fileKey,
+          status: 'UPLOADED',
+          uploadedById: user.sub,
+        },
+      })
+      await tx.extraction.create({
+        data: { documentId: document.id, engine: 'zai-vision', status: 'PENDING' },
+      })
+      if (filesPod) {
+        if (shipment.status === 'AT_DELIVERY') {
+          await tx.shipmentEvent.create({
+            data: {
+              shipmentId: shipment.id,
+              type: 'STATUS_CHANGED',
+              description: EVENT_DESCRIPTIONS.DELIVERED!,
+              actorId: user.sub,
+              actorRole: user.role,
+              metadata: { from: 'AT_DELIVERY', to: 'DELIVERED', via: 'pod-filing' } as never,
+            },
+          })
+        }
+        await tx.shipmentEvent.create({
+          data: {
+            shipmentId: shipment.id,
+            type: 'STATUS_CHANGED',
+            description: EVENT_DESCRIPTIONS.POD_RECEIVED!,
+            actorId: user.sub,
+            actorRole: user.role,
+            metadata: {
+              from: shipment.status === 'AT_DELIVERY' ? 'DELIVERED' : shipment.status,
+              to: 'POD_RECEIVED',
+              documentId: document.id,
+              fileName: stored.fileName,
+            } as never,
+          },
+        })
+        await tx.shipment.update({
+          where: { id: shipment.id },
+          data: { status: 'POD_RECEIVED', deliveredAt: new Date(), podReceivedAt: new Date() },
+        })
+      }
+      return document
+    })
+
+    // Kick off AI extraction exactly once per document.
+    await enqueue({
+      type: 'extraction.run',
+      payload: { documentId: created.id },
+      maxAttempts: 2,
+      idempotencyKey: `extraction:${created.id}`,
+    })
+
+    await audit({
+      actorId: user.sub,
+      actorRole: user.role,
+      action: 'shipment.document.upload',
+      entityType: 'ShipmentDocument',
+      entityId: created.id,
+      metadata: {
+        shipmentId: shipment.id,
+        shipmentNumber: shipment.number,
+        type,
+        fileName: stored.fileName,
+        podFiled: filesPod,
+      },
+    })
+
+    if (filesPod) {
+      await enqueue({
+        type: 'notification.send',
+        payload: {
+          adminBroadcast: true,
+          title: `POD filed — ${shipment.number}`,
+          body: `Proof of delivery "${stored.fileName}" was uploaded and ${shipment.number} is now POD_RECEIVED.`,
+          level: 'SUCCESS',
+          metadata: { shipmentId: shipment.id, documentId: created.id },
+        },
+        idempotencyKey: `pod-admin:${created.id}`,
+      })
+      // Notifications target users, not the customer record — resolve the
+      // customer's active portal users and notify each.
+      const customerUsers = await db.user.findMany({
+        where: { customerId: shipment.customerId, isActive: true, role: 'CUSTOMER' },
+        select: { id: true },
+      })
+      for (const u of customerUsers) {
+        await enqueue({
+          type: 'notification.send',
+          payload: {
+            userId: u.id,
+            title: `POD received — ${shipment.number}`,
+            body: `Proof of delivery for shipment ${shipment.number} has been filed. The shipment is complete.`,
+            level: 'SUCCESS',
+            metadata: { shipmentId: shipment.id },
+          },
+          idempotencyKey: `pod-customer:${created.id}:${u.id}`,
+        })
+      }
+    }
+
+    return ok(
+      {
+        id: created.id,
+        type: created.type,
+        fileName: created.fileName,
+        status: created.status,
+        podFiled: filesPod,
+      },
+      undefined,
+      201,
+    )
+  } catch (error) {
+    return fail(error)
+  }
+}

@@ -23,6 +23,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState, PageHeader, RouteLine, StatusBadge, StatCard, fmtDateTime, fmtMoney } from '@/components/lanebook/shared'
+import { ShipmentDocumentsCard } from '@/components/lanebook/shipment-docs'
 import { api, ApiClientError } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -701,6 +702,9 @@ export function ShipmentDetailView({ id }: { id: string }) {
           </CardContent>
         </Card>
       </div>
+
+      {/* Documents & AI extraction */}
+      <ShipmentDocumentsCard shipmentId={shipment.id} shipmentStatus={shipment.status} />
 
       {/* Timeline */}
       <Card className="border-stone-200 shadow-none">

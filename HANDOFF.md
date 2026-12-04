@@ -27,6 +27,15 @@
 
 ## 3. Build state
 
+### DONE — Slice 4 (AI document extraction + POD filing) ✅ verified end-to-end this session
+- **AI adapter** (`src/lib/ai/extract.ts`): z-ai-web-dev-sdk `createVision` — PDFs sent as `file_url` data URLs, images as `image_url` base64. Strict-JSON prompt per doc type (BOL/INVOICE/POD/RATE_CONFIRMATION/OTHER) with self-reported confidence. Client config: env override `ZAI_BASE_URL`/`ZAI_API_KEY`/`ZAI_TOKEN` wins, else the SDK config-file chain. **Sandbox credentials caveat:** `/etc/.z-ai-config` holds a placeholder (`apiKey: "Z.ai"`, no token) → the Z.AI gateway answers 401 `missing X-Token`; until the owner provisions real keys, extraction flows through the fallback (below) and NEEDS_REVIEW. Nothing to change in code when real keys arrive — auto-upgrades.
+- **Fallback** (`src/lib/ai/pdf-text.ts`): when the AI provider is unreachable/unauthorized AND the doc is a PDF → deterministic text-run extraction (BT/Tj + Flate inflate) mapped by freight-label regexes with next-label terminators, engine `text-fallback`, confidence 0.5 → **always NEEDS_REVIEW**, never auto-accepted. Images without working AI → FAILED (no OCR fallback).
+- **Engine** `extraction.run` (in `bootstrap.ts`, maxAttempts 2): marks RUNNING/PROCESSING → AI (or fallback) → transaction: COMPLETED+PROCESSED (auto-accept ≥ 0.75 confidence, zai only) or NEEDS_REVIEW (+WARNING admin notification) or FAILED (+job retry then dead-letter). Result notification idempotent per extraction.
+- **Routes:** `GET/POST /shipments/:id/documents` (role-scoped list w/ extraction status; upload ADMIN + assigned CARRIER; Zod-validated types BOL/INVOICE/RATE_CONFIRMATION/POD/OTHER). **POD filing:** uploading type=POD on AT_DELIVERY/DELIVERED walks the lifecycle AT_DELIVERY→DELIVERED→POD_RECEIVED in one transaction (two STATUS_CHANGED events, deliveredAt+podReceivedAt set, admin + per-customer-user notifications via `db.user.findMany({customerId, role CUSTOMER})` — NEVER pass `customerId` (Customer row id) as `Notification.userId`; that FK bites). `GET /admin/extractions?status=` (AI Document Desk queue + counts) and `POST /admin/extractions/:id/review` (approve / correct w/ field merge → confidence 1 / reject w/ reason → ARCHIVED; all audited). `GET /files/<key...>` now serves `shipment-docs/` with RBAC (ADMIN any; CARRIER/CUSTOMER only own-shipment docs).
+- **UI:** shipment detail new "Documents & AI extraction" card (`src/components/lanebook/shipment-docs.tsx`): upload dialog w/ type select + POD warning, per-doc type/status badges, View download link, AI block (status label, confidence chip, summary, field grid, review timestamp), admin Review dialog (editable field rows → approve/correct, two-step reject w/ reason), "File POD" quick action when AT_DELIVERY/DELIVERED. Admin nav → **AI Document Desk** (`AdminExtractions` in admin-portal.tsx, page `extractions`): stat cards (needs review / auto-processed / failed / pipeline), status filters, queue rows w/ inline Approve/Correct/Reject dialogs, shipment links, 10s poll.
+- **Fixed during verification:** `api()` client now defaults `method: 'POST'` when `json` is provided (a `json`-without-method call previously built a GET-with-body → fetch throws client-side before any request — the browser approve "Review failed" ghost bug). Customer.name → `companyName` in the desk query.
+- **Verified:** upload → extraction job → fallback parse (11 clean BOL fields) → NEEDS_REVIEW → browser approve/correct (COMPLETED/PROCESSED, confidence 1, reviewedAt) → POD upload on AT_DELIVERY → POD_RECEIVED with both events + customer/admin notifications; desk queue live-updates; zero console errors; lint clean.
+
 ### DONE — Public landing page (KV-spec scroll experience, rebranded) ✅ browser-verified this session
 - `src/components/lanebook/landing.tsx` — single client component implementing the detailed "KV freight landing" spec rebranded for LaneBook with the amber palette (accent `#f59e0b`, deep `#b45309`; NO blue). Three scroll-driven sections, one rAF loop, faithful to the spec:
   1. **Globe hero** — canvas-drawn 3D dotted globe (3,762 land dots precomputed by `scripts/gen-landdots.mjs` from world-atlas land-50m TopoJSON → `public/landdots.json`), 2.4°/s rotation, depth-bucketed dots, Rotterdam/Lagos/Santos pins + great-circle arcs with intro sequencing, Anton headline "EVERY LEG / OF THE / ROUTE" with steps(14) glitch reveal, mono vertical nav, GET A QUOTE (→ portal login) + OUR SERVICES pills, PORTAL LOGIN button top-right.
@@ -63,12 +72,10 @@
 - **In-house workflow engine** (`src/lib/workflow/`): transactional outbox, `FOR UPDATE SKIP LOCKED` job claiming, exponential backoff + jitter, dead-lettering, 15s worker tick via instrumentation
 - Frontend SPA (premium stone/amber freight aesthetic): login with demo-account chips, sidebar shell, notification bell (20s poll), customer portal (dashboard stats, new-quote form, quotes list, shipments list, shipment detail w/ 7-step stepper + audit timeline + SVG GPS route map), admin console (KPI overview + live event stream, quote queue w/ margin pricing, shipments board w/ advance dialog), carrier portal (assigned loads)
 
-### NEXT — Slice 4 (AI document extraction + settlements)
-1. Shipment document upload (BOL/INVOICE/POD) → `extraction.run` engine job → z-ai-web-dev-sdk LLM extraction (provider-swappable adapter, backend only)
-2. Confidence score → auto-accept above threshold or NEEDS_REVIEW exception queue UI → review endpoint (approve/correct)
-3. POD handling: POD_RECEIVED terminal state w/ document attach
-4. Payout records + settlements view (carrier portal + admin)
-- Then Infra: Dockerfile, docker-compose, GitHub Actions CI (lint + typecheck + build), AWS deployment runbook, `.env.example`
+### NEXT — remaining Slice 4 item + Infra
+1. **Settlements (open):** payout records + settlements view (carrier portal + admin) — extraction, review queue and POD are DONE (above).
+2. **Z.AI keys:** when the owner provisions real Z.AI credentials, either drop a valid `.z-ai-config` (baseUrl+apiKey+token) or set `ZAI_BASE_URL`/`ZAI_API_KEY`/`ZAI_TOKEN` in `.env` — the adapter auto-upgrades; no code changes.
+3. Then Infra: Dockerfile, docker-compose, GitHub Actions CI (lint + typecheck + build), AWS deployment runbook, `.env.example`.
 
 ## 4. Demo accounts (seeded)
 
@@ -92,6 +99,7 @@ src/lib/workflow/{engine,bootstrap}.ts — job queue + outbox, handlers (notific
 src/lib/webhooks/{signing,ingest,outbound}.ts — HMAC signing, GPS ingest pipeline, outbound fan-out
 src/lib/geo/cities.ts               — demo geocode table
 src/lib/audit.ts                    — audit log writer
+src/lib/ai/{extract,pdf-text}.ts    — Z.AI vision extraction adapter + deterministic PDF fallback
 src/lib/api-client.ts               — frontend fetch wrapper (envelope unwrap; `port` option targets mini-services via gateway)
 src/lib/store/app-store.ts          — Zustand SPA router/session
 src/instrumentation.ts              — starts workflow engine on server boot

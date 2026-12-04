@@ -1,7 +1,7 @@
 'use client'
 
 import { AdminCarriers } from '@/components/lanebook/admin-carriers'
-import { AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
+import { AdminExtractions, AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
 import { AdminWebhooks } from '@/components/lanebook/admin-webhooks'
 import { AppShell } from '@/components/lanebook/app-shell'
 import { CarrierApplyView } from '@/components/lanebook/carrier-apply'
@@ -48,6 +48,8 @@ function PortalContent() {
           return <AdminShipments />
         case 'carriers':
           return <AdminCarriers />
+        case 'extractions':
+          return <AdminExtractions />
         case 'webhooks':
           return <AdminWebhooks />
         default:

@@ -2,6 +2,9 @@ import { db } from '@/lib/db'
 import { registerHandler, enqueue } from '@/lib/workflow/engine'
 import { processJobs, processOutbox } from '@/lib/workflow/engine'
 import { outboundDeliveryHeaders } from '@/lib/webhooks/signing'
+import { readUpload, uploadContentType } from '@/lib/storage'
+import { extractDocument, AUTO_ACCEPT_CONFIDENCE } from '@/lib/ai/extract'
+import { extractPdfTextHeuristics } from '@/lib/ai/pdf-text'
 
 /**
  * Workflow engine bootstrap.
@@ -105,6 +108,108 @@ export function startEngine() {
           responseStatus: null,
           attempts: { increment: 1 },
         },
+      })
+      throw error
+    }
+  })
+
+  /**
+   * AI document extraction (Slice 4): reads a stored shipment document, calls
+   * the Z.AI vision model for structured freight data, and routes the result —
+   * high confidence auto-accepts, low confidence lands in the human review
+   * queue (NEEDS_REVIEW), hard failures mark the document FAILED and retry
+   * once via the engine before dead-lettering.
+   */
+  registerHandler('extraction.run', async (payload) => {
+    const documentId = String(payload.documentId ?? '')
+    const doc = await db.shipmentDocument.findUnique({
+      where: { id: documentId },
+      include: { shipment: { select: { number: true } } },
+    })
+    if (!doc) throw new Error(`extraction.run: document ${documentId} not found`)
+
+    const extraction = await db.extraction.upsert({
+      where: { documentId: doc.id },
+      create: { documentId: doc.id, engine: 'zai-vision', status: 'PENDING' },
+      update: { status: 'RUNNING', engine: 'zai-vision', error: null },
+    })
+    await db.shipmentDocument.update({ where: { id: doc.id }, data: { status: 'PROCESSING' } })
+
+    try {
+      const bytes = await readUpload(doc.fileKey)
+      const mimeType = uploadContentType(doc.fileKey)
+      let result
+      let engine = 'zai-vision'
+      try {
+        result = await extractDocument({
+          fileName: doc.fileName,
+          mimeType,
+          base64: Buffer.from(bytes).toString('base64'),
+          docType: doc.type,
+        })
+      } catch (aiError) {
+        // Reliability path: when the AI provider is unreachable/unauthorized,
+        // fall back to deterministic PDF text parsing for PDFs. The result is
+        // flagged low-confidence so it lands in the human review queue — it is
+        // never auto-accepted.
+        if (mimeType !== 'application/pdf') throw aiError
+        const fallback = extractPdfTextHeuristics(bytes, doc.type)
+        if (!fallback || Object.keys(fallback.fields).length === 0) throw aiError
+        const firstMsg = aiError instanceof Error ? aiError.message : String(aiError)
+        result = {
+          ...fallback,
+          summary: `${fallback.summary} (AI provider error: ${firstMsg.slice(0, 120)})`,
+        }
+        engine = 'text-fallback'
+      }
+
+      const autoAccepted = engine === 'zai-vision' && result.confidence >= AUTO_ACCEPT_CONFIDENCE
+      await db.$transaction(async (tx) => {
+        await tx.extraction.update({
+          where: { id: extraction.id },
+          data: {
+            engine,
+            status: autoAccepted ? 'COMPLETED' : 'NEEDS_REVIEW',
+            confidence: result.confidence,
+            output: result as never,
+            rawOutput: result as never,
+            error: null,
+          },
+        })
+        await tx.shipmentDocument.update({
+          where: { id: doc.id },
+          data: { status: autoAccepted ? 'PROCESSED' : 'NEEDS_REVIEW' },
+        })
+      })
+
+      await enqueue({
+        type: 'notification.send',
+        payload: {
+          adminBroadcast: true,
+          title: autoAccepted
+            ? `Document processed — ${doc.shipment.number} ${doc.type}`
+            : `Review needed — ${doc.shipment.number} ${doc.type}`,
+          body: autoAccepted
+            ? `AI extracted "${doc.fileName}" with confidence ${(result.confidence * 100).toFixed(0)}%: ${result.summary}`
+            : engine === 'text-fallback'
+              ? `"${doc.fileName}" was parsed with the deterministic fallback (AI provider unavailable, confidence ${(result.confidence * 100).toFixed(0)}%). Verify the fields in the AI Document Desk.`
+              : `AI confidence ${(result.confidence * 100).toFixed(0)}% is below the ${(AUTO_ACCEPT_CONFIDENCE * 100).toFixed(0)}% auto-accept bar for "${doc.fileName}". Review it in the AI Document Desk.`,
+          level: autoAccepted ? 'SUCCESS' : 'WARNING',
+          metadata: { documentId: doc.id, shipmentNumber: doc.shipment.number },
+        },
+        idempotencyKey: `extraction-result:${extraction.id}`,
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      await db.$transaction(async (tx) => {
+        await tx.extraction.update({
+          where: { id: extraction.id },
+          data: { status: 'FAILED', error: message.slice(0, 500) },
+        })
+        await tx.shipmentDocument.update({
+          where: { id: doc.id },
+          data: { status: 'FAILED' },
+        })
       })
       throw error
     }

@@ -13,6 +13,7 @@ export type PortalPage =
   | 'quote-queue'
   | 'carriers'
   | 'webhooks'
+  | 'extractions'
   | 'loads'
   | 'rate-inbox'
   | 'carrier-docs'

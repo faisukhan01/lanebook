@@ -586,3 +586,353 @@ export function AdminShipments() {
     </div>
   )
 }
+
+// ── AI Document Desk (Slice 4) ───────────────────────────────
+
+interface ExtractionItem {
+  id: string
+  type: string
+  fileName: string
+  fileKey: string
+  docStatus: string
+  createdAt: string
+  shipment: { id: string; number: string; status: string; customer: string }
+  extraction: {
+    id: string
+    engine: string
+    status: string
+    confidence: number | null
+    documentType: string | null
+    summary: string | null
+    fields: Record<string, string | number | boolean | null> | null
+    error: string | null
+    reviewedAt: string | null
+  } | null
+}
+
+interface ExtractionFeed {
+  summary: { pending: number; needsReview: number; completed: number; failed: number }
+  items: ExtractionItem[]
+}
+
+const DESK_FILTERS: { value: string; label: string }[] = [
+  { value: '', label: 'All' },
+  { value: 'NEEDS_REVIEW', label: 'Needs review' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'FAILED', label: 'Failed' },
+  { value: 'RUNNING', label: 'Running' },
+]
+
+const EXTRACTION_STATUS_BADGE: Record<string, string> = {
+  PENDING: 'border-stone-300 bg-stone-100 text-stone-600',
+  RUNNING: 'border-violet-200 bg-violet-100 text-violet-800',
+  COMPLETED: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+  NEEDS_REVIEW: 'border-amber-300 bg-amber-100 text-amber-800',
+  FAILED: 'border-red-200 bg-red-100 text-red-700',
+}
+
+const DESK_FIELD_LABELS: Record<string, string> = {
+  bolNumber: 'BOL #',
+  invoiceNumber: 'Invoice #',
+  rcNumber: 'Rate con #',
+  signedBy: 'Signed by',
+  shipper: 'Shipper',
+  consignee: 'Consignee',
+  pickupLocation: 'Pickup',
+  deliveryLocation: 'Delivery',
+  origin: 'Origin',
+  destination: 'Destination',
+  commodity: 'Commodity',
+  pieces: 'Pieces',
+  receivedPieces: 'Received pieces',
+  weightLbs: 'Weight (lbs)',
+  totalAmount: 'Total',
+  rateAmount: 'Rate',
+  currency: 'Currency',
+  deliveryDate: 'Delivery date',
+  pickupDate: 'Pickup date',
+  invoiceDate: 'Invoice date',
+  carrierName: 'Carrier',
+  customerName: 'Customer',
+  conditionNotes: 'Condition',
+  exceptions: 'Exceptions',
+  signaturePresent: 'Signature',
+  paymentTerms: 'Terms',
+  trailerNumber: 'Trailer #',
+  sealNumber: 'Seal #',
+}
+
+function deskFieldLabel(key: string): string {
+  return (
+    DESK_FIELD_LABELS[key] ??
+    key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  )
+}
+
+function deskFieldValue(v: string | number | boolean | null): string {
+  if (v === null || v === undefined || v === '') return '—'
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No'
+  return String(v)
+}
+
+export function AdminExtractions() {
+  const navigate = useAppStore((s) => s.navigate)
+  const qc = useQueryClient()
+  const [statusFilter, setStatusFilter] = useState('NEEDS_REVIEW')
+  const [correctItem, setCorrectItem] = useState<ExtractionItem | null>(null)
+  const [correctRows, setCorrectRows] = useState<{ key: string; value: string }[]>([])
+  const [rejectItem, setRejectItem] = useState<ExtractionItem | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
+
+  const { data: feed, isLoading } = useQuery({
+    queryKey: ['admin-extractions', statusFilter],
+    queryFn: () => {
+      const qs = statusFilter ? `?status=${statusFilter}` : ''
+      return api<ExtractionFeed>(`/admin/extractions${qs}`)
+    },
+    refetchInterval: 10_000,
+  })
+
+  const review = useMutation({
+    mutationFn: (input: {
+      id: string
+      action: 'approve' | 'correct' | 'reject'
+      fields?: Record<string, string>
+      reason?: string
+    }) => {
+      const { id, ...body } = input
+      return api(`/admin/extractions/${id}/review`, { method: 'POST', json: body })
+    },
+    onSuccess: (_d, input) => {
+      toast.success(
+        input.action === 'approve'
+          ? 'Extraction approved'
+          : input.action === 'correct'
+            ? 'Corrections saved — document processed'
+            : 'Extraction rejected and archived',
+      )
+      setCorrectItem(null)
+      setRejectItem(null)
+      qc.invalidateQueries({ queryKey: ['admin-extractions'] })
+    },
+    onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Review failed'),
+  })
+
+  const summary = feed?.summary
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="AI Document Desk"
+        description="Every uploaded shipment document, read by the AI extraction pipeline. High-confidence reads are auto-processed; the rest wait here for a human."
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Needs review" value={summary?.needsReview ?? 0} icon={ScrollText} hint="Below confidence bar" />
+        <StatCard label="Auto-processed" value={summary?.completed ?? 0} icon={PackageCheck} hint="Accepted by AI" />
+        <StatCard label="Failed" value={summary?.failed ?? 0} icon={CircleDollarSign} hint="Model or file errors" />
+        <StatCard label="In pipeline" value={summary?.pending ?? 0} icon={Loader2} hint="Queued or running" />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {DESK_FILTERS.map((f) => (
+          <Button
+            key={f.value}
+            size="sm"
+            variant={statusFilter === f.value ? 'default' : 'outline'}
+            className={statusFilter === f.value ? 'bg-stone-900 text-white hover:bg-stone-800' : ''}
+            onClick={() => setStatusFilter(f.value)}
+          >
+            {f.label}
+          </Button>
+        ))}
+      </div>
+
+      <Card className="border-stone-200 shadow-none">
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="h-5 w-5 animate-spin text-stone-400" />
+            </div>
+          ) : !feed || feed.items.length === 0 ? (
+            <EmptyState
+              title="Nothing in this bucket"
+              description="Upload documents from any shipment detail page and the AI pipeline will pick them up here."
+            />
+          ) : (
+            <div className="divide-y divide-stone-100">
+              {feed.items.map((item) => {
+                const ex = item.extraction
+                const fields = Object.entries(ex?.fields ?? {}).filter(
+                  ([, v]) => v !== null && v !== undefined && v !== '',
+                )
+                return (
+                  <div key={item.id} className="p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start gap-3">
+                      <FileText className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-medium text-stone-800">{item.fileName}</span>
+                          <Badge variant="outline" className="border-stone-300 bg-stone-50 text-stone-600">
+                            {item.type}
+                          </Badge>
+                          <Badge
+                            variant="outline"
+                            className={EXTRACTION_STATUS_BADGE[ex?.status ?? 'PENDING'] ?? EXTRACTION_STATUS_BADGE.PENDING}
+                          >
+                            {ex?.status ?? 'PENDING'}
+                          </Badge>
+                          {ex?.confidence !== null && ex?.confidence !== undefined && (
+                            <Badge
+                              variant="outline"
+                              className={
+                                ex.confidence >= 0.75
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                  : 'border-amber-300 bg-amber-50 text-amber-700'
+                              }
+                            >
+                              {Math.round(ex.confidence * 100)}% confidence
+                            </Badge>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
+                          onClick={() => navigate('shipment-detail', item.shipment.id)}
+                        >
+                          {item.shipment.number} · {item.shipment.customer} <ArrowRight className="h-3 w-3" />
+                        </button>
+                        {ex?.summary && <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{ex.summary}</p>}
+                        {ex?.error && <p className="mt-1.5 text-xs text-red-600">{ex.error}</p>}
+                        {fields.length > 0 && (
+                          <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                            {fields.map(([k, v]) => (
+                              <div key={k} className="flex gap-1.5 text-xs">
+                                <dt className="shrink-0 text-stone-500">{deskFieldLabel(k)}:</dt>
+                                <dd className="min-w-0 truncate font-medium text-stone-800">{deskFieldValue(v)}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                      </div>
+                      {ex?.status === 'NEEDS_REVIEW' && (
+                        <div className="flex shrink-0 gap-2">
+                          <Button
+                            size="sm"
+                            className="h-8 bg-amber-600 text-white hover:bg-amber-700"
+                            onClick={() => review.mutate({ id: item.id, action: 'approve' })}
+                            disabled={review.isPending}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8"
+                            onClick={() => {
+                              setCorrectItem(item)
+                              setCorrectRows(
+                                Object.entries(ex.fields ?? {}).map(([key, value]) => ({
+                                  key,
+                                  value: value === null || value === undefined ? '' : String(value),
+                                })),
+                              )
+                            }}
+                          >
+                            Correct
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 border-red-200 text-red-600 hover:bg-red-50"
+                            onClick={() => {
+                              setRejectItem(item)
+                              setRejectReason('')
+                            }}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Correct dialog */}
+      <Dialog open={correctItem !== null} onOpenChange={(open) => !open && setCorrectItem(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Correct extraction</DialogTitle>
+            <DialogDescription>
+              {correctItem?.fileName} — corrected values are stored with confidence 100% and the document is marked processed.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            {correctRows.map((row, i) => (
+              <div key={row.key} className="grid grid-cols-[140px_1fr] items-center gap-2">
+                <Label className="truncate text-xs text-stone-500">{deskFieldLabel(row.key)}</Label>
+                <Input
+                  className="h-8 text-sm"
+                  value={row.value}
+                  onChange={(e) =>
+                    setCorrectRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, value: e.target.value } : r)))
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCorrectItem(null)}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-amber-600 text-white hover:bg-amber-700"
+              disabled={review.isPending}
+              onClick={() => {
+                const corrected = Object.fromEntries(correctRows.map((r) => [r.key, r.value === '' ? null : r.value]))
+                review.mutate({ id: correctItem!.id, action: 'correct', fields: corrected })
+              }}
+            >
+              Save corrections
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject dialog */}
+      <Dialog open={rejectItem !== null} onOpenChange={(open) => !open && setRejectItem(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reject extraction</DialogTitle>
+            <DialogDescription>
+              {rejectItem?.fileName} — the document is archived and the extraction is marked failed.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Why is this extraction wrong?"
+            rows={3}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectItem(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={review.isPending || rejectReason.trim().length < 3}
+              onClick={() => review.mutate({ id: rejectItem!.id, action: 'reject', reason: rejectReason })}
+            >
+              Confirm reject
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

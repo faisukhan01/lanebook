@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator'
 import { api, type SessionUser } from '@/lib/api-client'
 import { useAppStore, type PortalPage } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Boxes, Bell, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScrollText, Truck } from 'lucide-react'
+import { Boxes, Bell, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScanText, ScrollText, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LucideIcon } from 'lucide-react'
 
@@ -33,6 +33,7 @@ const NAV: Record<SessionUser['role'], NavItem[]> = {
     { page: 'quote-queue', label: 'Quote Queue', icon: ScrollText },
     { page: 'shipments', label: 'Shipments', icon: Truck },
     { page: 'carriers', label: 'Carriers', icon: Boxes },
+    { page: 'extractions', label: 'AI Document Desk', icon: ScanText },
     { page: 'webhooks', label: 'Webhooks', icon: Radio },
   ],
   CUSTOMER: [
@@ -57,6 +58,7 @@ const PAGE_TITLES: Record<PortalPage, string> = {
   overview: 'Operations Overview',
   'quote-queue': 'Quote Queue',
   carriers: 'Carrier Network',
+  extractions: 'AI Document Desk',
   webhooks: 'Webhooks',
   loads: 'My Loads',
   'rate-inbox': 'Rate Inbox',
