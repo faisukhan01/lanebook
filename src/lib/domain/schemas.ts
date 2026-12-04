@@ -47,5 +47,47 @@ export const shipmentAdvanceSchema = z.object({
   reason: z.string().max(500).optional(),
 })
 
+// ── Carrier onboarding ────────────────────────────────────────
+
+export const carrierApplySchema = z.object({
+  legalName: z.string().min(2).max(160),
+  dbaName: z.string().max(160).optional(),
+  mcNumber: z.string().regex(/^[0-9]{5,8}$/, 'MC number must be 5-8 digits'),
+  dotNumber: z.string().regex(/^[0-9]{4,10}$/, 'DOT number must be 4-10 digits').optional(),
+  email: z.string().email(),
+  phone: z.string().min(6).max(30),
+  address: addressSchema,
+  notes: z.string().max(1000).optional(),
+})
+
+export const carrierApproveSchema = z.object({
+  insuranceExpiry: z.coerce.date().refine((d) => d.getTime() > Date.now(), 'Insurance expiry must be in the future'),
+  notes: z.string().max(1000).optional(),
+})
+
+export const carrierRejectSchema = z.object({
+  reason: z.string().min(3).max(1000),
+})
+
+export const carrierDocumentReviewSchema = z.object({
+  status: z.enum(['PROCESSED', 'NEEDS_REVIEW', 'FAILED']),
+  expiryDate: z.coerce.date().optional(),
+  notes: z.string().max(1000).optional(),
+})
+
+// ── Rate confirmations ────────────────────────────────────────
+
+export const rateConfCreateSchema = z.object({
+  carrierId: z.string().min(1),
+  rate: z.coerce.number().positive().max(1_000_000),
+  send: z.boolean().optional(),
+  notes: z.string().max(1000).optional(),
+})
+
+export const rateConfDeclineSchema = z.object({
+  reason: z.string().min(3).max(500),
+})
+
+export type CarrierApplyInput = z.infer<typeof carrierApplySchema>
 export type AddressInput = z.infer<typeof addressSchema>
 export type QuoteSubmitInput = z.infer<typeof quoteSubmitSchema>

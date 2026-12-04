@@ -11,6 +11,9 @@ export type PortalPage =
   | 'quote-queue'
   | 'carriers'
   | 'loads'
+  | 'rate-inbox'
+  | 'carrier-docs'
+  | 'apply-carrier'
 
 export interface AppState {
   user: SessionUser | null

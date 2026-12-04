@@ -9,6 +9,16 @@ import { ArrowRight, Inbox, type LucideIcon } from 'lucide-react'
 
 // ── Status badges ────────────────────────────────────────────
 
+const DOC_STYLES: Record<string, string> = {
+  PENDING: 'bg-stone-100 text-stone-600 border-stone-300',
+  UPLOADED: 'bg-amber-100 text-amber-800 border-amber-200',
+  PROCESSING: 'bg-violet-100 text-violet-800 border-violet-200',
+  PROCESSED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  NEEDS_REVIEW: 'bg-amber-100 text-amber-800 border-amber-200',
+  FAILED: 'bg-red-100 text-red-700 border-red-200',
+  ARCHIVED: 'bg-stone-100 text-stone-600 border-stone-300',
+}
+
 const SHIPMENT_STYLES: Record<string, string> = {
   BOOKED: 'bg-amber-100 text-amber-800 border-amber-200',
   DISPATCHED: 'bg-teal-100 text-teal-800 border-teal-200',
@@ -29,6 +39,21 @@ const QUOTE_STYLES: Record<string, string> = {
   CANCELLED: 'bg-stone-100 text-stone-600 border-stone-300',
 }
 
+const CARRIER_STYLES: Record<string, string> = {
+  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  UNDER_REVIEW: 'bg-violet-100 text-violet-800 border-violet-200',
+  APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  REJECTED: 'bg-red-100 text-red-700 border-red-200',
+  SUSPENDED: 'bg-stone-100 text-stone-700 border-stone-300',
+}
+
+const RATECONF_STYLES: Record<string, string> = {
+  DRAFT: 'bg-stone-100 text-stone-600 border-stone-300',
+  SENT: 'bg-amber-100 text-amber-800 border-amber-200',
+  ACCEPTED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  DECLINED: 'bg-red-100 text-red-700 border-red-200',
+}
+
 const LABELS: Record<string, string> = {
   BOOKED: 'Booked',
   DISPATCHED: 'Dispatched',
@@ -43,10 +68,26 @@ const LABELS: Record<string, string> = {
   ACCEPTED: 'Accepted',
   DECLINED: 'Declined',
   EXPIRED: 'Expired',
+  PENDING: 'Pending',
+  UNDER_REVIEW: 'Under Review',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  SUSPENDED: 'Suspended',
+  DRAFT: 'Draft',
+  SENT: 'Sent',
+  UPLOADED: 'Uploaded',
+  PROCESSED: 'Verified',
+  NEEDS_REVIEW: 'Needs Review',
+  FAILED: 'Failed',
 }
 
-export function StatusBadge({ status, kind = 'shipment' }: { status: string; kind?: 'shipment' | 'quote' }) {
-  const styles = kind === 'quote' ? QUOTE_STYLES : SHIPMENT_STYLES
+export function StatusBadge({ status, kind = 'shipment' }: { status: string; kind?: 'shipment' | 'quote' | 'carrier' | 'rateconf' | 'document' }) {
+  const styles =
+    kind === 'quote' ? QUOTE_STYLES
+    : kind === 'carrier' ? CARRIER_STYLES
+    : kind === 'rateconf' ? RATECONF_STYLES
+    : kind === 'document' ? DOC_STYLES
+    : SHIPMENT_STYLES
   return (
     <Badge variant="outline" className={cn('font-medium', styles[status] ?? 'bg-stone-100 text-stone-700 border-stone-300')}>
       {LABELS[status] ?? status}

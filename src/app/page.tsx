@@ -2,7 +2,8 @@
 
 import { AdminCarriers, AdminOverview, AdminQuoteQueue, AdminShipments } from '@/components/lanebook/admin-portal'
 import { AppShell } from '@/components/lanebook/app-shell'
-import { CarrierLoads } from '@/components/lanebook/carrier-portal'
+import { CarrierApplyView } from '@/components/lanebook/carrier-apply'
+import { CarrierDocuments, CarrierLoads, CarrierRateInbox } from '@/components/lanebook/carrier-portal'
 import {
   CustomerDashboard,
   CustomerNewQuote,
@@ -61,7 +62,14 @@ function PortalContent() {
           return <CustomerDashboard />
       }
     case 'CARRIER':
-      return <CarrierLoads />
+      switch (page) {
+        case 'rate-inbox':
+          return <CarrierRateInbox />
+        case 'carrier-docs':
+          return <CarrierDocuments />
+        default:
+          return <CarrierLoads />
+      }
     default:
       return null
   }
@@ -101,7 +109,9 @@ function SessionGate() {
     )
   }
 
-  if (!user) return <LoginView />
+  if (!user) {
+    return page === 'apply-carrier' ? <CarrierApplyView /> : <LoginView />
+  }
 
   return (
     <AppShell>

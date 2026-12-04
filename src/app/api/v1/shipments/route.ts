@@ -30,6 +30,12 @@ export async function GET(req: NextRequest) {
           customer: { select: { companyName: true } },
           carrier: { select: { legalName: true } },
           _count: { select: { events: true, documents: true } },
+          rateConfirmations: {
+            where: { status: { in: ['DRAFT', 'SENT', 'ACCEPTED'] } },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { id: true, number: true, status: true, rate: true, carrierId: true },
+          },
         },
       }),
       db.shipment.count({ where }),
@@ -56,6 +62,15 @@ export async function GET(req: NextRequest) {
         createdAt: s.createdAt,
         eventCount: s._count.events,
         documentCount: s._count.documents,
+        openRateCon: s.rateConfirmations[0]
+          ? {
+              id: s.rateConfirmations[0].id,
+              number: s.rateConfirmations[0].number,
+              status: s.rateConfirmations[0].status,
+              rate: s.rateConfirmations[0].rate,
+              carrierId: s.rateConfirmations[0].carrierId,
+            }
+          : null,
       })),
       { total, count: shipments.length },
     )

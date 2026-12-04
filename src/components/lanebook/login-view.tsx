@@ -7,7 +7,7 @@ import { api, ApiClientError, type SessionUser } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Boxes, FileText, Loader2, MapPinned, Route, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Boxes, FileText, Loader2, MapPinned, Route, ShieldCheck, Truck } from 'lucide-react'
 import { useState } from 'react'
 
 const DEMO_ACCOUNTS = [
@@ -24,6 +24,7 @@ const FEATURES = [
 
 export function LoginView() {
   const setUser = useAppStore((s) => s.setUser)
+  const navigate = useAppStore((s) => s.navigate)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -123,6 +124,21 @@ export function LoginView() {
               {login.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Sign in'}
             </Button>
           </form>
+
+          <button
+            type="button"
+            onClick={() => navigate('apply-carrier')}
+            className="mt-5 flex w-full items-center justify-between rounded-xl border border-stone-200 bg-white px-4 py-3 text-left transition-colors hover:border-amber-300 hover:bg-amber-50"
+          >
+            <span className="flex items-center gap-2.5">
+              <Truck className="h-4 w-4 text-amber-600" />
+              <span>
+                <span className="block text-sm font-medium text-stone-800">Haul with Lanebook</span>
+                <span className="block text-xs text-stone-500">Apply as a carrier — 3 minute onboarding</span>
+              </span>
+            </span>
+            <ArrowRight className="h-4 w-4 text-stone-400" />
+          </button>
 
           <div className="mt-8 rounded-xl border border-stone-200 bg-stone-50 p-4">
             <div className="flex items-center gap-2 text-xs font-medium text-stone-600">

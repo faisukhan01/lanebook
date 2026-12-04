@@ -1,11 +1,14 @@
 /**
- * Lanebook demo seed — idempotent (skips if an admin already exists).
- * Creates demo portals: ops admin, customer company, approved carrier,
- * plus a realistic quote pipeline and shipments with tracking history.
+ * Lanebook demo seed — idempotent.
+ * Core seed (accounts, quotes, shipments) runs once; a second "ensure" pass
+ * upgrades existing installs with Slice 2 demo data (carrier application with
+ * real documents, accepted rate confirmation) without duplicating anything.
  *
  * Run: bun run db:seed
  */
 import { ensureDatabaseEnv } from '../src/lib/env'
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 
 ensureDatabaseEnv()
 
@@ -16,11 +19,15 @@ const db = new PrismaClient()
 
 async function main() {
   const existingAdmin = await db.user.findUnique({ where: { email: 'admin@lanebook.io' } })
-  if (existingAdmin) {
-    console.log('Seed skipped — demo data already present.')
-    return
+  if (!existingAdmin) {
+    await seedCore()
+  } else {
+    console.log('Core seed skipped — demo data already present.')
   }
+  await ensureSlice2()
+}
 
+async function seedCore() {
   const hash = (pw: string) => bcrypt.hashSync(pw, 10)
 
   // ── Admin ──────────────────────────────────────────────
@@ -84,7 +91,7 @@ async function main() {
   })
 
   // ── Quote pipeline ─────────────────────────────────────
-  const q1 = await db.quote.create({
+  await db.quote.create({
     data: {
       number: 'Q-2025-00001',
       customerId: customer.id,
@@ -99,7 +106,7 @@ async function main() {
       validUntil: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14),
     },
   })
-  const q2 = await db.quote.create({
+  await db.quote.create({
     data: {
       number: 'Q-2025-00002',
       customerId: customer.id,
@@ -113,7 +120,6 @@ async function main() {
       quotedRate: 2650,
       costRate: 1850,
       marginPct: 30.19,
-      quotedById: admin.id,
       quotedAt: new Date(),
       validUntil: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
     },
@@ -160,7 +166,6 @@ async function main() {
     data: {
       number: 'LB-2025-00002',
       customerId: customer.id,
-      carrierId: carrier.id,
       status: 'BOOKED',
       origin: { city: 'Stockton', state: 'CA', postalCode: '95206' },
       destination: { city: 'Salt Lake City', state: 'UT', postalCode: '84104' },
@@ -170,7 +175,6 @@ async function main() {
       pickupDate: new Date(Date.now() + 1000 * 60 * 60 * 30),
       deliveryDate: new Date(Date.now() + 1000 * 60 * 60 * 54),
       customerRate: 3400,
-      carrierRate: 2450,
     },
   })
   const s3 = await db.shipment.create({
@@ -253,6 +257,109 @@ async function main() {
   })
 
   console.log('Seed complete: 3 demo accounts, 3 quotes, 3 shipments, tracking history.')
+}
+
+// ── Slice 2 demo data (upsert-safe on every run) ─────────────
+
+/** Minimal but valid single-page PDF for document-demo downloads. */
+function tinyPdf(text: string): Buffer {
+  const stream = `BT /F1 14 Tf 72 720 Td (${text.replace(/[^\x20-\x7E]/g, '')}) Tj ET`
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ]
+  let pdf = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objects.forEach((obj, i) => {
+    offsets.push(pdf.length)
+    pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`
+  })
+  const xrefStart = pdf.length
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  for (const off of offsets) pdf += `${String(off).padStart(10, '0')} 00000 n \n`
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`
+  return Buffer.from(pdf, 'latin1')
+}
+
+async function writeDocFile(fileKey: string, text: string) {
+  const target = path.join(process.cwd(), 'upload', fileKey)
+  await mkdir(path.dirname(target), { recursive: true })
+  await writeFile(target, tinyPdf(text))
+}
+
+async function ensureSlice2() {
+  // 1) A live PENDING application for the admin review flow (real files on disk).
+  const sunrise = await db.carrier.upsert({
+    where: { mcNumber: '1098233' },
+    create: {
+      legalName: 'Sunrise Logistics Inc.',
+      mcNumber: '1098233',
+      dotNumber: '3729110',
+      email: 'dispatch@sunriselogistics.com',
+      phone: '+1 213 555 0186',
+      address: { city: 'Long Beach', state: 'CA', postalCode: '90802' } as never,
+      status: 'PENDING',
+      notes: 'Applied via the public onboarding form — 12 trucks, reefer focus.',
+    },
+    update: {},
+  })
+
+  const sunriseDocs: Array<{ type: 'MC_AUTHORITY' | 'INSURANCE_CERT'; fileKey: string; label: string }> = [
+    { type: 'MC_AUTHORITY', fileKey: 'carrier-docs/seed-sunrise-mc-authority.pdf', label: 'Sunrise Logistics - MC Authority' },
+    { type: 'INSURANCE_CERT', fileKey: 'carrier-docs/seed-sunrise-insurance-cert.pdf', label: 'Sunrise Logistics - Certificate of Insurance' },
+  ]
+  for (const d of sunriseDocs) {
+    await writeDocFile(d.fileKey, d.label)
+    await db.carrierDocument.upsert({
+      where: { carrierId_type: { carrierId: sunrise.id, type: d.type } },
+      create: { carrierId: sunrise.id, type: d.type, fileName: d.fileKey.split('/').pop()!, fileKey: d.fileKey, status: 'UPLOADED' },
+      update: { fileName: d.fileKey.split('/').pop()!, fileKey: d.fileKey, status: 'UPLOADED' },
+    })
+  }
+
+  // 2) Ridgeline keeps a real (downloadable) insurance certificate and insurance
+  //    that expires soon so the daily engine scan has something to flag.
+  const ridgeline = await db.carrier.findUnique({ where: { mcNumber: 'MC-1042857' } })
+  if (ridgeline) {
+    const ridgelineKey = 'carrier-docs/seed-ridgeline-insurance-cert.pdf'
+    await writeDocFile(ridgelineKey, 'Ridgeline Transport - Certificate of Insurance')
+    const soon = new Date(Date.now() + 1000 * 60 * 60 * 24 * 10)
+    await db.carrier.update({ where: { id: ridgeline.id }, data: { insuranceExpiry: soon } })
+    await db.carrierDocument.updateMany({
+      where: { carrierId: ridgeline.id, type: 'INSURANCE_CERT' },
+      data: { fileName: 'seed-ridgeline-insurance-cert.pdf', fileKey: ridgelineKey, expiryDate: soon },
+    })
+  }
+
+  // 3) Accepted rate confirmation history for the in-transit load.
+  const s1 = await db.shipment.findUnique({ where: { number: 'LB-2025-00001' }, select: { id: true, carrierId: true } })
+  if (s1?.carrierId) {
+    await db.rateConfirmation.upsert({
+      where: { number: 'RC-2025-00001' },
+      create: {
+        number: 'RC-2025-00001',
+        shipmentId: s1.id,
+        carrierId: s1.carrierId,
+        rate: 1850,
+        status: 'ACCEPTED',
+        sentAt: new Date(Date.now() - 1000 * 60 * 60 * 28),
+        acceptedAt: new Date(Date.now() - 1000 * 60 * 60 * 27),
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 28),
+      },
+      update: {},
+    })
+  }
+
+  // 4) LB-2025-00002 is the live tender demo: BOOKED with no carrier yet.
+  await db.shipment.updateMany({
+    where: { number: 'LB-2025-00002', status: 'BOOKED' },
+    data: { carrierId: null, carrierRate: null },
+  })
+
+  console.log('Slice 2 seed ensured: pending carrier application with documents, rate con history, tender demo load.')
 }
 
 main()
