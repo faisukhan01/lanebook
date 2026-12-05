@@ -255,6 +255,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       201,
     )
   } catch (error) {
+    // Persist the failure for ops diagnostics (readable from the shared DB
+    // even when the runtime's stdout logs are not immediately accessible).
+    const message = error instanceof Error ? error.message : String(error)
+    await audit({
+      action: 'shipment.document.upload.error',
+      entityType: 'ShipmentDocument',
+      entityId: 'upload-failed',
+      metadata: { message: message.slice(0, 500) },
+    }).catch(() => {})
     return fail(error)
   }
 }
