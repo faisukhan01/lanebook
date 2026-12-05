@@ -131,8 +131,8 @@ export function startEngine() {
 
     const extraction = await db.extraction.upsert({
       where: { documentId: doc.id },
-      create: { documentId: doc.id, engine: 'zai-vision', status: 'PENDING' },
-      update: { status: 'RUNNING', engine: 'zai-vision', error: null },
+      create: { documentId: doc.id, engine: 'ai-vision', status: 'PENDING' },
+      update: { status: 'RUNNING', engine: 'ai-vision', error: null },
     })
     await db.shipmentDocument.update({ where: { id: doc.id }, data: { status: 'PROCESSING' } })
 
@@ -140,14 +140,16 @@ export function startEngine() {
       const bytes = await readUpload(doc.fileKey)
       const mimeType = uploadContentType(doc.fileKey)
       let result
-      let engine = 'zai-vision'
+      let engine = 'ai-vision'
       try {
-        result = await extractDocument({
+        const outcome = await extractDocument({
           fileName: doc.fileName,
           mimeType,
           base64: Buffer.from(bytes).toString('base64'),
           docType: doc.type,
         })
+        result = outcome.doc
+        engine = outcome.engine
       } catch (aiError) {
         // Reliability path: when the AI provider is unreachable/unauthorized,
         // fall back to deterministic PDF text parsing for PDFs. The result is
@@ -164,7 +166,7 @@ export function startEngine() {
         engine = 'text-fallback'
       }
 
-      const autoAccepted = engine === 'zai-vision' && result.confidence >= AUTO_ACCEPT_CONFIDENCE
+      const autoAccepted = engine !== 'text-fallback' && result.confidence >= AUTO_ACCEPT_CONFIDENCE
       await db.$transaction(async (tx) => {
         await tx.extraction.update({
           where: { id: extraction.id },

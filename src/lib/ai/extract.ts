@@ -11,12 +11,13 @@ import { z } from 'zod'
  *
  * Client config resolution (provider stays swappable, env-only provisioning):
  * 1. AI_API_KEY alone → Google Gemini free tier (100% free vision extraction).
- *    Defaults to Gemini's OpenAI-compatible endpoint
- *    (https://generativelanguage.googleapis.com/v1beta/openai) and the
- *    vision-capable gemini-3.8-flash model. AI_BASE_URL / AI_MODEL override
- *    for any other OpenAI-compatible vendor. This path takes precedence over
- *    ZAI_* so a free provider can replace a paid one without deleting env
- *    vars — the Z.AI key stays configured as an inert fallback.
+ *    Uses Gemini's NATIVE API (https://generativelanguage.googleapis.com/v1beta)
+ *    with the vision-capable gemini-3.8-flash model — native inline_data parts
+ *    handle BOTH images and PDFs. AI_MODEL overrides the model; an explicit
+ *    AI_BASE_URL pointing at another OpenAI-compatible vendor switches to the
+ *    generic /chat/completions path. Takes precedence over ZAI_* so a free
+ *    provider can replace a paid one without deleting env vars — the Z.AI key
+ *    stays configured as an inert fallback.
  * 2. ZAI_API_KEY alone → direct OpenAI-compatible call against the Z.AI open
  *    platform (default base https://api.z.ai/api/paas/v4, default vision model
  *    glm-4.5v). Optional ZAI_BASE_URL/ZAI_MODEL overrides.
@@ -35,8 +36,8 @@ interface DirectProviderConfig {
   baseUrl: string
   apiKey: string
   model: string
-  /** 'zai' adds the Z.AI-only thinking toggle; generic providers reject unknown params. */
-  provider: 'zai' | 'generic'
+  /** 'zai' adds the Z.AI-only thinking toggle; 'gemini' uses the native generateContent API; 'generic' is OpenAI-compatible. */
+  provider: 'zai' | 'gemini' | 'generic'
 }
 
 function getZaiDirectProvider(): DirectProviderConfig | null {
@@ -50,26 +51,34 @@ function getZaiDirectProvider(): DirectProviderConfig | null {
   }
 }
 
-const GEMINI_OPENAI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
+const GEMINI_NATIVE_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta'
 /** Free-tier vision model. gemini-2.5-flash is retired for new accounts; 3.8-flash is the current flagship flash. */
 const GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash'
 
 function getGenericProvider(): DirectProviderConfig | null {
   const apiKey = process.env.AI_API_KEY?.trim()
   if (!apiKey) return null
-  // AI_API_KEY alone → assume Google Gemini free tier (vision-capable, $0).
-  const baseUrl =
-    process.env.AI_BASE_URL?.trim() || GEMINI_OPENAI_BASE_URL
-  const model =
-    process.env.AI_MODEL?.trim() ||
-    (baseUrl.includes('generativelanguage.googleapis.com') ? GEMINI_DEFAULT_MODEL : '')
+  const configuredBase = process.env.AI_BASE_URL?.trim()
+  // AI_API_KEY alone (or any generativelanguage base) → Gemini free tier via
+  // the NATIVE API: inline_data parts carry images AND PDFs on the free tier.
+  if (!configuredBase || configuredBase.includes('generativelanguage.googleapis.com')) {
+    return {
+      baseUrl: GEMINI_NATIVE_BASE_URL,
+      apiKey,
+      model: process.env.AI_MODEL?.trim() || GEMINI_DEFAULT_MODEL,
+      provider: 'gemini',
+    }
+  }
+  const model = process.env.AI_MODEL?.trim()
   if (!model) {
     throw new Error('AI_MODEL is required when AI_BASE_URL is not a known provider (e.g. AI_MODEL=gemini-3.8-flash)')
   }
-  return { baseUrl: baseUrl.replace(/\/+$/, ''), apiKey, model, provider: 'generic' }
+  return { baseUrl: configuredBase.replace(/\/+$/, ''), apiKey, model, provider: 'generic' }
 }
 
 async function directVisionCompletion(cfg: DirectProviderConfig, messages: VisionMessage[]): Promise<string> {
+  if (cfg.provider === 'gemini') return geminiNativeCompletion(cfg, messages)
+
   let res: Response
   const body: Record<string, unknown> = {
     model: cfg.model,
@@ -85,7 +94,7 @@ async function directVisionCompletion(cfg: DirectProviderConfig, messages: Visio
         Authorization: `Bearer ${cfg.apiKey}`,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(45_000),
     })
   } catch (cause) {
     throw new Error(
@@ -113,6 +122,70 @@ async function directVisionCompletion(cfg: DirectProviderConfig, messages: Visio
   const content = payload.choices?.[0]?.message?.content
   if (!content || !content.trim()) throw new Error('Model returned an empty response')
   return content
+}
+
+/** Gemini native generateContent: inline_data carries images AND PDFs on the free tier. */
+async function geminiNativeCompletion(cfg: DirectProviderConfig, messages: VisionMessage[]): Promise<string> {
+  const parts: Array<{ text?: string; inline_data?: { mime_type: string; data: string } }> = []
+  for (const message of messages) {
+    for (const part of message.content) {
+      if (part.type === 'text') {
+        parts.push({ text: part.text })
+        continue
+      }
+      const url = part.type === 'image_url' ? part.image_url.url : part.file_url.url
+      const match = /^data:([^;]+);base64,(.*)$/s.exec(url)
+      if (match) parts.push({ inline_data: { mime_type: match[1], data: match[2] } })
+    }
+  }
+
+  let res: Response
+  try {
+    res = await fetch(`${cfg.baseUrl}/models/${cfg.model}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': cfg.apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0, maxOutputTokens: 2048 },
+      }),
+      signal: AbortSignal.timeout(45_000),
+    })
+  } catch (cause) {
+    throw new Error(
+      `AI provider unreachable (${cfg.baseUrl}): ${cause instanceof Error ? cause.message : String(cause)}`,
+    )
+  }
+
+  const bodyText = await res.text()
+  let payload: {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
+    promptFeedback?: { blockReason?: string }
+    error?: { code?: string | number; message?: string }
+  }
+  try {
+    payload = JSON.parse(bodyText) as typeof payload
+  } catch {
+    throw new Error(`AI provider returned non-JSON response (HTTP ${res.status})`)
+  }
+
+  if (!res.ok) {
+    const code = payload.error?.code ?? res.status
+    const message = payload.error?.message ?? 'request failed'
+    throw new Error(`AI provider error ${code}: ${message}`)
+  }
+  if (payload.promptFeedback?.blockReason) {
+    throw new Error(`AI provider blocked the prompt (${payload.promptFeedback.blockReason})`)
+  }
+
+  const text = (payload.candidates?.[0]?.content?.parts ?? [])
+    .map((p) => p.text ?? '')
+    .join('')
+    .trim()
+  if (!text) throw new Error('Model returned an empty response')
+  return text
 }
 
 type ResolvedProvider = { kind: 'direct'; config: DirectProviderConfig } | { kind: 'sdk'; client: ZaiClient }
@@ -219,11 +292,18 @@ export interface ExtractParams {
   docType: string
 }
 
+export interface ExtractOutcome {
+  doc: ExtractedDoc
+  /** Engine label for audit trails, e.g. 'gemini-3.8-flash' | 'glm-4.5v' | 'zai-sdk'. */
+  engine: string
+}
+
 /**
- * Extract structured freight data from a stored document with the Z.AI vision
- * model. Throws on transport/model failure — callers decide retry vs failure.
+ * Extract structured freight data from a stored document with the configured
+ * vision model. Throws on transport/model failure — callers decide retry vs
+ * failure.
  */
-export async function extractDocument(params: ExtractParams): Promise<ExtractedDoc> {
+export async function extractDocument(params: ExtractParams): Promise<ExtractOutcome> {
   const { fileName, mimeType, base64, docType } = params
 
   const messages: VisionMessage[] = [
@@ -239,9 +319,12 @@ export async function extractDocument(params: ExtractParams): Promise<ExtractedD
 
   const provider = await resolveProvider()
   let raw: string
+  let engine: string
   if (provider.kind === 'direct') {
+    engine = provider.config.model
     raw = await directVisionCompletion(provider.config, messages)
   } else {
+    engine = 'zai-sdk'
     const completion = await provider.client.chat.completions.createVision({
       messages: messages as never,
       thinking: { type: 'disabled' },
@@ -250,5 +333,5 @@ export async function extractDocument(params: ExtractParams): Promise<ExtractedD
     if (!raw.trim()) throw new Error('Model returned an empty response')
   }
 
-  return extractedFieldsSchema.parse(parseModelJson(raw))
+  return { doc: extractedFieldsSchema.parse(parseModelJson(raw)), engine }
 }

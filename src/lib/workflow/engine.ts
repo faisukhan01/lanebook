@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { after } from 'next/server'
 import type { Job } from '@prisma/client'
 
 /**
@@ -15,6 +16,10 @@ import type { Job } from '@prisma/client'
 
 const BASE_DELAY_MS = 1_000
 const MAX_DELAY_MS = 60_000
+/** Jobs stuck in PROCESSING longer than this are reclaimed (worker died — e.g. a frozen serverless function). */
+const STALE_PROCESSING_MS = 5 * 60_000
+
+const globalForKick = globalThis as unknown as { __lanebookEngineKick?: Promise<void> }
 
 export type JobHandler = (payload: Record<string, unknown>, job: Job) => Promise<void>
 
@@ -34,7 +39,7 @@ export async function enqueue(params: {
   idempotencyKey?: string
 }) {
   try {
-    return await db.job.create({
+    const job = await db.job.create({
       data: {
         type: params.type,
         payload: params.payload as never,
@@ -44,6 +49,8 @@ export async function enqueue(params: {
         idempotencyKey: params.idempotencyKey,
       },
     })
+    kickEngine()
+    return job
   } catch (error) {
     // Idempotent enqueue: a duplicate key means the job already exists
     // (e.g. daily scan re-scheduled by a previous boot) — return the winner.
@@ -61,10 +68,32 @@ function backoffMs(attempt: number) {
 }
 
 /**
- * Claim up to `limit` runnable jobs atomically and process them.
- * Safe to call from multiple workers concurrently.
+ * Claim up to `limit` runnable jobs atomically and process them, draining
+ * rounds until the queue is empty (jobs enqueued by handlers are picked up
+ * in the same drain). Safe to call from multiple workers concurrently.
  */
-export async function processJobs(limit = 10): Promise<{ processed: number; failed: number }> {
+export async function processJobs(limit = 10, maxRounds = 10): Promise<{ processed: number; failed: number }> {
+  let processed = 0
+  let failed = 0
+
+  for (let round = 0; round < maxRounds; round++) {
+    // Stall recovery: reclaim jobs whose worker died mid-run (serverless
+    // function froze or hit its duration cap) so nothing strands forever.
+    await db.job.updateMany({
+      where: { status: 'PROCESSING', updatedAt: { lt: new Date(Date.now() - STALE_PROCESSING_MS) } },
+      data: { status: 'PENDING', runAt: new Date() },
+    })
+
+    const result = await processJobBatch(limit)
+    processed += result.processed
+    failed += result.failed
+    if (result.processed === 0) break
+  }
+
+  return { processed, failed }
+}
+
+async function processJobBatch(limit: number): Promise<{ processed: number; failed: number }> {
   const now = new Date()
   const jobIds = await db.$queryRaw<Array<{ id: string }>>`
     SELECT id FROM "Job"
@@ -148,14 +177,33 @@ export async function processOutbox(limit = 50) {
   }
 }
 
-/** Kick the engine without blocking the HTTP response. */
+/**
+ * Kick the engine without blocking the HTTP response.
+ *
+ * On long-running hosts the periodic tick (see instrumentation → bootstrap)
+ * covers this; on serverless (Vercel) the instance can freeze once the HTTP
+ * response is sent, stranding QUEUED jobs until the next request. The drain
+ * is therefore scheduled through Next's `after()`, which keeps the instance
+ * alive until pending jobs finish even after the response. Outside a request
+ * context (boot scans, engine ticks) `after()` throws and the plain promise
+ * plus the periodic tick take over.
+ */
 export function kickEngine() {
-  void (async () => {
+  if (globalForKick.__lanebookEngineKick) return
+  const run = (async () => {
     try {
       await processOutbox()
       await processJobs()
     } catch (error) {
-      console.error('[lanebook:engine] tick failed', error)
+      console.error('[lanebook:engine] kick failed', error)
+    } finally {
+      globalForKick.__lanebookEngineKick = undefined
     }
   })()
+  globalForKick.__lanebookEngineKick = run
+  try {
+    after(() => run)
+  } catch {
+    // Not in a request context — the running promise and periodic tick handle it.
+  }
 }

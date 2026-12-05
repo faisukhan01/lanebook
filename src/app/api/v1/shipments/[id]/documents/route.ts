@@ -11,6 +11,9 @@ import type { ShipmentDocType } from '@prisma/client'
 
 const DOC_TYPES = new Set<ShipmentDocType>(['BOL', 'INVOICE', 'RATE_CONFIRMATION', 'POD', 'OTHER'])
 
+/** Room for the post-response AI extraction drain (Vercel functions: Hobby max 60s). */
+export const maxDuration = 60
+
 /**
  * GET /api/v1/shipments/:id/documents — role-scoped document list (with AI
  * extraction status for every document).
@@ -123,7 +126,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         },
       })
       await tx.extraction.create({
-        data: { documentId: document.id, engine: 'zai-vision', status: 'PENDING' },
+        data: { documentId: document.id, engine: 'ai-vision', status: 'PENDING' },
       })
       if (filesPod) {
         if (shipment.status === 'AT_DELIVERY') {
