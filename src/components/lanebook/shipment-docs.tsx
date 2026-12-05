@@ -118,18 +118,21 @@ export function ShipmentDocumentsCard({
       const form = new FormData()
       form.append('type', uploadType)
       form.append('file', pickedFile!)
-      return api<{ podFiled: boolean }>(`/shipments/${shipmentId}/documents`, { method: 'POST', body: form })
+      return api<{ podFiled: boolean; settlementAccrued?: string | null }>(`/shipments/${shipmentId}/documents`, { method: 'POST', body: form })
     },
     onSuccess: (data) => {
       toast.success(
         data.podFiled
-          ? 'POD filed — shipment is now POD Received'
+          ? data.settlementAccrued
+            ? `POD filed — shipment is now POD Received · payout ${data.settlementAccrued} accrued`
+            : 'POD filed — shipment is now POD Received'
           : 'Document uploaded — AI extraction started',
       )
       setUploadOpen(false)
       setPickedFile(null)
       qc.invalidateQueries({ queryKey: ['shipment-docs', shipmentId] })
       qc.invalidateQueries({ queryKey: ['shipment', shipmentId] })
+      qc.invalidateQueries({ queryKey: ['settlements'] })
     },
     onError: (err) => toast.error(err instanceof ApiClientError ? err.message : 'Upload failed'),
   })

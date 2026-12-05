@@ -5,6 +5,7 @@ import { outboundDeliveryHeaders } from '@/lib/webhooks/signing'
 import { readUpload, uploadContentType } from '@/lib/storage'
 import { extractDocument, AUTO_ACCEPT_CONFIDENCE } from '@/lib/ai/extract'
 import { extractPdfTextHeuristics } from '@/lib/ai/pdf-text'
+import { accrueSettlement } from '@/lib/domain/settlements'
 
 /**
  * Workflow engine bootstrap.
@@ -264,6 +265,68 @@ export function startEngine() {
     payload: {},
     idempotencyKey: `insurance-scan:${dayKey(new Date())}`,
   }).catch((error) => console.error('[lanebook:engine] boot scan enqueue failed', error))
+
+  /**
+   * Daily settlement accrual scan (self-rescheduling): any shipment that is
+   * DELIVERED or POD_RECEIVED but has no settlement row yet gets a PENDING
+   * payout for its assigned carrier. Safety net behind the inline accrual in
+   * the POD-filing and advance routes.
+   */
+  registerHandler('settlement.accrualScan', async () => {
+    const settled = await db.settlement.findMany({ select: { shipmentId: true } })
+    const settledIds = new Set(settled.map((s) => s.shipmentId))
+
+    const candidates = await db.shipment.findMany({
+      where: {
+        status: { in: ['DELIVERED', 'POD_RECEIVED'] },
+        carrierId: { not: null },
+        carrierRate: { not: null },
+      },
+      select: { id: true, number: true, carrierId: true, carrierRate: true },
+    })
+
+    for (const shipment of candidates) {
+      if (settledIds.has(shipment.id)) continue
+      try {
+        const created = await db.$transaction((tx) => accrueSettlement(tx, shipment))
+        if (!created) continue
+        const carrierUsers = await db.user.findMany({
+          where: { carrierId: shipment.carrierId, isActive: true, role: 'CARRIER' },
+          select: { id: true },
+        })
+        for (const u of carrierUsers) {
+          await enqueue({
+            type: 'notification.send',
+            payload: {
+              userId: u.id,
+              title: `Payout accrued — ${shipment.number}`,
+              body: `Settlement ${created.number} for shipment ${shipment.number} is pending — $${Number(created.amount).toLocaleString()} awaits ops payment.`,
+              level: 'SUCCESS',
+              metadata: { shipmentId: shipment.id, settlementId: created.id },
+            },
+            idempotencyKey: `settlement-accrued:${created.id}:${u.id}`,
+          })
+        }
+      } catch (error) {
+        console.error('[lanebook:engine] settlement accrual failed for', shipment.number, error)
+      }
+    }
+
+    // Schedule tomorrow's scan (unique key prevents duplicates across restarts).
+    const tomorrow = new Date(Date.now() + DAY_MS)
+    await enqueue({
+      type: 'settlement.accrualScan',
+      payload: {},
+      runAt: new Date(tomorrow.setUTCHours(3, 0, 0, 0)),
+      idempotencyKey: `settlement-scan:${dayKey(tomorrow)}`,
+    })
+  })
+
+  enqueue({
+    type: 'settlement.accrualScan',
+    payload: {},
+    idempotencyKey: `settlement-scan:${dayKey(new Date())}`,
+  }).catch((error) => console.error('[lanebook:engine] boot settlement scan enqueue failed', error))
 
   const tick = async () => {
     try {

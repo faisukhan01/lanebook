@@ -41,6 +41,7 @@ model User {
   auditLogs     AuditLog[]
   notifications Notification[]
   shipmentEvents ShipmentEvent[]
+  settlementsPaid Settlement[]    @relation("SettlementPaidBy")
 }
 
 model Customer {
@@ -89,6 +90,7 @@ model Carrier {
   documents         CarrierDocument[]
   shipments         Shipment[]         @relation("CarrierShipments")
   rateConfirmations RateConfirmation[]
+  settlements       Settlement[]
 }
 
 enum CarrierDocType {
@@ -249,6 +251,7 @@ model Shipment {
   pings             TrackingPing[]
   documents         ShipmentDocument[]
   rateConfirmations RateConfirmation[]
+  settlements       Settlement[]
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -359,6 +362,36 @@ model RateConfirmation {
   declinedAt DateTime?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
+}
+
+// ── Settlements (carrier payouts) ────────────────────────────────────────────
+
+enum SettlementStatus {
+  PENDING
+  PAID
+}
+
+model Settlement {
+  id            String           @id @default(cuid())
+  number        String           @unique
+  shipmentId    String           @unique
+  shipment      Shipment         @relation(fields: [shipmentId], references: [id])
+  carrierId     String
+  carrier       Carrier          @relation(fields: [carrierId], references: [id])
+  amount        Decimal          @db.Decimal(12, 2)
+  currency      String           @default("USD")
+  status        SettlementStatus @default(PENDING)
+  method        String?
+  reference     String?
+  notes         String?
+  paidAt        DateTime?
+  paidByAdminId String?
+  paidByAdmin   User?            @relation("SettlementPaidBy", fields: [paidByAdminId], references: [id])
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([carrierId, status])
+  @@index([status, createdAt])
 }
 
 // ── Outbound Webhooks (event subscriptions) ─────────────────────────────────

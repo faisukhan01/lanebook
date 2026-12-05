@@ -6,6 +6,7 @@ import { saveUpload, UploadError } from '@/lib/storage'
 import { audit } from '@/lib/audit'
 import { enqueue } from '@/lib/workflow/engine'
 import { EVENT_DESCRIPTIONS } from '@/lib/domain/lifecycle'
+import { accrueSettlement, type AccruedSettlement } from '@/lib/domain/settlements'
 import type { ShipmentDocType } from '@prisma/client'
 
 const DOC_TYPES = new Set<ShipmentDocType>(['BOL', 'INVOICE', 'RATE_CONFIRMATION', 'POD', 'OTHER'])
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const shipment = await db.shipment.findUnique({
       where: { id },
-      select: { id: true, number: true, status: true, customerId: true, carrierId: true },
+      select: { id: true, number: true, status: true, customerId: true, carrierId: true, carrierRate: true },
     })
     if (!shipment) throw ApiError.notFound('Shipment not found')
     if (shipment.status === 'CANCELLED') throw ApiError.conflict('Cancelled shipments accept no documents')
@@ -110,6 +111,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const filesPod = type === 'POD' && (shipment.status === 'AT_DELIVERY' || shipment.status === 'DELIVERED')
 
     const created = await db.$transaction(async (tx) => {
+      let settlement: AccruedSettlement | null = null
       const document = await tx.shipmentDocument.create({
         data: {
           shipmentId: shipment.id,
@@ -155,16 +157,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           where: { id: shipment.id },
           data: { status: 'POD_RECEIVED', deliveredAt: new Date(), podReceivedAt: new Date() },
         })
+        // Freight landed: accrue the carrier payout exactly once (idempotent).
+        settlement = await accrueSettlement(tx, shipment)
       }
-      return document
+      return { document, settlement }
     })
 
     // Kick off AI extraction exactly once per document.
     await enqueue({
       type: 'extraction.run',
-      payload: { documentId: created.id },
+      payload: { documentId: created.document.id },
       maxAttempts: 2,
-      idempotencyKey: `extraction:${created.id}`,
+      idempotencyKey: `extraction:${created.document.id}`,
     })
 
     await audit({
@@ -172,13 +176,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       actorRole: user.role,
       action: 'shipment.document.upload',
       entityType: 'ShipmentDocument',
-      entityId: created.id,
+      entityId: created.document.id,
       metadata: {
         shipmentId: shipment.id,
         shipmentNumber: shipment.number,
         type,
         fileName: stored.fileName,
         podFiled: filesPod,
+        settlementNumber: created.settlement?.number ?? null,
       },
     })
 
@@ -188,11 +193,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         payload: {
           adminBroadcast: true,
           title: `POD filed — ${shipment.number}`,
-          body: `Proof of delivery "${stored.fileName}" was uploaded and ${shipment.number} is now POD_RECEIVED.`,
+          body: `Proof of delivery "${stored.fileName}" was uploaded and ${shipment.number} is now POD_RECEIVED.${created.settlement ? ` Payout ${created.settlement.number} accrued for the carrier.` : ''}`,
           level: 'SUCCESS',
-          metadata: { shipmentId: shipment.id, documentId: created.id },
+          metadata: { shipmentId: shipment.id, documentId: created.document.id },
         },
-        idempotencyKey: `pod-admin:${created.id}`,
+        idempotencyKey: `pod-admin:${created.document.id}`,
       })
       // Notifications target users, not the customer record — resolve the
       // customer's active portal users and notify each.
@@ -210,18 +215,38 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
             level: 'SUCCESS',
             metadata: { shipmentId: shipment.id },
           },
-          idempotencyKey: `pod-customer:${created.id}:${u.id}`,
+          idempotencyKey: `pod-customer:${created.document.id}:${u.id}`,
         })
+      }
+      if (created.settlement) {
+        const carrierUsers = await db.user.findMany({
+          where: { carrierId: shipment.carrierId, isActive: true, role: 'CARRIER' },
+          select: { id: true },
+        })
+        for (const u of carrierUsers) {
+          await enqueue({
+            type: 'notification.send',
+            payload: {
+              userId: u.id,
+              title: `Payout accrued — ${shipment.number}`,
+              body: `Settlement ${created.settlement.number} for shipment ${shipment.number} is pending — $${Number(created.settlement.amount).toLocaleString()} awaits ops payment.`,
+              level: 'SUCCESS',
+              metadata: { shipmentId: shipment.id, settlementId: created.settlement.id },
+            },
+            idempotencyKey: `settlement-accrued:${created.settlement.id}:${u.id}`,
+          })
+        }
       }
     }
 
     return ok(
       {
-        id: created.id,
-        type: created.type,
-        fileName: created.fileName,
-        status: created.status,
+        id: created.document.id,
+        type: created.document.type,
+        fileName: created.document.fileName,
+        status: created.document.status,
         podFiled: filesPod,
+        settlementAccrued: created.settlement?.number ?? null,
       },
       undefined,
       201,

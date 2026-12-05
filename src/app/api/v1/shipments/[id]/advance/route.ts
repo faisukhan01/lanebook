@@ -4,6 +4,7 @@ import { ok, fail, ApiError } from '@/lib/api/response'
 import { requireRole } from '@/lib/auth/session'
 import { shipmentAdvanceSchema } from '@/lib/domain/schemas'
 import { canTransition, EVENT_DESCRIPTIONS } from '@/lib/domain/lifecycle'
+import { accrueSettlement } from '@/lib/domain/settlements'
 import { enqueue } from '@/lib/workflow/engine'
 import { audit } from '@/lib/audit'
 import type { Prisma } from '@prisma/client'
@@ -39,6 +40,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       if (lock.count === 0) throw ApiError.conflict('Shipment status changed concurrently — retry')
       await tx.shipment.update({ where: { id }, data })
 
+      // Freight landed: accrue the carrier payout exactly once (idempotent).
+      const settlement =
+        body.to === 'DELIVERED' || body.to === 'POD_RECEIVED' ? await accrueSettlement(tx, shipment) : null
+
       const event = await tx.shipmentEvent.create({
         data: {
           shipmentId: id,
@@ -49,7 +54,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           metadata: { from: shipment.status, to: body.to, reason: body.reason } as never,
         },
       })
-      return event
+      return { event, settlement }
     })
 
     const recipients = await db.user.findMany({
@@ -82,7 +87,27 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       metadata: { from: shipment.status, to: body.to },
     })
 
-    return ok({ id, status: body.to, eventId: updated.id })
+    if (updated.settlement) {
+      const carrierUsers = await db.user.findMany({
+        where: { carrierId: shipment.carrierId, isActive: true, role: 'CARRIER' },
+        select: { id: true },
+      })
+      for (const u of carrierUsers) {
+        await enqueue({
+          type: 'notification.send',
+          payload: {
+            userId: u.id,
+            title: `Payout accrued — ${shipment.number}`,
+            body: `Settlement ${updated.settlement.number} for shipment ${shipment.number} is pending — $${Number(updated.settlement.amount).toLocaleString()} awaits ops payment.`,
+            level: 'SUCCESS',
+            metadata: { shipmentId: id, settlementId: updated.settlement.id },
+          },
+          idempotencyKey: `settlement-accrued:${updated.settlement.id}:${u.id}`,
+        })
+      }
+    }
+
+    return ok({ id, status: body.to, eventId: updated.event.id, settlementAccrued: updated.settlement?.number ?? null })
   } catch (error) {
     return fail(error)
   }

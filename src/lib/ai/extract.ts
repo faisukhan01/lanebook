@@ -10,14 +10,20 @@ import { z } from 'zod'
  * the engine talks to `extractDocument()` and a validated `ExtractedDoc`.
  *
  * Client config resolution (provider stays swappable, env-only provisioning):
- * 1. ZAI_API_KEY + ZAI_TOKEN + ZAI_BASE_URL → SDK client with explicit config
- *    (internal-gateway style: Bearer apiKey + X-Token header).
+ * 1. AI_API_KEY + AI_BASE_URL → generic OpenAI-compatible provider (any vendor
+ *    with a /chat/completions API — e.g. Google Gemini's free tier via
+ *    https://generativelanguage.googleapis.com/v1beta/openai). Optional
+ *    AI_MODEL overrides the model (defaults to gemini-2.5-flash for the
+ *    Gemini base). This path exists so the platform can run document
+ *    extraction 100% free with a free-tier key from any OpenAI-compatible
+ *    vendor — it takes precedence over ZAI_* so a free provider can replace
+ *    a paid one without deleting env vars.
  * 2. ZAI_API_KEY alone → direct OpenAI-compatible call against the Z.AI open
  *    platform (default base https://api.z.ai/api/paas/v4, default vision model
- *    glm-4.5v). This is the "just add a key on Vercel" path — no config file
- *    exists on hosting platforms, so the SDK chain cannot be used there.
- * 3. No explicit key → SDK config-file chain (sandbox .z-ai-config).
- * Optional ZAI_MODEL overrides the open-platform vision model.
+ *    glm-4.5v). Optional ZAI_BASE_URL/ZAI_MODEL overrides.
+ * 3. ZAI_API_KEY + ZAI_TOKEN + ZAI_BASE_URL → SDK client with explicit config
+ *    (internal-gateway style: Bearer apiKey + X-Token header).
+ * 4. No explicit key → SDK config-file chain (sandbox .z-ai-config).
  */
 
 type ZaiClient = InstanceType<typeof ZAI>
@@ -30,20 +36,45 @@ interface DirectProviderConfig {
   baseUrl: string
   apiKey: string
   model: string
+  /** 'zai' adds the Z.AI-only thinking toggle; generic providers reject unknown params. */
+  provider: 'zai' | 'generic'
 }
 
-function getDirectProvider(): DirectProviderConfig | null {
+function getZaiDirectProvider(): DirectProviderConfig | null {
   const apiKey = process.env.ZAI_API_KEY?.trim()
   if (!apiKey) return null
   return {
     baseUrl: (process.env.ZAI_BASE_URL?.trim() || OPEN_PLATFORM_BASE_URL).replace(/\/+$/, ''),
     apiKey,
     model: process.env.ZAI_MODEL?.trim() || OPEN_PLATFORM_VISION_MODEL,
+    provider: 'zai',
   }
+}
+
+const GEMINI_OPENAI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
+const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash'
+
+function getGenericProvider(): DirectProviderConfig | null {
+  const apiKey = process.env.AI_API_KEY?.trim()
+  const baseUrl = process.env.AI_BASE_URL?.trim()
+  if (!apiKey || !baseUrl) return null
+  const model =
+    process.env.AI_MODEL?.trim() ||
+    (baseUrl.includes('generativelanguage.googleapis.com') ? GEMINI_DEFAULT_MODEL : '')
+  if (!model) {
+    throw new Error('AI_MODEL is required when AI_BASE_URL is not a known provider (e.g. AI_MODEL=gemini-2.5-flash)')
+  }
+  return { baseUrl: baseUrl.replace(/\/+$/, ''), apiKey, model, provider: 'generic' }
 }
 
 async function directVisionCompletion(cfg: DirectProviderConfig, messages: VisionMessage[]): Promise<string> {
   let res: Response
+  const body: Record<string, unknown> = {
+    model: cfg.model,
+    messages,
+    max_tokens: 2048,
+  }
+  if (cfg.provider === 'zai') body.thinking = { type: 'disabled' }
   try {
     res = await fetch(`${cfg.baseUrl}/chat/completions`, {
       method: 'POST',
@@ -51,12 +82,7 @@ async function directVisionCompletion(cfg: DirectProviderConfig, messages: Visio
         'Content-Type': 'application/json',
         Authorization: `Bearer ${cfg.apiKey}`,
       },
-      body: JSON.stringify({
-        model: cfg.model,
-        messages,
-        thinking: { type: 'disabled' },
-        max_tokens: 2048,
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(120_000),
     })
   } catch (cause) {
@@ -90,6 +116,10 @@ async function directVisionCompletion(cfg: DirectProviderConfig, messages: Visio
 type ResolvedProvider = { kind: 'direct'; config: DirectProviderConfig } | { kind: 'sdk'; client: ZaiClient }
 
 async function resolveProvider(): Promise<ResolvedProvider> {
+  // Generic OpenAI-compatible provider wins (free-tier path for any vendor).
+  const generic = getGenericProvider()
+  if (generic) return { kind: 'direct', config: generic }
+
   const apiKey = process.env.ZAI_API_KEY?.trim()
   const token = process.env.ZAI_TOKEN?.trim()
   const baseUrl = process.env.ZAI_BASE_URL?.trim()
@@ -100,7 +130,7 @@ async function resolveProvider(): Promise<ResolvedProvider> {
   }
   // Open-platform key alone → direct OpenAI-compatible completion.
   if (apiKey) {
-    const direct = getDirectProvider()
+    const direct = getZaiDirectProvider()
     if (direct) return { kind: 'direct', config: direct }
   }
   // Sandbox / config-file chain.

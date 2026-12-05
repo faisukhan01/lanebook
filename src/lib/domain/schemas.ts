@@ -88,6 +88,14 @@ export const rateConfDeclineSchema = z.object({
   reason: z.string().min(3).max(500),
 })
 
+// ── Settlements (carrier payouts) ───────────────────────────────
+
+export const settlementMarkPaidSchema = z.object({
+  method: z.enum(['ACH', 'CHECK', 'WIRE', 'OTHER']).optional(),
+  reference: z.string().trim().min(1).max(80).optional(),
+  notes: z.string().trim().max(500).optional(),
+})
+
 // ── Tracking webhook (inbound GPS ingest) ──────────────────────
 
 const trackingEventSchema = z.object({

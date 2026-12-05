@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator'
 import { api, type SessionUser } from '@/lib/api-client'
 import { useAppStore, type PortalPage } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, Boxes, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScanText, ScrollText, Truck } from 'lucide-react'
+import { Banknote, Bell, Boxes, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScanText, ScrollText, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LucideIcon } from 'lucide-react'
 import { LaneBookLogo } from '@/components/lanebook/brand-logo'
@@ -34,6 +34,7 @@ const NAV: Record<SessionUser['role'], NavItem[]> = {
     { page: 'quote-queue', label: 'Quote Queue', icon: ScrollText },
     { page: 'shipments', label: 'Shipments', icon: Truck },
     { page: 'carriers', label: 'Carriers', icon: Boxes },
+    { page: 'settlements', label: 'Settlements', icon: Banknote },
     { page: 'extractions', label: 'AI Document Desk', icon: ScanText },
     { page: 'webhooks', label: 'Webhooks', icon: Radio },
   ],
@@ -46,6 +47,7 @@ const NAV: Record<SessionUser['role'], NavItem[]> = {
   CARRIER: [
     { page: 'loads', label: 'My Loads', icon: Truck },
     { page: 'rate-inbox', label: 'Rate Inbox', icon: Mail },
+    { page: 'settlements', label: 'Settlements', icon: Banknote },
     { page: 'carrier-docs', label: 'Documents', icon: FileText },
   ],
 }
@@ -59,6 +61,7 @@ const PAGE_TITLES: Record<PortalPage, string> = {
   overview: 'Operations Overview',
   'quote-queue': 'Quote Queue',
   carriers: 'Carrier Network',
+  settlements: 'Settlements',
   extractions: 'AI Document Desk',
   webhooks: 'Webhooks',
   loads: 'My Loads',

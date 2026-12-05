@@ -26,6 +26,7 @@ async function main() {
   }
   await ensureSlice2()
   await ensureSlice3()
+  await ensureSettlements()
 }
 
 async function seedCore() {
@@ -257,7 +258,57 @@ async function seedCore() {
     },
   })
 
+  // Settlement for the delivered shipment (paid demo payout for the carrier).
+  // Lives in the ensure pass below — the core seed only runs on fresh installs.
+
   console.log('Seed complete: 3 demo accounts, 3 quotes, 3 shipments, tracking history.')
+}
+
+/** Slice 4 settlements demo data (upsert-safe on every run). */
+async function ensureSettlements() {
+  const s3 = await db.shipment.findUnique({
+    where: { number: 'LB-2025-00003' },
+    select: { id: true, carrierId: true },
+  })
+  const admin = await db.user.findUnique({ where: { email: 'admin@lanebook.io' }, select: { id: true } })
+  if (!s3 || !s3.carrierId || !admin) {
+    console.log('Settlements ensure skipped — demo shipment or admin not found.')
+    return
+  }
+
+  const paidAt = new Date(Date.now() - 1000 * 60 * 60 * 24 * 6)
+  const existing = await db.settlement.findUnique({ where: { shipmentId: s3.id } })
+  if (existing) {
+    await db.settlement.update({
+      where: { id: existing.id },
+      data: {
+        amount: 1250,
+        status: 'PAID',
+        method: 'WIRE',
+        reference: 'WIR-88214',
+        notes: 'Weekly batch payout — freight week 45',
+        paidAt,
+        paidByAdminId: admin.id,
+      },
+    })
+  } else {
+    const count = await db.settlement.count()
+    await db.settlement.create({
+      data: {
+        number: `SET-${new Date().getFullYear()}-${String(count + 1).padStart(5, '0')}`,
+        shipmentId: s3.id,
+        carrierId: s3.carrierId,
+        amount: 1250,
+        status: 'PAID',
+        method: 'WIRE',
+        reference: 'WIR-88214',
+        notes: 'Weekly batch payout — freight week 45',
+        paidAt,
+        paidByAdminId: admin.id,
+      },
+    })
+  }
+  console.log('Settlements: demo payout record ensured (LB-2025-00003, paid).')
 }
 
 // ── Slice 2 demo data (upsert-safe on every run) ─────────────

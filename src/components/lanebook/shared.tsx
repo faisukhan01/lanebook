@@ -54,6 +54,11 @@ const RATECONF_STYLES: Record<string, string> = {
   DECLINED: 'bg-red-100 text-red-700 border-red-200',
 }
 
+const SETTLEMENT_STYLES: Record<string, string> = {
+  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  PAID: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+}
+
 const LABELS: Record<string, string> = {
   BOOKED: 'Booked',
   DISPATCHED: 'Dispatched',
@@ -79,14 +84,16 @@ const LABELS: Record<string, string> = {
   PROCESSED: 'Verified',
   NEEDS_REVIEW: 'Needs Review',
   FAILED: 'Failed',
+  PAID: 'Paid',
 }
 
-export function StatusBadge({ status, kind = 'shipment' }: { status: string; kind?: 'shipment' | 'quote' | 'carrier' | 'rateconf' | 'document' }) {
+export function StatusBadge({ status, kind = 'shipment' }: { status: string; kind?: 'shipment' | 'quote' | 'carrier' | 'rateconf' | 'document' | 'settlement' }) {
   const styles =
     kind === 'quote' ? QUOTE_STYLES
     : kind === 'carrier' ? CARRIER_STYLES
     : kind === 'rateconf' ? RATECONF_STYLES
     : kind === 'document' ? DOC_STYLES
+    : kind === 'settlement' ? SETTLEMENT_STYLES
     : SHIPMENT_STYLES
   return (
     <Badge variant="outline" className={cn('font-medium', styles[status] ?? 'bg-stone-100 text-stone-700 border-stone-300')}>

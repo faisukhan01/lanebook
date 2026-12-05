@@ -6,6 +6,7 @@ import { AdminWebhooks } from '@/components/lanebook/admin-webhooks'
 import { AppShell } from '@/components/lanebook/app-shell'
 import { CarrierApplyView } from '@/components/lanebook/carrier-apply'
 import { CarrierDocuments, CarrierLoads, CarrierRateInbox } from '@/components/lanebook/carrier-portal'
+import { AdminSettlements, CarrierSettlements } from '@/components/lanebook/settlements'
 import {
   CustomerDashboard,
   CustomerNewQuote,
@@ -48,6 +49,8 @@ function PortalContent() {
           return <AdminShipments />
         case 'carriers':
           return <AdminCarriers />
+        case 'settlements':
+          return <AdminSettlements />
         case 'extractions':
           return <AdminExtractions />
         case 'webhooks':
@@ -72,6 +75,8 @@ function PortalContent() {
       switch (page) {
         case 'rate-inbox':
           return <CarrierRateInbox />
+        case 'settlements':
+          return <CarrierSettlements />
         case 'carrier-docs':
           return <CarrierDocuments />
         default:
