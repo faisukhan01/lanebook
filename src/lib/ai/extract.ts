@@ -9,34 +9,102 @@ import { z } from 'zod'
  * POD / rate confirmation). The provider stays swappable: everything above
  * the engine talks to `extractDocument()` and a validated `ExtractedDoc`.
  *
- * Client config resolution: explicit env credentials win
- * (ZAI_BASE_URL / ZAI_API_KEY / ZAI_TOKEN) so the provider can be pointed at
- * real keys without touching the sandbox config file; otherwise the SDK's own
- * config-file chain is used as-is.
+ * Client config resolution (provider stays swappable, env-only provisioning):
+ * 1. ZAI_API_KEY + ZAI_TOKEN + ZAI_BASE_URL → SDK client with explicit config
+ *    (internal-gateway style: Bearer apiKey + X-Token header).
+ * 2. ZAI_API_KEY alone → direct OpenAI-compatible call against the Z.AI open
+ *    platform (default base https://api.z.ai/api/paas/v4, default vision model
+ *    glm-4.5v). This is the "just add a key on Vercel" path — no config file
+ *    exists on hosting platforms, so the SDK chain cannot be used there.
+ * 3. No explicit key → SDK config-file chain (sandbox .z-ai-config).
+ * Optional ZAI_MODEL overrides the open-platform vision model.
  */
 
 type ZaiClient = InstanceType<typeof ZAI>
 type ZaiCtor = new (config: ZAIConfig) => ZaiClient
 
-let cachedClient: ZaiClient | null = null
+const OPEN_PLATFORM_BASE_URL = 'https://api.z.ai/api/paas/v4'
+const OPEN_PLATFORM_VISION_MODEL = 'glm-4.5v'
 
-function getClient(): ZaiClient {
-  if (cachedClient) return cachedClient
-  const baseUrl = process.env.ZAI_BASE_URL
-  const apiKey = process.env.ZAI_API_KEY
-  const token = process.env.ZAI_TOKEN
-  if (baseUrl && apiKey) {
-    cachedClient = new (ZAI as unknown as ZaiCtor)({ baseUrl, apiKey, ...(token ? { token } : {}) })
-  } else {
-    cachedClient = null
-  }
-  return cachedClient
+interface DirectProviderConfig {
+  baseUrl: string
+  apiKey: string
+  model: string
 }
 
-async function createClient(): Promise<ZaiClient> {
-  const explicit = getClient()
-  if (explicit) return explicit
-  return ZAI.create()
+function getDirectProvider(): DirectProviderConfig | null {
+  const apiKey = process.env.ZAI_API_KEY?.trim()
+  if (!apiKey) return null
+  return {
+    baseUrl: (process.env.ZAI_BASE_URL?.trim() || OPEN_PLATFORM_BASE_URL).replace(/\/+$/, ''),
+    apiKey,
+    model: process.env.ZAI_MODEL?.trim() || OPEN_PLATFORM_VISION_MODEL,
+  }
+}
+
+async function directVisionCompletion(cfg: DirectProviderConfig, messages: VisionMessage[]): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch(`${cfg.baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages,
+        thinking: { type: 'disabled' },
+        max_tokens: 2048,
+      }),
+      signal: AbortSignal.timeout(120_000),
+    })
+  } catch (cause) {
+    throw new Error(
+      `AI provider unreachable (${cfg.baseUrl}): ${cause instanceof Error ? cause.message : String(cause)}`,
+    )
+  }
+
+  const bodyText = await res.text()
+  let payload: {
+    choices?: Array<{ message?: { content?: string } }>
+    error?: { code?: string | number; message?: string }
+  }
+  try {
+    payload = JSON.parse(bodyText) as typeof payload
+  } catch {
+    throw new Error(`AI provider returned non-JSON response (HTTP ${res.status})`)
+  }
+
+  if (!res.ok) {
+    const code = payload.error?.code ?? res.status
+    const message = payload.error?.message ?? 'request failed'
+    throw new Error(`AI provider error ${code}: ${message}`)
+  }
+
+  const content = payload.choices?.[0]?.message?.content
+  if (!content || !content.trim()) throw new Error('Model returned an empty response')
+  return content
+}
+
+type ResolvedProvider = { kind: 'direct'; config: DirectProviderConfig } | { kind: 'sdk'; client: ZaiClient }
+
+async function resolveProvider(): Promise<ResolvedProvider> {
+  const apiKey = process.env.ZAI_API_KEY?.trim()
+  const token = process.env.ZAI_TOKEN?.trim()
+  const baseUrl = process.env.ZAI_BASE_URL?.trim()
+
+  // Internal-gateway style credentials (key + token + base) go through the SDK.
+  if (apiKey && token && baseUrl) {
+    return { kind: 'sdk', client: new (ZAI as unknown as ZaiCtor)({ baseUrl, apiKey, token }) }
+  }
+  // Open-platform key alone → direct OpenAI-compatible completion.
+  if (apiKey) {
+    const direct = getDirectProvider()
+    if (direct) return { kind: 'direct', config: direct }
+  }
+  // Sandbox / config-file chain.
+  return { kind: 'sdk', client: await ZAI.create() }
 }
 
 export const extractedFieldsSchema = z
@@ -92,6 +160,16 @@ function parseModelJson(text: string): unknown {
   return JSON.parse(trimmed.slice(start, end + 1))
 }
 
+type VisionContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } }
+  | { type: 'file_url'; file_url: { url: string } }
+
+interface VisionMessage {
+  role: 'user'
+  content: VisionContentPart[]
+}
+
 function mediaPart(
   mimeType: string,
   base64: string,
@@ -115,24 +193,30 @@ export interface ExtractParams {
  */
 export async function extractDocument(params: ExtractParams): Promise<ExtractedDoc> {
   const { fileName, mimeType, base64, docType } = params
-  const zai = await createClient()
 
-  const completion = await zai.chat.completions.createVision({
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: buildPrompt(docType) },
-          { type: 'text', text: `File name: ${fileName}` },
-          mediaPart(mimeType, base64),
-        ],
-      },
-    ],
-    thinking: { type: 'disabled' },
-  })
+  const messages: VisionMessage[] = [
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: buildPrompt(docType) },
+        { type: 'text', text: `File name: ${fileName}` },
+        mediaPart(mimeType, base64),
+      ],
+    },
+  ]
 
-  const raw = completion.choices[0]?.message?.content
-  if (!raw || !raw.trim()) throw new Error('Model returned an empty response')
+  const provider = await resolveProvider()
+  let raw: string
+  if (provider.kind === 'direct') {
+    raw = await directVisionCompletion(provider.config, messages)
+  } else {
+    const completion = await provider.client.chat.completions.createVision({
+      messages: messages as never,
+      thinking: { type: 'disabled' },
+    })
+    raw = completion.choices[0]?.message?.content ?? ''
+    if (!raw.trim()) throw new Error('Model returned an empty response')
+  }
 
   return extractedFieldsSchema.parse(parseModelJson(raw))
 }
