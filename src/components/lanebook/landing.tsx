@@ -4,10 +4,10 @@
  * LaneBook landing page — scroll-driven brand experience.
  * Amber/orange palette (accent #f59e0b, deep #d97706/#b45309).
  *
- * Sections: full-bleed real night-city interchange timelapse hero (real stock
- * footage, not AI) under a fixed glass navbar -> opaque stats sheet sliding
- * over the pinned hero -> scrubbed-video services scene. One rAF loop drives
- * everything.
+ * Sections: full-bleed daylight truck-highway hero (real drone stock footage
+ * of semis on a green highway, not AI) under a fixed glass navbar -> opaque
+ * stats sheet sliding over the pinned hero -> scrubbed-video services scene.
+ * One rAF loop drives everything.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -895,8 +895,8 @@ export function LandingPage() {
       <style dangerouslySetInnerHTML={{ __html: LB_CSS }} />
       <p className="lb-sr">
         LaneBook runs quoting, carrier tendering, live GPS tracking and proof of delivery as one
-        auditable freight network. The hero plays real night footage of a city highway interchange
-        with traffic light trails.
+        auditable freight network. The hero plays real daylight drone footage of semi trucks
+        running a green highway.
       </p>
 
       {/* fixed glass navbar */}
@@ -1011,9 +1011,9 @@ export function LandingPage() {
             poster="/videos/hero-poster.jpg"
             aria-hidden="true"
           >
-            <source src="/videos/hero-night.mp4" type="video/mp4" />
+            <source src="/videos/hero-day.mp4" type="video/mp4" />
             <source
-              src="https://assets.mixkit.co/videos/20188/20188-720.mp4"
+              src="https://assets.mixkit.co/videos/44284/44284-720.mp4"
               type="video/mp4"
             />
           </video>
