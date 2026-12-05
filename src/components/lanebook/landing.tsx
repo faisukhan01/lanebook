@@ -5,9 +5,11 @@
  * Amber/orange palette (accent #f59e0b, deep #d97706/#b45309).
  *
  * Sections: full-bleed daylight truck-highway hero (real drone stock footage
- * of semis on a green highway, not AI) under a fixed glass navbar -> opaque
- * stats sheet sliding over the pinned hero -> scrubbed-video services scene.
- * One rAF loop drives everything.
+ * of semis on a green highway, not AI) under a fixed glass navbar -> editorial
+ * "WE MOVE FREIGHT / WE OWN THE OUTCOME" statement sheet with count-up stats
+ * -> scrubbed-video services scene. The hero is a plain in-flow 100svh
+ * section: text and video scroll away together, so the frame never goes
+ * empty mid-scroll. One rAF loop drives everything.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -88,8 +90,6 @@ const LB_CSS = `
 /* ---------- video hero ---------- */
 .lb-hwrap{position:relative}
 .lb-hero{position:relative;z-index:1;height:100vh;height:100svh;overflow:hidden;background:#171208 url('/videos/hero-poster.jpg') 50% 42%/cover no-repeat}
-.lb-sticky .lb-hwrap{height:150vh}
-.lb-sticky .lb-hero{position:fixed;top:0;left:0;right:0}
 .lb-hvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .lb-hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,8,5,.86) 0%,rgba(11,8,5,.66) 30%,rgba(11,8,5,.26) 62%,rgba(11,8,5,.1) 100%),linear-gradient(0deg,rgba(11,8,5,.62) 0%,rgba(11,8,5,0) 30%),linear-gradient(180deg,rgba(11,8,5,.52) 0%,rgba(11,8,5,0) 24%)}
 .lb-hinner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:clamp(96px,11vh,124px) clamp(22px,7vw,104px) clamp(100px,13vh,128px)}
@@ -138,25 +138,52 @@ const LB_CSS = `
   .lb-fgiant{font-size:14.5vw}
 }
 
-/* ---------- stats ---------- */
+/* ---------- about / statement sheet ---------- */
 .lb-stats{position:relative;z-index:3;background:#fff}
-.lb-pin{position:sticky;top:min(0px,calc(100vh - 900*var(--us)*1px));height:calc(900*var(--us)*1px);z-index:1}
-.lb-ph{position:absolute;left:calc(64*var(--us)*1px);top:calc(93*var(--us)*1px);width:calc(440*var(--us)*1px);height:calc(236*var(--us)*1px);overflow:hidden;background:#1d3b44}
-.lb-ph i{position:absolute;inset:0;background:#1d3b44 url('${PORT_PHOTO}') 50% 50%/cover no-repeat;will-change:transform}
-.lb-big{position:absolute;left:calc(64*var(--us)*1px);top:calc(383*var(--us)*1px);font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:calc(105*var(--us)*1px);line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--lb-ink)}
+.lb-stats::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(245,158,11,.5) 50%,transparent 100%)}
+.lb-ab{position:relative;max-width:1440px;margin:0 auto;padding:clamp(76px,9.5vw,130px) clamp(22px,6vw,88px) clamp(66px,7.5vw,104px);overflow:hidden}
+.lb-ab>*{position:relative;z-index:1}
+.lb-abwm{position:absolute;right:-.05em;bottom:-.16em;z-index:0;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(110px,21vw,330px);line-height:.8;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(17,17,17,.06);pointer-events:none;user-select:none}
+.lb-kicker{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-mono),ui-monospace,monospace;font-size:clamp(11px,.9vw,13px);line-height:1;letter-spacing:.26em;text-transform:uppercase;color:var(--lb-accent-deep)}
+.lb-kicker::before{content:'';width:38px;height:2px;background:var(--lb-accent);flex-shrink:0}
+.lb-big{margin-top:24px;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(26px,8.6vw,136px);line-height:.97;letter-spacing:.008em;text-transform:uppercase;color:var(--lb-ink)}
 .lb-big .lb-ln2{display:block;white-space:nowrap}
-.lb-col{position:relative;margin-top:calc(-900*var(--us)*1px);height:calc(1341*var(--us)*1px)}
-.lb-intro{position:absolute;left:calc(594*var(--us)*1px);top:calc(117*var(--us)*1px);width:calc(440*var(--us)*1px);font-size:calc(max(17.9*var(--us),12.5)*1px);line-height:1.36;color:var(--lb-muted2)}
-.lb-intro p+p{margin-top:calc(24*var(--us)*1px)}
-.lb-links{margin-top:calc(22*var(--us)*1px);display:flex;gap:calc(26*var(--us)*1px)}
-.lb-links a{color:var(--lb-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;transition:color .25s}
-.lb-links a:hover{color:var(--lb-accent)}
-.lb-nums{position:absolute;left:calc(993*var(--us)*1px);top:calc(371*var(--us)*1px);width:calc(384*var(--us)*1px);list-style:none}
-.lb-nums li{position:relative;height:calc(166*var(--us)*1px)}
-.lb-nums li::before{content:'';position:absolute;top:calc(-16*var(--us)*1px);left:0;right:0;height:1px;background:var(--lb-hair);transform:scaleX(var(--lb-hl,1));transform-origin:left}
-.lb-n{font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:calc(82*var(--us)*1px);line-height:1;color:var(--lb-accent);white-space:nowrap;font-variant-numeric:tabular-nums;will-change:transform,clip-path}
-.lb-c{margin-top:calc(6*var(--us)*1px);font-size:calc(max(17*var(--us),11.5)*1px);color:var(--lb-muted2)}
+.lb-big .lb-outcome{color:var(--lb-accent)}
+.lb-abrow{margin-top:clamp(44px,5.2vw,80px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4.5vw,76px);align-items:center}
+.lb-ph{position:relative;width:100%;aspect-ratio:440/236;overflow:hidden;background:#1d3b44}
+.lb-ph i{position:absolute;inset:0;background:#1d3b44 url('${PORT_PHOTO}') 50% 50%/cover no-repeat;will-change:transform}
+.lb-ph::after{content:'';position:absolute;inset:12px;border:1px solid rgba(255,255,255,.4);pointer-events:none}
+.lb-phcap{margin-top:14px;display:flex;align-items:center;gap:10px;font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lb-muted2)}
+.lb-phcap::before{content:'';width:6px;height:6px;background:var(--lb-accent);flex-shrink:0}
+.lb-intro{max-width:580px}
+.lb-intro p{margin:0}
+.lb-leadline{font-weight:600;font-size:clamp(19px,1.7vw,26px);line-height:1.42;color:var(--lb-ink)}
+.lb-leadline .lb-amber{color:var(--lb-accent-deep)}
+.lb-intro p+p{margin-top:18px}
+.lb-intro .lb-body{font-size:clamp(14.5px,1.1vw,16.5px);line-height:1.68;color:var(--lb-muted2)}
+.lb-links{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px 34px}
+.lb-links a{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:14.5px;line-height:1.2;color:var(--lb-ink);text-decoration:none;border-bottom:1.5px solid var(--lb-ink);padding-bottom:4px;transition:color .25s,border-color .25s}
+.lb-links a::after{content:'\\2192';font-family:var(--font-mono),ui-monospace,monospace;font-size:13px;color:var(--lb-accent-deep);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.lb-links a:hover,.lb-links a:focus-visible{color:var(--lb-accent-deep);border-color:var(--lb-accent-deep)}
+.lb-links a:hover::after,.lb-links a:focus-visible::after{transform:translateX(4px)}
+.lb-statmeta{margin-top:clamp(56px,6.5vw,104px);display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:16px;border-bottom:2px solid var(--lb-ink);font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:1.3;letter-spacing:.18em;text-transform:uppercase;color:var(--lb-muted)}
+.lb-statmeta .lb-smtag{color:var(--lb-accent-deep)}
+.lb-nums{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px clamp(18px,2.4vw,40px);padding:28px 0 0;margin:0}
+.lb-nums li{position:relative;height:auto}
+.lb-nums li::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--lb-hair);transform:scaleX(var(--lb-hl,1));transform-origin:left}
+.lb-n{font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(42px,4.7vw,74px);line-height:1;color:var(--lb-accent);white-space:nowrap;font-variant-numeric:tabular-nums;will-change:transform,clip-path}
+.lb-c{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--lb-muted2)}
 .lb-hair-run{transition:--lb-hl .9s cubic-bezier(.7,0,.2,1) .06s}
+@media (max-width:1020px){
+  .lb-abrow{grid-template-columns:1fr;gap:38px}
+  .lb-abmedia{max-width:660px}
+  .lb-nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 20px}
+  .lb-nums li:last-child{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .lb-nums{grid-template-columns:1fr;gap:22px}
+  .lb-statmeta{flex-direction:column;align-items:flex-start;gap:6px}
+}
 
 /* ---------- services ---------- */
 .lb-track{position:relative;z-index:4;background:#fff}
@@ -189,19 +216,6 @@ const LB_CSS = `
 .lb-port .lb-lede{max-width:430px}
 .lb-port .lb-btns{margin-top:22px;gap:10px}
 .lb-port .lb-pill{height:44px;padding:0 22px;font-size:11px;border-width:1.3px}
-
-.lb-port .lb-stats{display:flex;flex-direction:column;padding:56px 22px 72px}
-.lb-port .lb-pin,.lb-port .lb-col{display:contents}
-.lb-port .lb-ph,.lb-land .lb-ph{position:relative;order:1;left:auto;top:auto;inset:auto;width:100%;max-width:620px;height:auto;aspect-ratio:440/236}
-.lb-port .lb-intro{position:static;order:2;width:auto;max-width:520px;margin-top:28px;font-size:15px}
-.lb-port .lb-intro p+p{margin-top:16px}
-.lb-port .lb-links{margin-top:22px;gap:26px}
-.lb-port .lb-big{position:static;order:3;margin-top:48px;font-size:min(15.5vw,120px)}
-.lb-port .lb-nums{position:static;order:4;width:auto;margin-top:44px}
-.lb-port .lb-nums li{height:auto;padding:18px 0}
-.lb-port .lb-nums li::before{top:0}
-.lb-port .lb-n{font-size:min(19vw,100px)}
-.lb-port .lb-c{font-size:14px;margin-top:6px}
 
 /* ---------- short landscape phones ---------- */
 .lb-land .lb-hero{height:auto;min-height:100svh}
@@ -343,7 +357,6 @@ export function LandingPage() {
   }, [menuOpen])
 
   const rootRef = useRef<HTMLDivElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLElement>(null)
   const heroVideoRef = useRef<HTMLVideoElement>(null)
   const logoRef = useRef<HTMLAnchorElement>(null)
@@ -368,7 +381,6 @@ export function LandingPage() {
 
   useEffect(() => {
     const root = rootRef.current!
-    const wrap = wrapRef.current!
     const hero = heroRef.current!
     const heroVideo = heroVideoRef.current!
     const ph = phRef.current!
@@ -391,13 +403,10 @@ export function LandingPage() {
     const st = {
       vw: 0,
       vh: 0,
-      us: 1,
       u: 1,
       port: false,
       land: false,
       hp: false,
-      sticky: false,
-      wrapperH: 0,
       heroH: 0,
       trackTop: 0,
       trackH: 0,
@@ -434,7 +443,6 @@ export function LandingPage() {
       root.classList.toggle('lb-port', st.port)
       root.classList.toggle('lb-land', st.land)
       root.classList.toggle('lb-hp', st.hp)
-      root.classList.toggle('lb-sticky', st.sticky)
     }
 
     function computeUnits() {
@@ -444,9 +452,7 @@ export function LandingPage() {
       st.port = st.vw <= st.vh
       st.land = !st.port && st.vh < 500
       st.hp = st.port || st.land || st.vw < 768
-      st.sticky = !st.port && !st.land
 
-      st.us = st.vw / 1440
       st.u = st.land
         ? st.vh / 430
         : st.hp
@@ -455,14 +461,10 @@ export function LandingPage() {
 
       applyModeClasses()
       const rs = root.style
-      rs.setProperty('--us', String(st.us))
       rs.setProperty('--u', String(st.u))
 
       // hero height (auto-grows with the copy on portrait / short screens)
-      wrap.style.height = ''
-      hero.style.height = ''
       st.heroH = hero.clientHeight
-      st.wrapperH = wrap.offsetHeight
 
       measureServices()
     }
@@ -709,19 +711,16 @@ export function LandingPage() {
         navRef.current?.classList.toggle('lb-scrolled', scrolled)
       }
 
-      // hero progress. Sticky: e runs 1.03 → down as the fixed hero scrolls
-      // away (150vh wrapper). In-flow (portrait/short): e runs 1 → 0 as the
-      // hero leaves the viewport.
-      const e = st.sticky ? (st.wrapperH - scrollY) / vh - 0.47 : (st.heroH - scrollY) / vh
-
-      // hero reactions (written only when the value stepped)
-      const k = clamp01((0.95 - e) / 0.42)
+      // hero progress. In-flow hero: k ramps 0 → 1 across the first 72% of
+      // the hero's exit. The copy drifts up gently and dissolves while text
+      // and video leave the screen together — no pinned-video dead zone.
+      const k = clamp01(scrollY / (st.heroH * 0.72))
       const kQ = Math.round(k * 200) / 200
       if (kQ !== lastK) {
         lastK = kQ
         const copy = copyRef.current!
-        copy.style.opacity = String(1 - kQ)
-        copy.style.transform = `translate3d(0,${-5 * kQ * vh}px,0)`
+        copy.style.opacity = String(1 - 0.55 * kQ)
+        copy.style.transform = `translate3d(0,${-70 * kQ}px,0)`
         if (now > entranceDoneAt || reduced) {
           hlLines.forEach((ln, i) => {
             if (kQ <= 0) {
@@ -739,14 +738,12 @@ export function LandingPage() {
         }
       }
 
-      // hero video power (pause once the stats sheet has slid over it)
-      if (st.sticky) {
-        const behind = e < -0.45
-        if (behind !== heroPaused) {
-          heroPaused = behind
-          if (behind) heroVideo.pause()
-          else if (!reduced) heroVideo.play().catch(() => {})
-        }
+      // hero video power (pause once the hero has fully left the viewport)
+      const behind = scrollY > st.heroH + vh * 0.35
+      if (behind !== heroPaused) {
+        heroPaused = behind
+        if (behind) heroVideo.pause()
+        else if (!reduced) heroVideo.play().catch(() => {})
       }
 
       // services scrub (skipped entirely while the scene is out of view)
@@ -998,7 +995,7 @@ export function LandingPage() {
         </div>
       </div>
 
-      <div className="lb-hwrap" ref={wrapRef}>
+      <div className="lb-hwrap">
         <section className="lb-hero" id="top" ref={heroRef}>
           <video
             className="lb-hvideo"
@@ -1057,36 +1054,55 @@ export function LandingPage() {
       </div>
 
       <section className="lb-stats" id="about" aria-label="About LaneBook">
-        <div className="lb-pin">
-          <div className="lb-ph lb-ent" ref={phRef}>
-            <i ref={phImgRef} role="img" aria-label="Aerial view of a container port" />
+        <div className="lb-ab">
+          <div className="lb-abwm" aria-hidden="true">
+            ONE&nbsp;RECORD
           </div>
+          <p className="lb-kicker lb-ent lb-fent">The LaneBook standard</p>
           <h2 className="lb-big">
-            {['WE MOVE', 'FREIGHT.', 'WE OWN', 'THE OUTCOME.'].map((line, i) => (
-              <span
-                key={line}
-                className="lb-ln2 lb-ent"
-                ref={(el) => {
-                  if (el) bigLinesRef.current[i] = el
-                }}
-              >
-                {line}
-              </span>
-            ))}
+            <span
+              className="lb-ln2 lb-ent"
+              ref={(el) => {
+                if (el) bigLinesRef.current[0] = el
+              }}
+            >
+              {'WE MOVE FREIGHT.'}
+            </span>
+            <span
+              className="lb-ln2 lb-ent"
+              ref={(el) => {
+                if (el) bigLinesRef.current[1] = el
+              }}
+            >
+              WE OWN <span className="lb-outcome">THE OUTCOME.</span>
+            </span>
           </h2>
-        </div>
-        <div className="lb-col">
-          <div className="lb-intro lb-ent" ref={introRef}>
-            <p>With every step on one record, your freight moves the way your business demands.</p>
-            <p>
-              From quote to carrier tender, GPS ping to signed proof of delivery, we bring together
-              global lanes, local carriers and technology-driven workflows to keep your cargo
-              moving.
-            </p>
-            <div className="lb-links">
-              <a href="#services">Our services</a>
-              <a href="#top">Our network</a>
+          <div className="lb-abrow">
+            <div className="lb-abmedia">
+              <div className="lb-ph lb-ent" ref={phRef}>
+                <i ref={phImgRef} role="img" aria-label="Aerial view of a container port" />
+              </div>
+              <p className="lb-phcap">Port of Santos — one network, always moving</p>
             </div>
+            <div className="lb-intro lb-ent" ref={introRef}>
+              <p className="lb-leadline">
+                With <span className="lb-amber">every step on one record</span>, your freight
+                moves the way your business demands.
+              </p>
+              <p className="lb-body">
+                From quote to carrier tender, GPS ping to signed proof of delivery, we bring
+                together global lanes, local carriers and technology-driven workflows to keep
+                your cargo moving.
+              </p>
+              <div className="lb-links">
+                <a href="#services">Our services</a>
+                <a href="#top">Our network</a>
+              </div>
+            </div>
+          </div>
+          <div className="lb-statmeta">
+            <span>LaneBook in numbers</span>
+            <span className="lb-smtag">The network at a glance</span>
           </div>
           <ul className="lb-nums" aria-label="LaneBook in numbers">
             {STATS.map((s, i) => (
