@@ -463,6 +463,20 @@ model Job {
   @@index([status, runAt, priority])
 }
 
+// ── Storage ───────────────────────────────────────────────────────────────────
+// Durable file blobs for uploaded documents (≤4 MB each). Vercel's filesystem
+// is read-only/ephemeral, so uploaded files are persisted in Postgres instead
+// of disk — works identically on Vercel, Docker and local dev. Files are
+// addressed by the same logical `fileKey` (`shipment-docs/<uuid>-<name>.pdf`).
+
+model FileBlob {
+  fileKey     String   @id
+  bytes       Bytes
+  contentType String
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+}
+
 model OutboxEvent {
   id            String    @id @default(cuid())
   aggregateType String
