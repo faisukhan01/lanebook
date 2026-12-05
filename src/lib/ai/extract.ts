@@ -10,14 +10,13 @@ import { z } from 'zod'
  * the engine talks to `extractDocument()` and a validated `ExtractedDoc`.
  *
  * Client config resolution (provider stays swappable, env-only provisioning):
- * 1. AI_API_KEY + AI_BASE_URL → generic OpenAI-compatible provider (any vendor
- *    with a /chat/completions API — e.g. Google Gemini's free tier via
- *    https://generativelanguage.googleapis.com/v1beta/openai). Optional
- *    AI_MODEL overrides the model (defaults to gemini-2.5-flash for the
- *    Gemini base). This path exists so the platform can run document
- *    extraction 100% free with a free-tier key from any OpenAI-compatible
- *    vendor — it takes precedence over ZAI_* so a free provider can replace
- *    a paid one without deleting env vars.
+ * 1. AI_API_KEY alone → Google Gemini free tier (100% free vision extraction).
+ *    Defaults to Gemini's OpenAI-compatible endpoint
+ *    (https://generativelanguage.googleapis.com/v1beta/openai) and the
+ *    vision-capable gemini-3.8-flash model. AI_BASE_URL / AI_MODEL override
+ *    for any other OpenAI-compatible vendor. This path takes precedence over
+ *    ZAI_* so a free provider can replace a paid one without deleting env
+ *    vars — the Z.AI key stays configured as an inert fallback.
  * 2. ZAI_API_KEY alone → direct OpenAI-compatible call against the Z.AI open
  *    platform (default base https://api.z.ai/api/paas/v4, default vision model
  *    glm-4.5v). Optional ZAI_BASE_URL/ZAI_MODEL overrides.
@@ -52,17 +51,20 @@ function getZaiDirectProvider(): DirectProviderConfig | null {
 }
 
 const GEMINI_OPENAI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
-const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash'
+/** Free-tier vision model. gemini-2.5-flash is retired for new accounts; 3.8-flash is the current flagship flash. */
+const GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash'
 
 function getGenericProvider(): DirectProviderConfig | null {
   const apiKey = process.env.AI_API_KEY?.trim()
-  const baseUrl = process.env.AI_BASE_URL?.trim()
-  if (!apiKey || !baseUrl) return null
+  if (!apiKey) return null
+  // AI_API_KEY alone → assume Google Gemini free tier (vision-capable, $0).
+  const baseUrl =
+    process.env.AI_BASE_URL?.trim() || GEMINI_OPENAI_BASE_URL
   const model =
     process.env.AI_MODEL?.trim() ||
     (baseUrl.includes('generativelanguage.googleapis.com') ? GEMINI_DEFAULT_MODEL : '')
   if (!model) {
-    throw new Error('AI_MODEL is required when AI_BASE_URL is not a known provider (e.g. AI_MODEL=gemini-2.5-flash)')
+    throw new Error('AI_MODEL is required when AI_BASE_URL is not a known provider (e.g. AI_MODEL=gemini-3.8-flash)')
   }
   return { baseUrl: baseUrl.replace(/\/+$/, ''), apiKey, model, provider: 'generic' }
 }
