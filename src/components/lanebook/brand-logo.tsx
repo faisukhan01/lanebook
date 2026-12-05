@@ -1,19 +1,25 @@
 'use client'
 
 /*
- * LaneBook animated brand mark — a semi rig traveling the route.
+ * LaneBook brand mark — a semi rig hauling a hardcover book down the lane.
+ *
+ * The trailer IS the book: amber hardcover with a bound spine on the left,
+ * a page block on the fore-edge and a bookmark ribbon — and the live route
+ * lane (origin → destination) is drawn straight across the cover. One look
+ * says "Lane Book" without a single letter.
  *
  * Pure SVG + CSS keyframes (zero JS per frame, GPU-composited):
- *  - rotating wheel rims
- *  - road dashes running under the truck
- *  - an animated route lane flowing across the trailer (origin -> destination)
+ *  - rotating wheel rims + road dashes running under the rig (it drives)
+ *  - an animated route lane flowing across the book cover
  *  - speed streaks trailing the trailer
- *  - a sheen sweep across the trailer body (the "video" moment)
+ *  - a sheen sweep across the cover (the "video" moment)
+ *  - a gently swaying bookmark ribbon
  *  - subtle suspension bob, ground shadow and headlight pulse
  *
- * tone="ink"    → for light backgrounds (landing hero)
- * tone="bright" → for dark backgrounds (footer, portal chrome)
- * animated={false} → static mark for app chrome (sidebar, headers)
+ * tone="ink"    → for light backgrounds
+ * tone="bright" → for dark backgrounds (navbar, footer, portal chrome)
+ * animated={false} → static mark
+ * word → legacy wordmark option (brand now ships mark-only)
  */
 
 import { memo, useId } from 'react'
@@ -41,8 +47,8 @@ const LOGO_CSS = `
 .lblg-word{white-space:nowrap;text-transform:uppercase;transform:translateY(.03em)}
 .lblg[data-tone="bright"] .lblg-word{color:#ffffff}
 .lblg[data-tone="ink"] .lblg-word{color:currentColor}
-.lblg[data-font="anton"] .lblg-word{font-family:var(--font-anton),Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.05em}
-.lblg[data-font="sans"] .lblg-word{font-family:var(--font-archivo),system-ui,sans-serif;font-weight:800;letter-spacing:.035em}
+.lblg[data-font="anton"] .lblg-word{font-family:var(--font-display),Impact,'Arial Narrow',sans-serif;font-weight:600;letter-spacing:.06em}
+.lblg[data-font="sans"] .lblg-word{font-family:var(--font-body),system-ui,sans-serif;font-weight:800;letter-spacing:.035em}
 .lblg-word .lblg-w2{color:var(--lblg-accent,#f59e0b)}
 .lblg-rim{transform-box:fill-box;transform-origin:center;animation:lblg-spin .8s linear infinite}
 .lblg-road{animation:lblg-road .58s linear infinite}
@@ -54,7 +60,9 @@ const LOGO_CSS = `
 .lblg-truck{animation:lblg-bob 1.7s ease-in-out infinite}
 .lblg-shadow{transform-box:fill-box;transform-origin:center;animation:lblg-shadow 1.7s ease-in-out infinite}
 .lblg-beam{animation:lblg-beam 1.7s ease-in-out infinite}
+.lblg-ribbon{transform-box:fill-box;transform-origin:50% 0;animation:lblg-sway 2.8s ease-in-out infinite}
 @keyframes lblg-spin{to{transform:rotate(360deg)}}
+@keyframes lblg-sway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(3deg)}}
 @keyframes lblg-road{to{stroke-dashoffset:52}}
 @keyframes lblg-route{to{stroke-dashoffset:-14.8}}
 @keyframes lblg-streak{0%{opacity:0;transform:translateX(9px)}28%{opacity:.8}100%{opacity:0;transform:translateX(-16px)}}
@@ -112,20 +120,26 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
       <ellipse className="lblg-shadow" cx="99" cy="58" rx="60" ry="2.6" fill="#1c1917" opacity=".4" />
 
       <g className="lblg-truck">
-        {/* trailer */}
+        {/* trailer — the "book": amber hardcover, bound spine, page block, bookmark */}
         <rect x="36" y="8" width="84" height="38" rx="4" fill={`url(#${uid}tr)`} stroke="#b45309" strokeWidth="1" />
         <g clipPath={`url(#${uid}clip)`}>
-          <line x1="52" y1="11" x2="52" y2="43" stroke="#92400e" strokeOpacity=".34" strokeWidth="1.4" />
-          <line x1="66" y1="11" x2="66" y2="43" stroke="#92400e" strokeOpacity=".34" strokeWidth="1.4" />
-          <line x1="94" y1="11" x2="94" y2="43" stroke="#92400e" strokeOpacity=".34" strokeWidth="1.4" />
-          <line x1="108" y1="11" x2="108" y2="43" stroke="#92400e" strokeOpacity=".34" strokeWidth="1.4" />
+          {/* bound spine */}
+          <rect x="36" y="8" width="10.5" height="38" fill={`url(#${uid}cab)`} />
+          <line x1="47.5" y1="9" x2="47.5" y2="45" stroke="#7c2d12" strokeOpacity=".55" strokeWidth="1.3" />
+          <line x1="50" y1="9" x2="50" y2="45" stroke="#7c2d12" strokeOpacity=".28" strokeWidth="1.1" />
+          {/* bookmark ribbon (gently swaying) */}
+          <path className="lblg-ribbon" d="M58.5 8h8.4v16l-4.2-3.6-4.2 3.6Z" fill="#c2410c" />
+          <path className="lblg-ribbon" d="M58.5 8h8.4v2.6h-8.4Z" fill="#9a3412" />
+          {/* page block on the fore-edge */}
+          <rect x="112.5" y="11.5" width="7" height="31" rx="2" fill="#ffedd5" />
+          <path d="M114.9 12.5v28.5M117 12.5v28.5M119 12.5v28.5" stroke="#f0be74" strokeWidth="1" opacity=".75" fill="none" />
           {/* sheen sweep */}
           <rect className="lblg-sweep" x="58" y="2" width="28" height="52" fill={`url(#${uid}sheen)`} />
         </g>
         {/* route lane: origin dot -> flowing dashes -> destination marker */}
         <line
           className="lblg-route"
-          x1="53"
+          x1="60"
           y1="27"
           x2="101"
           y2="27"
@@ -135,7 +149,7 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
           strokeLinecap="round"
           opacity=".92"
         />
-        <circle cx="48" cy="27" r="2.7" fill="#ffffff" opacity=".95" />
+        <circle cx="56" cy="27" r="2.7" fill="#ffffff" opacity=".95" />
         <circle cx="107" cy="27" r="3.4" fill="#ffffff" />
         <circle cx="107" cy="27" r="1.5" fill="#d97706" />
 
@@ -197,7 +211,7 @@ export const LaneBookLogo = memo(function LaneBookLogo({
   fill = false,
   tone = 'ink',
   animated = true,
-  word = true,
+  word = false,
   wordFont = 'anton',
   className,
 }: LaneBookLogoProps) {

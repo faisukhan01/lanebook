@@ -4,9 +4,9 @@
  * LaneBook landing page — scroll-driven brand experience.
  * Amber/orange palette (accent #f59e0b, deep #d97706/#b45309).
  *
- * Sections: full-bleed realistic highway video hero (real drone stock
- * footage, not AI) under a fixed glass navbar -> horizon glow transition
- * -> pinned stats -> scrubbed-video services scene. One rAF loop drives
+ * Sections: full-bleed real night-city interchange timelapse hero (real stock
+ * footage, not AI) under a fixed glass navbar -> opaque stats sheet sliding
+ * over the pinned hero -> scrubbed-video services scene. One rAF loop drives
  * everything.
  */
 
@@ -38,7 +38,7 @@ const LB_CSS = `
   --us:1;--u:1;
   --edge-px:0px;--scene-line:100vh;
   position:relative;background:#fff;color:var(--lb-ink);
-  font-family:var(--font-archivo),system-ui,sans-serif;
+  font-family:var(--font-body),system-ui,sans-serif;
   overflow-x:clip;
 }
 #lb-root *{box-sizing:border-box}
@@ -54,12 +54,12 @@ const LB_CSS = `
 .lb-nav.lb-scrolled{height:62px;background:rgba(13,10,7,.8);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);box-shadow:0 1px 0 rgba(255,255,255,.09),0 14px 34px -20px rgba(0,0,0,.65)}
 .lb-navlogo{display:flex;align-items:center;flex-shrink:0}
 .lb-navlinks{display:flex;align-items:center;gap:clamp(18px,2.4vw,34px)}
-#lb-root .lb-navlinks a,#lb-root .lb-navlinks button{position:relative;font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:12px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);padding:8px 2px;transition:color .25s}
+#lb-root .lb-navlinks a,#lb-root .lb-navlinks button{position:relative;font-family:var(--font-mono),ui-monospace,monospace;font-weight:400;font-size:12px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);padding:8px 2px;transition:color .25s}
 #lb-root .lb-navlinks a::after,#lb-root .lb-navlinks button::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--lb-accent);transform:scaleX(0);transform-origin:right;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 #lb-root .lb-navlinks a:hover,#lb-root .lb-navlinks button:hover,#lb-root .lb-navlinks a:focus-visible,#lb-root .lb-navlinks button:focus-visible{color:#fff}
 #lb-root .lb-navlinks a:hover::after,#lb-root .lb-navlinks button:hover::after,#lb-root .lb-navlinks a:focus-visible::after,#lb-root .lb-navlinks button:focus-visible::after{transform:scaleX(1);transform-origin:left}
 .lb-navcta{display:flex;align-items:center;gap:14px;flex-shrink:0}
-#lb-root .lb-navlogin{display:inline-flex;align-items:center;height:40px;padding:0 22px;border-radius:999px;background:var(--lb-accent);color:#fff;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .25s,transform .25s}
+#lb-root .lb-navlogin{display:inline-flex;align-items:center;height:40px;padding:0 22px;border-radius:999px;background:var(--lb-accent);color:#fff;font-family:var(--font-mono),ui-monospace,monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .25s,transform .25s}
 #lb-root .lb-navlogin:hover{background:var(--lb-accent-deep);transform:translateY(-1px)}
 .lb-burger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);flex-shrink:0}
 .lb-burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--lb-accent);transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
@@ -79,41 +79,37 @@ const LB_CSS = `
 .lb-mmenu{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;justify-content:flex-end;gap:34px;padding:104px 30px max(44px,env(safe-area-inset-bottom,0px));background:rgba(10,8,6,.62);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
 .lb-mmenu.lb-open{opacity:1;visibility:visible;pointer-events:auto}
 .lb-mmenu nav{display:flex;flex-direction:column}
-#lb-root .lb-mlink{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--font-anton),Impact,sans-serif;font-size:clamp(30px,8.4vw,44px);line-height:1;text-transform:uppercase;color:#fff;text-align:left;opacity:0;transform:translateX(-26px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1),color .25s}
+#lb-root .lb-mlink{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--font-display),Impact,sans-serif;font-weight:600;font-size:clamp(30px,8.4vw,44px);line-height:1;text-transform:uppercase;color:#fff;text-align:left;opacity:0;transform:translateX(-26px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1),color .25s}
 #lb-root .lb-mmenu.lb-open .lb-mlink{opacity:1;transform:none}
 #lb-root .lb-mlink:hover,#lb-root .lb-mlink:focus-visible{color:var(--lb-accent)}
-.lb-midx{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:12px;letter-spacing:.18em;color:var(--lb-accent)}
+.lb-midx{font-family:var(--font-mono),ui-monospace,monospace;font-size:12px;letter-spacing:.18em;color:var(--lb-accent)}
 .lb-mcta{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ---------- video hero ---------- */
 .lb-hwrap{position:relative}
 .lb-hero{position:relative;z-index:1;height:100vh;height:100svh;overflow:hidden;background:#171208 url('/videos/hero-poster.jpg') 50% 42%/cover no-repeat}
-.lb-sticky .lb-hwrap{height:165vh}
+.lb-sticky .lb-hwrap{height:150vh}
 .lb-sticky .lb-hero{position:fixed;top:0;left:0;right:0}
 .lb-hvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .lb-hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,8,5,.86) 0%,rgba(11,8,5,.66) 30%,rgba(11,8,5,.26) 62%,rgba(11,8,5,.1) 100%),linear-gradient(0deg,rgba(11,8,5,.62) 0%,rgba(11,8,5,0) 30%),linear-gradient(180deg,rgba(11,8,5,.52) 0%,rgba(11,8,5,0) 24%)}
-.lb-hinner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:104px clamp(22px,7vw,104px) 110px}
+.lb-hinner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:clamp(96px,11vh,124px) clamp(22px,7vw,104px) clamp(100px,13vh,128px)}
 .lb-hcopy{max-width:680px;will-change:transform,opacity}
-.lb-overline{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:clamp(13px,1.35vw,19.2px);line-height:1;text-transform:uppercase;letter-spacing:.02em;color:var(--lb-accent)}
+.lb-overline{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-mono),ui-monospace,monospace;font-weight:500;font-size:clamp(11px,.92vw,13.5px);line-height:1;text-transform:uppercase;letter-spacing:.24em;color:var(--lb-accent)}
 .lb-overline::before{content:'';width:36px;height:2px;background:var(--lb-accent);flex-shrink:0}
-.lb-hl{margin-top:14px;font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:clamp(56px,10.6vw,138px);line-height:.95;letter-spacing:-.004em;text-transform:uppercase;color:#fff}
+.lb-hl{margin-top:16px;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(46px,min(8.6vw,13.5vh),122px);line-height:.97;letter-spacing:.012em;text-transform:uppercase;color:#fff}
 .lb-hl .lb-accentw{color:var(--lb-accent)}
 .lb-ln{display:block;white-space:nowrap;will-change:transform,clip-path}
-.lb-lede{margin-top:22px;font-size:clamp(15px,1.35vw,18.6px);line-height:1.5;color:rgba(255,255,255,.84);max-width:480px}
-.lb-btns{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px}
-#lb-root .lb-pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:999px;border:1.3px solid var(--lb-accent);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
+.lb-lede{margin-top:24px;font-family:var(--font-body),system-ui,sans-serif;font-weight:400;font-size:clamp(15px,1.3vw,18px);line-height:1.55;color:rgba(255,255,255,.85);max-width:470px}
+.lb-btns{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px}
+#lb-root .lb-pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:999px;border:1.3px solid var(--lb-accent);font-family:var(--font-mono),ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
 #lb-root .lb-pill:hover{transform:translateY(-1px)}
 #lb-root .lb-pill.lb-fill{background:var(--lb-accent);color:#fff}
 #lb-root .lb-pill.lb-fill:hover{background:var(--lb-accent-deep);border-color:var(--lb-accent-deep)}
 #lb-root .lb-pill.lb-ghost{background:rgba(255,255,255,.04);color:#fff;border-color:rgba(255,255,255,.55)}
 #lb-root .lb-pill.lb-ghost:hover{background:var(--lb-accent);border-color:var(--lb-accent);color:#fff}
 .lb-hchips{position:absolute;left:clamp(22px,7vw,104px);right:clamp(22px,7vw,104px);bottom:26px;z-index:2;display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none}
-.lb-hchip{display:flex;align-items:center;gap:10px;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.lb-hchip{display:flex;align-items:center;gap:10px;font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
 .lb-hchip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lb-accent);flex-shrink:0}
-
-/* ---------- horizon glow ---------- */
-.lb-hz{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}
-.lb-hzg{position:absolute;left:0;top:0;will-change:transform}
 
 /* ---------- footer ---------- */
 .lb-foot{position:relative;z-index:5;background:#0b0a08;color:#fff;overflow:hidden}
@@ -121,16 +117,16 @@ const LB_CSS = `
 .lb-fwrap{position:relative;max-width:1440px;margin:0 auto;padding:88px 40px 0;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:56px}
 .lb-fbrand .lblg{margin-bottom:26px}
 .lb-ftag{max-width:360px;font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.62)}
-.lb-fmono{margin-top:18px;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;color:rgba(245,158,11,.85)}
+.lb-fmono{margin-top:18px;font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;color:rgba(245,158,11,.85)}
 .lb-fcta{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
 #lb-root .lb-foot .lb-pill.lb-ghost:hover{color:#0b0a08}
-.lb-fh{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.lb-fh{font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.38)}
 .lb-fl{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:13px}
-#lb-root .lb-fl a,#lb-root .lb-fl button{font-family:var(--font-archivo),system-ui,sans-serif;font-size:14px;color:rgba(255,255,255,.66);transition:color .25s;text-align:left;padding:0}
+#lb-root .lb-fl a,#lb-root .lb-fl button{font-family:var(--font-body),system-ui,sans-serif;font-size:14px;color:rgba(255,255,255,.66);transition:color .25s;text-align:left;padding:0}
 #lb-root .lb-fl a:hover,#lb-root .lb-fl button:hover{color:var(--lb-accent)}
-.lb-fgiant{margin:84px auto 0;text-align:center;font-family:var(--font-anton),Impact,sans-serif;font-size:min(16.5vw,236px);line-height:.8;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);user-select:none;pointer-events:none}
+.lb-fgiant{margin:84px auto 0;text-align:center;font-family:var(--font-display),Impact,sans-serif;font-size:min(16.5vw,236px);line-height:.8;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);user-select:none;pointer-events:none}
 .lb-fbar{max-width:1440px;margin:30px auto 0;padding:22px 40px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
-.lb-fbar span{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.lb-fbar span{font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 @media (max-width:980px){
   .lb-fwrap{grid-template-columns:1fr 1fr;gap:44px;padding:64px 22px 0}
   .lb-fbrand{grid-column:1/-1}
@@ -143,11 +139,11 @@ const LB_CSS = `
 }
 
 /* ---------- stats ---------- */
-.lb-stats{position:relative;z-index:3}
+.lb-stats{position:relative;z-index:3;background:#fff}
 .lb-pin{position:sticky;top:min(0px,calc(100vh - 900*var(--us)*1px));height:calc(900*var(--us)*1px);z-index:1}
 .lb-ph{position:absolute;left:calc(64*var(--us)*1px);top:calc(93*var(--us)*1px);width:calc(440*var(--us)*1px);height:calc(236*var(--us)*1px);overflow:hidden;background:#1d3b44}
 .lb-ph i{position:absolute;inset:0;background:#1d3b44 url('${PORT_PHOTO}') 50% 50%/cover no-repeat;will-change:transform}
-.lb-big{position:absolute;left:calc(64*var(--us)*1px);top:calc(383*var(--us)*1px);font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(105*var(--us)*1px);line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--lb-ink)}
+.lb-big{position:absolute;left:calc(64*var(--us)*1px);top:calc(383*var(--us)*1px);font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:calc(105*var(--us)*1px);line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--lb-ink)}
 .lb-big .lb-ln2{display:block;white-space:nowrap}
 .lb-col{position:relative;margin-top:calc(-900*var(--us)*1px);height:calc(1341*var(--us)*1px)}
 .lb-intro{position:absolute;left:calc(594*var(--us)*1px);top:calc(117*var(--us)*1px);width:calc(440*var(--us)*1px);font-size:calc(max(17.9*var(--us),12.5)*1px);line-height:1.36;color:var(--lb-muted2)}
@@ -158,7 +154,7 @@ const LB_CSS = `
 .lb-nums{position:absolute;left:calc(993*var(--us)*1px);top:calc(371*var(--us)*1px);width:calc(384*var(--us)*1px);list-style:none}
 .lb-nums li{position:relative;height:calc(166*var(--us)*1px)}
 .lb-nums li::before{content:'';position:absolute;top:calc(-16*var(--us)*1px);left:0;right:0;height:1px;background:var(--lb-hair);transform:scaleX(var(--lb-hl,1));transform-origin:left}
-.lb-n{font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(82*var(--us)*1px);line-height:1;color:var(--lb-accent);white-space:nowrap;font-variant-numeric:tabular-nums;will-change:transform,clip-path}
+.lb-n{font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:calc(82*var(--us)*1px);line-height:1;color:var(--lb-accent);white-space:nowrap;font-variant-numeric:tabular-nums;will-change:transform,clip-path}
 .lb-c{margin-top:calc(6*var(--us)*1px);font-size:calc(max(17*var(--us),11.5)*1px);color:var(--lb-muted2)}
 .lb-hair-run{transition:--lb-hl .9s cubic-bezier(.7,0,.2,1) .06s}
 
@@ -166,20 +162,20 @@ const LB_CSS = `
 .lb-track{position:relative;z-index:4;background:#fff}
 .lb-scene{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#fff 0,#fff var(--scene-line),#111 var(--scene-line),#111 100%)}
 .lb-scene video{position:absolute;display:block;max-width:none}
-.lb-letters{position:absolute;left:0;white-space:nowrap;text-transform:uppercase;font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(330*var(--u)*1px);line-height:.8;color:var(--lb-giant);mix-blend-mode:darken;will-change:transform}
-.lb-readout{position:absolute;left:calc(26*var(--u)*1px);top:calc(52*var(--u)*1px);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(10.5*var(--u)*1px);letter-spacing:.06em;color:var(--lb-ink);opacity:0;transition:opacity .5s}
+.lb-letters{position:absolute;left:0;white-space:nowrap;text-transform:uppercase;font-family:var(--font-display),Impact,sans-serif;font-weight:600;font-size:calc(330*var(--u)*1px);line-height:.8;color:var(--lb-giant);mix-blend-mode:darken;will-change:transform}
+.lb-readout{position:absolute;left:calc(26*var(--u)*1px);top:calc(52*var(--u)*1px);font-family:var(--font-mono),ui-monospace,monospace;font-weight:400;font-size:calc(10.5*var(--u)*1px);letter-spacing:.06em;color:var(--lb-ink);opacity:0;transition:opacity .5s}
 #lb-root.lb-ph1 .lb-readout{opacity:1}
 .lb-band{position:absolute;left:0;right:0;top:var(--edge-px);bottom:0;color:#fff}
 .lb-strip{position:absolute;left:0;top:calc(76*var(--u)*1px);display:flex;gap:calc(120*var(--u)*1px);will-change:transform}
 .lb-lead{display:flex;gap:calc(64*var(--u)*1px);flex-shrink:0}
-.lb-sh{font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(64*var(--u)*1px);line-height:.98;text-transform:uppercase;white-space:nowrap;color:#fff}
+.lb-sh{font-family:var(--font-display),Impact,sans-serif;font-weight:600;font-size:calc(64*var(--u)*1px);line-height:.98;text-transform:uppercase;white-space:nowrap;color:#fff}
 .lb-sh .lb-accent{color:var(--lb-accent)}
 .lb-leadp{width:calc(250*var(--u)*1px);font-size:calc(12*var(--u)*1px);line-height:1.5;color:rgba(255,255,255,.62);flex-shrink:0}
 .lb-leadp p+p{margin-top:1em}
 .lb-card{width:calc(270*var(--u)*1px);padding:0 calc(30*var(--u)*1px);border-left:1px solid rgba(255,255,255,.12);flex-shrink:0}
 .lb-card.lb-first{border-left:0;padding-left:0}
 .lb-card svg{width:calc(38*var(--u)*1px);height:calc(38*var(--u)*1px);stroke:#fff;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.lb-card h3{margin-top:calc(22*var(--u)*1px);font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(26*var(--u)*1px);line-height:1.05;text-transform:uppercase;color:#fff}
+.lb-card h3{margin-top:calc(22*var(--u)*1px);font-family:var(--font-display),Impact,sans-serif;font-weight:600;font-size:calc(26*var(--u)*1px);line-height:1.05;text-transform:uppercase;color:#fff}
 .lb-card p{margin-top:calc(14*var(--u)*1px);font-size:calc(12.4*var(--u)*1px);line-height:1.5;color:#fff}
 .lb-clip{-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 .lb-opill{position:absolute;left:50%;bottom:calc(36*var(--u)*1px);transform:translateX(-50%);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:calc(11*var(--u)*1px) calc(22*var(--u)*1px);font-weight:500;font-size:calc(10*var(--u)*1px);letter-spacing:.1em;text-transform:uppercase;color:#fff;opacity:0;translate:0 24px;transition:opacity .6s cubic-bezier(.2,.7,.2,1),translate .6s cubic-bezier(.2,.7,.2,1)}
@@ -189,7 +185,7 @@ const LB_CSS = `
 .lb-port .lb-hero{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 .lb-port .lb-hinner{height:auto;padding-top:96px;padding-bottom:64px}
 .lb-port .lb-hchips{position:static;order:3;margin:30px 22px 44px}
-.lb-port .lb-hl{font-size:min(19vw,120px)}
+.lb-port .lb-hl{font-size:min(21vw,112px)}
 .lb-port .lb-lede{max-width:430px}
 .lb-port .lb-btns{margin-top:22px;gap:10px}
 .lb-port .lb-pill{height:44px;padding:0 22px;font-size:11px;border-width:1.3px}
@@ -211,7 +207,7 @@ const LB_CSS = `
 .lb-land .lb-hero{height:auto;min-height:100svh}
 .lb-land .lb-hinner{height:auto;padding-top:76px;padding-bottom:70px}
 .lb-land .lb-hchips{position:static;order:3;margin:22px 22px 32px}
-.lb-land .lb-hl{font-size:clamp(40px,9vh,76px)}
+.lb-land .lb-hl{font-size:clamp(38px,10vh,72px)}
 
 /* ---------- services phone / landscape framing ---------- */
 .lb-hp .lb-strip{top:calc(44*var(--u)*1px);gap:calc(56*var(--u)*1px);padding-left:22px}
@@ -322,9 +318,6 @@ function registerHl() {
   }
 }
 
-function easeInOutQuad(x: number): number {
-  return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2
-}
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 
 declare global {
@@ -358,8 +351,6 @@ export function LandingPage() {
   const portalRef = useRef<HTMLButtonElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const hlLinesRef = useRef<HTMLSpanElement[]>([])
-  const hzRef = useRef<HTMLDivElement>(null)
-  const hzgRef = useRef<HTMLDivElement>(null)
   const phRef = useRef<HTMLDivElement>(null)
   const phImgRef = useRef<HTMLElement>(null)
   const bigLinesRef = useRef<HTMLSpanElement[]>([])
@@ -380,8 +371,6 @@ export function LandingPage() {
     const wrap = wrapRef.current!
     const hero = heroRef.current!
     const heroVideo = heroVideoRef.current!
-    const hz = hzRef.current!
-    const hzg = hzgRef.current!
     const ph = phRef.current!
     const phImg = phImgRef.current!
     const intro = introRef.current!
@@ -427,13 +416,10 @@ export function LandingPage() {
     let disposeVideoListener: (() => void) | null = null
 
     // last-written values (avoid redundant style writes each frame)
-    let lastGlowY = -999999
-    let lastGlowO = -1
-    let hzVisible = false
     let lastK = -1
     let lastSpd = -1
     let lastNavScrolled = false
-    let heroHidden = false
+    let heroPaused = false
 
     // card sweep caches (no per-frame DOM reads)
     const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
@@ -476,10 +462,6 @@ export function LandingPage() {
       wrap.style.height = ''
       hero.style.height = ''
       st.heroH = hero.clientHeight
-      if (!st.sticky) {
-        // wrapper reserves glow travel
-        wrap.style.height = `${Math.max(st.heroH + 0.62 * st.vh, st.vh)}px`
-      }
       st.wrapperH = wrap.offsetHeight
 
       measureServices()
@@ -493,7 +475,6 @@ export function LandingPage() {
       st.trackH = (1 + 2.4 + B) * st.vh
       track.style.height = `${st.trackH}px`
       measureCards()
-      sizeGlow()
       // start parked off-screen right (matches r = 0 state)
       strip.style.transform = 'translate3d(100vw,0,0)'
       letters.style.transform = 'translate3d(100vw,0,0)'
@@ -504,17 +485,6 @@ export function LandingPage() {
       cardOffsets = cardRefs.current.map((c) => c.offsetLeft)
       cardWidths = cardRefs.current.map((c) => c.offsetWidth)
       cardPct = cardRefs.current.map(() => -999)
-    }
-
-    // horizon glow: static gradient painted once, moved with transform only
-    function sizeGlow() {
-      const Rx = Math.max(0.75 * st.vw, 0.9 * st.vh)
-      const Ry = 0.72 * st.vh
-      hzg.style.width = `${3.3 * Rx}px`
-      hzg.style.height = `${3.3 * Ry}px`
-      hzg.style.left = `${st.vw / 2 - 1.65 * Rx}px`
-      hzg.style.background = `radial-gradient(${Rx}px ${Ry}px at 50% 50%, rgba(255,255,255,0) 0px, rgba(255,237,213,0) ${0.985 * Rx}px, rgba(255,216,155,.6) ${Rx}px, #fed7aa ${1.06 * Rx}px, #fdba74 ${1.14 * Rx}px, ${ACCENT} ${1.236 * Rx}px, #fdba74 ${1.32 * Rx}px, #fed7aa ${1.42 * Rx}px, #ffedd5 ${1.53 * Rx}px, #ffffff ${1.65 * Rx}px)`
-      lastGlowY = -999999
     }
 
     let videoSrc: '720' | '1080' | null = null
@@ -739,32 +709,10 @@ export function LandingPage() {
         navRef.current?.classList.toggle('lb-scrolled', scrolled)
       }
 
-      // horizon glow (transform-only movement, quantized writes)
-      const e = (st.wrapperH - scrollY) / vh - 0.47
-      const drawnE = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15)
-      const glowOpacity = 1 - easeInOutQuad(clamp01((-0.12 - e) / 0.4))
-      if (glowOpacity < 0.002 || e > 1.04) {
-        if (hzVisible) {
-          hz.style.display = 'none'
-          hzVisible = false
-        }
-      } else {
-        if (!hzVisible) {
-          hz.style.display = 'block'
-          hzVisible = true
-        }
-        const o = Math.round(glowOpacity * 100) / 100
-        if (o !== lastGlowO) {
-          hz.style.opacity = String(o)
-          lastGlowO = o
-        }
-        const Ry = 0.72 * vh
-        const ty = Math.round(drawnE * vh - Ry - 1.65 * Ry)
-        if (ty !== lastGlowY) {
-          hzg.style.transform = `translate3d(0,${ty}px,0)`
-          lastGlowY = ty
-        }
-      }
+      // hero progress. Sticky: e runs 1.03 → down as the fixed hero scrolls
+      // away (150vh wrapper). In-flow (portrait/short): e runs 1 → 0 as the
+      // hero leaves the viewport.
+      const e = st.sticky ? (st.wrapperH - scrollY) / vh - 0.47 : (st.heroH - scrollY) / vh
 
       // hero reactions (written only when the value stepped)
       const k = clamp01((0.95 - e) / 0.42)
@@ -791,13 +739,12 @@ export function LandingPage() {
         }
       }
 
-      // hero video power (sticky hero parks off-screen with the video paused)
+      // hero video power (pause once the stats sheet has slid over it)
       if (st.sticky) {
-        const hide = e < -0.06
-        if (hide !== heroHidden) {
-          heroHidden = hide
-          hero.style.visibility = hide ? 'hidden' : 'visible'
-          if (hide) heroVideo.pause()
+        const behind = e < -0.45
+        if (behind !== heroPaused) {
+          heroPaused = behind
+          if (behind) heroVideo.pause()
           else if (!reduced) heroVideo.play().catch(() => {})
         }
       }
@@ -948,13 +895,14 @@ export function LandingPage() {
       <style dangerouslySetInnerHTML={{ __html: LB_CSS }} />
       <p className="lb-sr">
         LaneBook runs quoting, carrier tendering, live GPS tracking and proof of delivery as one
-        auditable freight network. The hero plays real drone footage of a truck running a highway.
+        auditable freight network. The hero plays real night footage of a city highway interchange
+        with traffic light trails.
       </p>
 
       {/* fixed glass navbar */}
       <header className="lb-nav" ref={navRef}>
         <a className="lb-navlogo lb-ent" href="#top" ref={logoRef} aria-label="LaneBook home">
-          <LaneBookLogo height={34} tone="bright" word animated={false} />
+          <LaneBookLogo height={40} tone="bright" />
         </a>
         <nav className="lb-navlinks" aria-label="Primary">
           <a href="#about">About</a>
@@ -1063,9 +1011,9 @@ export function LandingPage() {
             poster="/videos/hero-poster.jpg"
             aria-hidden="true"
           >
-            <source src="/videos/hero-truck.mp4" type="video/mp4" />
+            <source src="/videos/hero-night.mp4" type="video/mp4" />
             <source
-              src="https://assets.mixkit.co/videos/28787/28787-720.mp4"
+              src="https://assets.mixkit.co/videos/20188/20188-720.mp4"
               type="video/mp4"
             />
           </video>
@@ -1106,10 +1054,6 @@ export function LandingPage() {
             <li className="lb-hchip lb-ent">24/7 live GPS tracking</li>
           </ul>
         </section>
-      </div>
-
-      <div className="lb-hz" ref={hzRef} aria-hidden="true">
-        <div className="lb-hzg" ref={hzgRef} />
       </div>
 
       <section className="lb-stats" id="about" aria-label="About LaneBook">
@@ -1228,7 +1172,7 @@ export function LandingPage() {
       <footer className="lb-foot" id="contact" aria-label="LaneBook footer">
         <div className="lb-fwrap">
           <div className="lb-fbrand lb-ent lb-fent">
-            <LaneBookLogo height={40} tone="bright" wordFont="anton" />
+            <LaneBookLogo height={44} tone="bright" />
             <p className="lb-ftag">
               The operating system for freight. One record from quote to carrier tender, GPS ping
               to signed proof of delivery.
