@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.gitignore
+.vercel
+.env
+.env.*
+!.env.example
+dev.log
+server.log
+upload
+db
+docs
+HANDOFF.md
+README.md
+.z-ai-config
+.DS_Store

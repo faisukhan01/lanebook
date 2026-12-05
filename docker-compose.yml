@@ -1,0 +1,65 @@
+# Lanebook TMS — local/self-host stack (Postgres + migrate + app).
+# Production runs on Vercel + Neon; this file is for demos and the AWS runbook.
+#
+#   docker compose up --build      → http://localhost:3000
+#   optional seed after up:        docker compose run --rm migrator bun prisma/seed.ts
+#   AI extraction:                 AI_API_KEY=... docker compose up --build
+#                                  (or put it in a local .env next to this file)
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lanebook
+      POSTGRES_PASSWORD: lanebook
+      POSTGRES_DB: lanebook
+    ports:
+      - "5432:5432"
+    volumes:
+      - lanebook-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lanebook -d lanebook"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: pushes prisma/schema.prisma to the database, then exits.
+  migrate:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://lanebook:lanebook@db:5432/lanebook
+      DIRECT_URL: postgresql://lanebook:lanebook@db:5432/lanebook
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://lanebook:lanebook@db:5432/lanebook
+      DIRECT_URL: postgresql://lanebook:lanebook@db:5432/lanebook
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-change-me-too}
+      AI_API_KEY: ${AI_API_KEY:-}
+      # AI_BASE_URL / AI_MODEL optional — Gemini defaults are baked into the app.
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  lanebook-pgdata:
