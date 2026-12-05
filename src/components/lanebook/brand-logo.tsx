@@ -6,6 +6,7 @@
  * Pure SVG + CSS keyframes (zero JS per frame, GPU-composited):
  *  - rotating wheel rims
  *  - road dashes running under the truck
+ *  - an animated route lane flowing across the trailer (origin -> destination)
  *  - speed streaks trailing the trailer
  *  - a sheen sweep across the trailer body (the "video" moment)
  *  - subtle suspension bob, ground shadow and headlight pulse
@@ -45,6 +46,7 @@ const LOGO_CSS = `
 .lblg-word .lblg-w2{color:var(--lblg-accent,#f59e0b)}
 .lblg-rim{transform-box:fill-box;transform-origin:center;animation:lblg-spin .8s linear infinite}
 .lblg-road{animation:lblg-road .58s linear infinite}
+.lblg-route{animation:lblg-route .8s linear infinite}
 .lblg-streak{animation:lblg-streak 1.15s cubic-bezier(.3,.6,.4,1) infinite}
 .lblg-streak.s2{animation-delay:.26s}
 .lblg-streak.s3{animation-delay:.52s}
@@ -54,6 +56,7 @@ const LOGO_CSS = `
 .lblg-beam{animation:lblg-beam 1.7s ease-in-out infinite}
 @keyframes lblg-spin{to{transform:rotate(360deg)}}
 @keyframes lblg-road{to{stroke-dashoffset:52}}
+@keyframes lblg-route{to{stroke-dashoffset:-14.8}}
 @keyframes lblg-streak{0%{opacity:0;transform:translateX(9px)}28%{opacity:.8}100%{opacity:0;transform:translateX(-16px)}}
 @keyframes lblg-sweep{0%{transform:translateX(-64px) skewX(-12deg)}52%,100%{transform:translateX(122px) skewX(-12deg)}}
 @keyframes lblg-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.9px)}}
@@ -119,17 +122,22 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
           {/* sheen sweep */}
           <rect className="lblg-sweep" x="58" y="2" width="28" height="52" fill={`url(#${uid}sheen)`} />
         </g>
-        <text
-          x="80"
-          y="32.5"
-          textAnchor="middle"
-          fontSize="16.5"
-          fill="#ffffff"
-          opacity=".96"
-          style={{ fontFamily: 'var(--font-anton), Impact, sans-serif', letterSpacing: '.1em' }}
-        >
-          LB
-        </text>
+        {/* route lane: origin dot -> flowing dashes -> destination marker */}
+        <line
+          className="lblg-route"
+          x1="53"
+          y1="27"
+          x2="101"
+          y2="27"
+          stroke="#ffffff"
+          strokeWidth="1.7"
+          strokeDasharray="4.2 3.2"
+          strokeLinecap="round"
+          opacity=".92"
+        />
+        <circle cx="48" cy="27" r="2.7" fill="#ffffff" opacity=".95" />
+        <circle cx="107" cy="27" r="3.4" fill="#ffffff" />
+        <circle cx="107" cy="27" r="1.5" fill="#d97706" />
 
         {/* chassis */}
         <line x1="44" y1="46.4" x2="160" y2="46.4" stroke="#292524" strokeWidth="3.2" strokeLinecap="round" />

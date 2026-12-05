@@ -2,14 +2,15 @@
 
 /*
  * LaneBook landing page — scroll-driven brand experience.
- * Faithful reimplementation of the KV freight landing spec, rebranded for
- * LaneBook with the amber/orange palette (accent #f59e0b, deep #d97706/#b45309).
+ * Amber/orange palette (accent #f59e0b, deep #d97706/#b45309).
  *
- * Sections: dotted-globe hero -> horizon glow transition -> pinned stats ->
- * scrubbed-video services scene. One rAF loop drives everything.
+ * Sections: full-bleed realistic highway video hero (real drone stock
+ * footage, not AI) under a fixed glass navbar -> horizon glow transition
+ * -> pinned stats -> scrubbed-video services scene. One rAF loop drives
+ * everything.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useAppStore } from '@/lib/store/app-store'
 
@@ -34,7 +35,7 @@ const LB_CSS = `
   --lb-muted2:#6b6f78;
   --lb-giant:#e9e9e9;
   --lb-hair:#d9dbe0;
-  --uc:1;--uv:1;--us:1;--u:1;
+  --us:1;--u:1;
   --edge-px:0px;--scene-line:100vh;
   position:relative;background:#fff;color:var(--lb-ink);
   font-family:var(--font-archivo),system-ui,sans-serif;
@@ -48,32 +49,67 @@ const LB_CSS = `
 #lb-root.lb-js-anim .lb-ent{opacity:0}
 #lb-root.lb-anim-done .lb-ent{opacity:1}
 
-/* ---------- hero ---------- */
+/* ---------- fixed glass navbar ---------- */
+.lb-nav{position:fixed;top:0;left:0;right:0;z-index:60;height:76px;display:flex;align-items:center;justify-content:space-between;gap:26px;padding:0 clamp(20px,4.2vw,52px);transition:background-color .35s ease,height .3s ease,box-shadow .35s ease}
+.lb-nav.lb-scrolled{height:62px;background:rgba(13,10,7,.8);-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);box-shadow:0 1px 0 rgba(255,255,255,.09),0 14px 34px -20px rgba(0,0,0,.65)}
+.lb-navlogo{display:flex;align-items:center;flex-shrink:0}
+.lb-navlinks{display:flex;align-items:center;gap:clamp(18px,2.4vw,34px)}
+#lb-root .lb-navlinks a,#lb-root .lb-navlinks button{position:relative;font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:12px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);padding:8px 2px;transition:color .25s}
+#lb-root .lb-navlinks a::after,#lb-root .lb-navlinks button::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--lb-accent);transform:scaleX(0);transform-origin:right;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#lb-root .lb-navlinks a:hover,#lb-root .lb-navlinks button:hover,#lb-root .lb-navlinks a:focus-visible,#lb-root .lb-navlinks button:focus-visible{color:#fff}
+#lb-root .lb-navlinks a:hover::after,#lb-root .lb-navlinks button:hover::after,#lb-root .lb-navlinks a:focus-visible::after,#lb-root .lb-navlinks button:focus-visible::after{transform:scaleX(1);transform-origin:left}
+.lb-navcta{display:flex;align-items:center;gap:14px;flex-shrink:0}
+#lb-root .lb-navlogin{display:inline-flex;align-items:center;height:40px;padding:0 22px;border-radius:999px;background:var(--lb-accent);color:#fff;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .25s,transform .25s}
+#lb-root .lb-navlogin:hover{background:var(--lb-accent-deep);transform:translateY(-1px)}
+.lb-burger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);flex-shrink:0}
+.lb-burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--lb-accent);transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.lb-burger.lb-open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.lb-burger.lb-open span:nth-child(2){opacity:0}
+.lb-burger.lb-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media (max-width:900px){
+  .lb-nav{height:64px;padding:0 16px 0 18px;gap:14px}
+  .lb-nav.lb-scrolled{height:56px}
+  .lb-navlinks{display:none}
+  .lb-burger{display:inline-flex}
+  .lb-navlogin{height:36px;padding:0 16px;font-size:10.5px}
+  #lb-root .lb-navlogin{height:36px;padding:0 16px;font-size:10.5px}
+}
+
+/* ---------- mobile menu ---------- */
+.lb-mmenu{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;justify-content:flex-end;gap:34px;padding:104px 30px max(44px,env(safe-area-inset-bottom,0px));background:rgba(10,8,6,.62);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
+.lb-mmenu.lb-open{opacity:1;visibility:visible;pointer-events:auto}
+.lb-mmenu nav{display:flex;flex-direction:column}
+#lb-root .lb-mlink{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-family:var(--font-anton),Impact,sans-serif;font-size:clamp(30px,8.4vw,44px);line-height:1;text-transform:uppercase;color:#fff;text-align:left;opacity:0;transform:translateX(-26px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1),color .25s}
+#lb-root .lb-mmenu.lb-open .lb-mlink{opacity:1;transform:none}
+#lb-root .lb-mlink:hover,#lb-root .lb-mlink:focus-visible{color:var(--lb-accent)}
+.lb-midx{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:12px;letter-spacing:.18em;color:var(--lb-accent)}
+.lb-mcta{display:flex;flex-wrap:wrap;gap:12px}
+
+/* ---------- video hero ---------- */
 .lb-hwrap{position:relative}
-.lb-hero{position:relative;z-index:1;height:100vh;height:100svh;background:#fff;overflow:hidden}
+.lb-hero{position:relative;z-index:1;height:100vh;height:100svh;overflow:hidden;background:#171208 url('/videos/hero-poster.jpg') 50% 42%/cover no-repeat}
 .lb-sticky .lb-hwrap{height:165vh}
 .lb-sticky .lb-hero{position:fixed;top:0;left:0;right:0}
-.lb-gwrap{position:absolute;inset:0}
-.lb-gwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lb-hf{position:absolute;left:0;top:0;width:calc(1440*var(--uc)*1px);height:calc(900*var(--uc)*1px)}
-.lb-logo{position:absolute;left:calc(40*var(--uc)*1px);top:calc(36*var(--uc)*1px);width:calc(132*var(--uc)*1px);display:block}
-.lb-logo svg{display:block;width:100%;height:auto}
-#lb-root .lb-vnav{position:absolute;left:calc(218*var(--uc)*1px);top:calc(77*var(--uc)*1px);list-style:none;display:flex;flex-direction:column}
-#lb-root .lb-vnav a{display:block;padding:calc(6.1*var(--uc)*1px) 0;font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(max(13*var(--uc),11)*1px);line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--lb-ink);transition:color .25s}
-#lb-root .lb-vnav a:hover{color:var(--lb-accent)}
-#lb-root .lb-portal{position:absolute;right:calc(40*var(--uc)*1px);top:calc(38*var(--uc)*1px);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(max(12*var(--uc),11)*1px);letter-spacing:.09em;text-transform:uppercase;color:var(--lb-ink);padding:calc(6.1*var(--uc)*1px) 0;transition:color .25s}
-#lb-root .lb-portal:hover{color:var(--lb-accent)}
-.lb-copy{position:absolute;left:calc(218*var(--uc)*1px);top:calc(294*var(--uc)*1px);width:calc(560*var(--uc)*1px);will-change:transform,opacity}
-.lb-overline{font-weight:700;font-size:calc(max(19.2*var(--uc),12)*1px);line-height:1;text-transform:uppercase;letter-spacing:-.005em;color:var(--lb-accent)}
-.lb-hl{margin-top:calc(7*var(--uc)*1px);font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(114.3*var(--uc)*1px);line-height:.953;letter-spacing:-.004em;text-transform:uppercase;color:var(--lb-ink)}
+.lb-hvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.lb-hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,8,5,.86) 0%,rgba(11,8,5,.66) 30%,rgba(11,8,5,.26) 62%,rgba(11,8,5,.1) 100%),linear-gradient(0deg,rgba(11,8,5,.62) 0%,rgba(11,8,5,0) 30%),linear-gradient(180deg,rgba(11,8,5,.52) 0%,rgba(11,8,5,0) 24%)}
+.lb-hinner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:104px clamp(22px,7vw,104px) 110px}
+.lb-hcopy{max-width:680px;will-change:transform,opacity}
+.lb-overline{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:clamp(13px,1.35vw,19.2px);line-height:1;text-transform:uppercase;letter-spacing:.02em;color:var(--lb-accent)}
+.lb-overline::before{content:'';width:36px;height:2px;background:var(--lb-accent);flex-shrink:0}
+.lb-hl{margin-top:14px;font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:clamp(56px,10.6vw,138px);line-height:.95;letter-spacing:-.004em;text-transform:uppercase;color:#fff}
+.lb-hl .lb-accentw{color:var(--lb-accent)}
 .lb-ln{display:block;white-space:nowrap;will-change:transform,clip-path}
-.lb-lede{margin-top:calc(21*var(--uc)*1px);font-size:calc(max(18.2*var(--uc),13)*1px);line-height:1.45;color:var(--lb-muted);max-width:calc(max(418*var(--uc),250)*1px)}
-.lb-btns{margin-top:calc(19*var(--uc)*1px);display:flex;flex-wrap:wrap;gap:calc(15*var(--uc)*1px)}
-#lb-root .lb-pill{display:inline-flex;align-items:center;justify-content:center;height:calc(max(40*var(--uc),34)*1px);padding:0 calc(max(25*var(--uc),16)*1px);border-radius:999px;border:1.3px solid var(--lb-accent);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(max(12*var(--uc),11)*1px);letter-spacing:.09em;text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s}
+.lb-lede{margin-top:22px;font-size:clamp(15px,1.35vw,18.6px);line-height:1.5;color:rgba(255,255,255,.84);max-width:480px}
+.lb-btns{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px}
+#lb-root .lb-pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:999px;border:1.3px solid var(--lb-accent);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
+#lb-root .lb-pill:hover{transform:translateY(-1px)}
 #lb-root .lb-pill.lb-fill{background:var(--lb-accent);color:#fff}
 #lb-root .lb-pill.lb-fill:hover{background:var(--lb-accent-deep);border-color:var(--lb-accent-deep)}
-#lb-root .lb-pill.lb-ghost{background:transparent;color:var(--lb-accent)}
-#lb-root .lb-pill.lb-ghost:hover{background:var(--lb-accent);color:#fff}
+#lb-root .lb-pill.lb-ghost{background:rgba(255,255,255,.04);color:#fff;border-color:rgba(255,255,255,.55)}
+#lb-root .lb-pill.lb-ghost:hover{background:var(--lb-accent);border-color:var(--lb-accent);color:#fff}
+.lb-hchips{position:absolute;left:clamp(22px,7vw,104px);right:clamp(22px,7vw,104px);bottom:26px;z-index:2;display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none}
+.lb-hchip{display:flex;align-items:center;gap:10px;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.lb-hchip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lb-accent);flex-shrink:0}
 
 /* ---------- horizon glow ---------- */
 .lb-hz{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}
@@ -150,19 +186,13 @@ const LB_CSS = `
 #lb-root.lb-ph1 .lb-opill{opacity:1;translate:0 0}
 
 /* ---------- portrait phones / portrait tablets ---------- */
-.lb-port .lb-hero{height:auto;min-height:100svh;display:flex;flex-direction:column}
-.lb-port .lb-hf{position:static;order:1;width:auto;height:auto;padding:20px 22px 0}
-.lb-port .lb-logo{position:static;width:104px}
-#lb-root.lb-port .lb-vnav{left:auto;right:22px;top:24px;flex-direction:row;gap:14px}
-#lb-root.lb-port .lb-vnav a{font-size:12px;padding:4px 0}
-#lb-root.lb-port .lb-portal{right:22px;top:56px;font-size:12px;padding:4px 0}
-.lb-port .lb-copy{position:static;width:auto;margin-top:clamp(44px,9vh,96px)}
-.lb-port .lb-overline{font-size:14px}
-.lb-port .lb-hl{margin-top:12px;font-size:min(23vw,150px)}
-.lb-port .lb-lede{margin-top:20px;font-size:15px;max-width:420px}
-.lb-port .lb-btns{margin-top:20px;gap:10px}
-.lb-port .lb-pill{height:40px;padding:0 20px;font-size:11px;border-width:1.3px}
-.lb-port .lb-gwrap{position:relative;order:2;inset:auto;height:98vw;mask-image:linear-gradient(#000 72%,transparent);-webkit-mask-image:linear-gradient(#000 72%,transparent)}
+.lb-port .lb-hero{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.lb-port .lb-hinner{height:auto;padding-top:96px;padding-bottom:64px}
+.lb-port .lb-hchips{position:static;order:3;margin:30px 22px 44px}
+.lb-port .lb-hl{font-size:min(19vw,120px)}
+.lb-port .lb-lede{max-width:430px}
+.lb-port .lb-btns{margin-top:22px;gap:10px}
+.lb-port .lb-pill{height:44px;padding:0 22px;font-size:11px;border-width:1.3px}
 
 .lb-port .lb-stats{display:flex;flex-direction:column;padding:56px 22px 72px}
 .lb-port .lb-pin,.lb-port .lb-col{display:contents}
@@ -178,8 +208,10 @@ const LB_CSS = `
 .lb-port .lb-c{font-size:14px;margin-top:6px}
 
 /* ---------- short landscape phones ---------- */
-.lb-land .lb-hero{height:auto}
-.lb-land .lb-hf{position:absolute;left:0;top:0}
+.lb-land .lb-hero{height:auto;min-height:100svh}
+.lb-land .lb-hinner{height:auto;padding-top:76px;padding-bottom:70px}
+.lb-land .lb-hchips{position:static;order:3;margin:22px 22px 32px}
+.lb-land .lb-hl{font-size:clamp(40px,9vh,76px)}
 
 /* ---------- services phone / landscape framing ---------- */
 .lb-hp .lb-strip{top:calc(44*var(--u)*1px);gap:calc(56*var(--u)*1px);padding-left:22px}
@@ -272,51 +304,6 @@ const STATS = [
   { zero: '24/7', target: 0, caption: 'Live shipment tracking', fmt: 'static' },
 ]
 
-// --- globe data ---
-const CITIES = [
-  { name: 'ROTTERDAM', lat: 51.92, lon: 4.48 },
-  { name: 'LAGOS', lat: 6.45, lon: 3.39 },
-  { name: 'SANTOS', lat: -23.96, lon: -46.33 },
-]
-const ARCS: [number, number][] = [
-  [0, 2],
-  [0, 1],
-  [1, 2],
-]
-const ARC_N = 57
-
-function toVec(latDeg: number, lonDeg: number): [number, number, number] {
-  const la = (latDeg * Math.PI) / 180
-  const lo = (lonDeg * Math.PI) / 180
-  return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]
-}
-
-function buildArcs(): { pts: [number, number, number][]; lifts: number[] }[] {
-  return ARCS.map(([a, b]) => {
-    const A = toVec(CITIES[a].lat, CITIES[a].lon)
-    const B = toVec(CITIES[b].lat, CITIES[b].lon)
-    const dot = Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))
-    const omega = Math.acos(dot)
-    const sinO = Math.sin(omega)
-    const h = 0.07 + (0.42 * omega) / Math.PI
-    const pts: [number, number, number][] = []
-    const lifts: number[] = []
-    for (let i = 0; i < ARC_N; i++) {
-      const t = i / (ARC_N - 1)
-      const k1 = Math.sin((1 - t) * omega) / (sinO || 1)
-      const k2 = Math.sin(t * omega) / (sinO || 1)
-      const lift = 1 + h * Math.sin(Math.PI * t)
-      pts.push([
-        k1 * A[0] + k2 * B[0],
-        k1 * A[1] + k2 * B[1],
-        k1 * A[2] + k2 * B[2],
-      ])
-      lifts.push(lift)
-    }
-    return { pts, lifts }
-  })
-}
-
 let hlRegistered = false
 function registerHl() {
   if (hlRegistered) return
@@ -350,15 +337,24 @@ export function LandingPage() {
   const navigate = useAppStore((s) => s.navigate)
   const enterPortal = () => navigate('login')
   const openCarrier = () => navigate('apply-carrier')
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // lock page scroll while the mobile menu is open
+  useEffect(() => {
+    if (!menuOpen) return
+    const prev = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = prev
+    }
+  }, [menuOpen])
 
   const rootRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLElement>(null)
-  const gwrapRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const hfRef = useRef<HTMLDivElement>(null)
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
   const logoRef = useRef<HTMLAnchorElement>(null)
-  const navRef = useRef<HTMLUListElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const portalRef = useRef<HTMLButtonElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const hlLinesRef = useRef<HTMLSpanElement[]>([])
@@ -383,9 +379,7 @@ export function LandingPage() {
     const root = rootRef.current!
     const wrap = wrapRef.current!
     const hero = heroRef.current!
-    const gwrap = gwrapRef.current!
-    const canvas = canvasRef.current!
-    const hf = hfRef.current!
+    const heroVideo = heroVideoRef.current!
     const hz = hzRef.current!
     const hzg = hzgRef.current!
     const ph = phRef.current!
@@ -401,35 +395,13 @@ export function LandingPage() {
 
     registerHl()
 
-    const ctx = canvas.getContext('2d')!
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const rec = new URLSearchParams(window.location.search).get('rec') === '1'
-
-    // ---------- globe data ----------
-    let dots: Float32Array | null = null
-    let dotsCount = 0
-    fetch('/landdots.json')
-      .then((r) => r.json())
-      .then((arr: number[]) => {
-        dotsCount = arr.length / 2
-        dots = new Float32Array(dotsCount * 3)
-        for (let i = 0; i < dotsCount; i++) {
-          const v = toVec(arr[i * 2 + 1] / 10, arr[i * 2] / 10)
-          dots[i * 3] = v[0]
-          dots[i * 3 + 1] = v[1]
-          dots[i * 3 + 2] = v[2]
-        }
-      })
-      .catch(() => {})
-    const arcs = buildArcs()
-    const cityVecs = CITIES.map((c) => toVec(c.lat, c.lon))
 
     // ---------- state ----------
     const st = {
       vw: 0,
       vh: 0,
-      uc: 1,
-      uv: 1,
       us: 1,
       u: 1,
       port: false,
@@ -460,6 +432,8 @@ export function LandingPage() {
     let hzVisible = false
     let lastK = -1
     let lastSpd = -1
+    let lastNavScrolled = false
+    let heroHidden = false
 
     // card sweep caches (no per-frame DOM reads)
     const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
@@ -481,60 +455,32 @@ export function LandingPage() {
       const de = document.documentElement
       st.vw = de.clientWidth
       st.vh = de.clientHeight
-      const w = st.vw
-      const h = st.vh
-      st.port = w <= h
-      st.land = !st.port && h < 500
-      st.hp = st.port || st.land || w < 768
+      st.port = st.vw <= st.vh
+      st.land = !st.port && st.vh < 500
+      st.hp = st.port || st.land || st.vw < 768
       st.sticky = !st.port && !st.land
 
-      const short = h < 520
-      st.uc = short
-        ? Math.min(w / 1440, Math.max(h / 900, 0.6))
-        : Math.min(w / 1440, h / 900)
-      st.us = w / 1440
-      st.u = st.land ? h / 430 : st.hp ? Math.min(w / 430, 1.4) : Math.min(w / 1440, h / 960)
+      st.us = st.vw / 1440
+      st.u = st.land
+        ? st.vh / 430
+        : st.hp
+          ? Math.min(st.vw / 430, 1.4)
+          : Math.min(st.vw / 1440, st.vh / 960)
 
       applyModeClasses()
       const rs = root.style
-      rs.setProperty('--uc', String(st.uc))
       rs.setProperty('--us', String(st.us))
       rs.setProperty('--u', String(st.u))
 
-      // hero height / frame
-      const copy = copyRef.current!
-      if (st.sticky) {
-        wrap.style.height = ''
-        hero.style.height = ''
-        st.heroH = hero.clientHeight
-      } else if (st.land) {
-        // hero grows to fit the copy
-        st.heroH = Math.max(st.vh, 900 * st.uc, 294 * st.uc + copy.offsetHeight + 28)
-        hero.style.height = `${st.heroH}px`
-      } else {
-        hero.style.height = ''
-        st.heroH = hero.offsetHeight
-      }
-      if (!st.port) hf.style.top = `${Math.max(0, (st.heroH - 900 * st.uc) / 2)}px`
-      else hf.style.top = ''
-
-      // wrapper reserves glow travel
+      // hero height (auto-grows with the copy on portrait / short screens)
+      wrap.style.height = ''
+      hero.style.height = ''
+      st.heroH = hero.clientHeight
       if (!st.sticky) {
+        // wrapper reserves glow travel
         wrap.style.height = `${Math.max(st.heroH + 0.62 * st.vh, st.vh)}px`
       }
       st.wrapperH = wrap.offsetHeight
-
-      // globe unit
-      st.uv = st.port ? (1.25 * st.vw) / 800 : Math.max(st.vw / 1440, st.heroH / 900)
-      rs.setProperty('--uv', String(st.uv))
-
-      // canvas size
-      const cw = st.port ? gwrap.clientWidth : hero.clientWidth
-      const ch = st.port ? gwrap.clientHeight : hero.clientHeight
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1)
-      canvas.width = Math.round(cw * dpr)
-      canvas.height = Math.round(ch * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
       measureServices()
     }
@@ -609,19 +555,19 @@ export function LandingPage() {
         opacity: 0,
         clipPath: 'inset(0 100% 0 0)',
         transform: 'translateX(-.05em)',
-        textShadow: `-.12em 0 0 rgba(${ACCENT_RGB},.8), .07em 0 0 rgba(17,17,17,.25)`,
+        textShadow: `-.12em 0 0 rgba(${ACCENT_RGB},.8), .07em 0 0 rgba(0,0,0,.4)`,
       },
       {
         opacity: 1,
         clipPath: 'inset(0 38% 0 0)',
         transform: 'translateX(.035em)',
-        textShadow: `.09em 0 0 rgba(${ACCENT_RGB},.65), -.05em 0 0 rgba(17,17,17,.3)`,
+        textShadow: `.09em 0 0 rgba(${ACCENT_RGB},.65), -.05em 0 0 rgba(0,0,0,.45)`,
       },
       {
         opacity: 0.8,
         clipPath: 'inset(0 0 0 0)',
         transform: 'translateX(-.018em)',
-        textShadow: `-.045em 0 0 rgba(${ACCENT_RGB},.55), .025em 0 0 rgba(17,17,17,.2)`,
+        textShadow: `-.045em 0 0 rgba(${ACCENT_RGB},.55), .025em 0 0 rgba(0,0,0,.35)`,
       },
       {
         opacity: 1,
@@ -661,9 +607,10 @@ export function LandingPage() {
     } else {
       root.classList.add('lb-js-anim')
       fadeUp(logoRef.current!, 8, 0)
-      const navLinks = navRef.current!.querySelectorAll('a')
+      const navLinks = navRef.current!.querySelectorAll('.lb-navlinks a, .lb-navlinks button')
       navLinks.forEach((a, i) => fadeUp(a, 8, 70 + i * 70))
       fadeUp(portalRef.current!, 8, 140)
+      root.querySelectorAll('.lb-hchip').forEach((el, i) => fadeUp(el, 10, 1150 + i * 110))
       fadeUp(root.querySelector('.lb-overline')!, 10, 150)
       hlLines.forEach((ln, i) => glitch(ln, 260 + i * 130))
       fadeUp(root.querySelector('.lb-lede')!, 14, 900)
@@ -671,6 +618,11 @@ export function LandingPage() {
       failsafe = window.setTimeout(() => root.classList.add('lb-anim-done'), 4000)
     }
     const entranceDoneAt = t0 + 1420
+
+    // ---------- hero video (real stock footage, muted looping bg) ----------
+    heroVideo.muted = true
+    if (reduced) heroVideo.pause()
+    else heroVideo.play().catch(() => {})
 
     // ---------- stats reveals ----------
     let counted = STATS.map(() => false)
@@ -773,192 +725,19 @@ export function LandingPage() {
       fents.forEach((el) => ioF!.observe(el))
     }
 
-    // ---------- globe drawing ----------
-    const TILT = (9 * Math.PI) / 180
-    function drawGlobe(now: number, scrollDim: number) {
-      const introA = reduced ? 1 : 1 - Math.pow(1 - clamp01((now - t0) / 1100), 3)
-      canvas.style.opacity = String(scrollDim)
-      if (!dots || introA <= 0.001 || scrollDim <= 0.001) return
-
-      const w = st.port ? gwrap.clientWidth : hero.clientWidth
-      const hgt = st.port ? gwrap.clientHeight : hero.clientHeight
-      const up = st.uv
-      const ox = st.port ? st.vw - 1440 * up : st.vw - 1440 * up
-      const oy = st.port ? 16 - 130 * up : Math.min(0, (st.heroH - 900 * up) / 2)
-      const cx = ox + 1166 * up
-      const cy = oy + 530 * up
-      const R = 400 * up
-      if (cx - R > w || cy - R > hgt) return
-
-      const t = (now - t0) / 1000
-      const viewLon = reduced ? -10 : -10 - t * 2.4
-      const lam = (viewLon * Math.PI) / 180
-      const cl = Math.cos(lam)
-      const sl = Math.sin(lam)
-      const ct = Math.cos(TILT)
-      const stl = Math.sin(TILT)
-
-      ctx.clearRect(0, 0, w, hgt)
-      ctx.save()
-      ctx.globalAlpha = introA
-
-      // haze + rim glow
-      const haze = ctx.createRadialGradient(cx - 0.05 * R, cy + 0.08 * R, 0.9 * R, cx - 0.05 * R, cy + 0.08 * R, 1.5 * R)
-      haze.addColorStop(0, `rgba(${ACCENT_RGB},.55)`)
-      haze.addColorStop(0.12, 'rgba(253,186,116,.32)')
-      haze.addColorStop(0.4, 'rgba(254,215,170,.16)')
-      haze.addColorStop(1, 'rgba(255,247,234,0)')
-      ctx.fillStyle = haze
-      ctx.fillRect(0, 0, w, hgt)
-
-      // sphere body
-      const body = ctx.createRadialGradient(cx + 0.3 * R, cy - 0.42 * R, 0.05 * R, cx + 0.1 * R, cy - 0.15 * R, 1.25 * R)
-      body.addColorStop(0, '#ffffff')
-      body.addColorStop(0.55, '#fffaf2')
-      body.addColorStop(0.85, '#fff1e0')
-      body.addColorStop(1, '#ffe3c2')
-      ctx.fillStyle = body
-      ctx.beginPath()
-      ctx.arc(cx, cy, R, 0, Math.PI * 2)
-      ctx.fill()
-
-      // clipped inner shading + dots
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(cx, cy, R, 0, Math.PI * 2)
-      ctx.clip()
-
-      const inner = ctx.createRadialGradient(cx, cy, 0.8 * R, cx, cy, R)
-      inner.addColorStop(0, `rgba(${ACCENT_RGB},0)`)
-      inner.addColorStop(0.75, `rgba(${ACCENT_RGB},.10)`)
-      inner.addColorStop(1, `rgba(${ACCENT_RGB},.42)`)
-      ctx.fillStyle = inner
-      ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R)
-      const lin = ctx.createLinearGradient(cx - 0.8 * R, cy + 0.8 * R, cx + 0.2 * R, cy - 0.2 * R)
-      lin.addColorStop(0, `rgba(${ACCENT_RGB},.30)`)
-      lin.addColorStop(1, `rgba(${ACCENT_RGB},0)`)
-      ctx.fillStyle = lin
-      ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R)
-
-      // land dots in 5 depth buckets
-      const baseR = Math.max(0.9, 1.75 * up)
-      const buckets: number[][] = [[], [], [], [], []]
-      const d = dots as Float32Array
-      for (let i = 0; i < dotsCount; i++) {
-        const x = d[i * 3]
-        const y = d[i * 3 + 1]
-        const z = d[i * 3 + 2]
-        const x1 = x * cl + z * sl
-        const z1 = z * cl - x * sl
-        const y2 = y * ct - z1 * stl
-        const z2 = y * stl + z1 * ct
-        if (z2 <= 0.02) continue
-        const bucket = Math.min(4, Math.floor(z2 * 5.5))
-        buckets[bucket].push(cx + R * x1, cy - R * y2, baseR * (0.5 + 0.5 * Math.sqrt(z2)))
-      }
-      ctx.fillStyle = '#111111'
-      for (let b = 0; b < 5; b++) {
-        const list = buckets[b]
-        if (!list.length) continue
-        ctx.globalAlpha = introA * (0.22 + b * 0.19)
-        ctx.beginPath()
-        for (let i = 0; i < list.length; i += 3) {
-          const px = list[i]
-          const py = list[i + 1]
-          const pr = list[i + 2]
-          ctx.moveTo(px + pr, py)
-          ctx.arc(px, py, pr, 0, Math.PI * 2)
-        }
-        ctx.fill()
-      }
-      ctx.globalAlpha = introA
-      ctx.restore()
-
-      // rim
-      ctx.lineWidth = Math.max(1, 1.4 * up)
-      ctx.strokeStyle = `rgba(${ACCENT_RGB},.38)`
-      ctx.beginPath()
-      ctx.arc(cx, cy, R, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'
-      ctx.beginPath()
-      ctx.arc(cx, cy, R - 0.8, -2.4, -0.3)
-      ctx.stroke()
-
-      // route arcs
-      ctx.strokeStyle = `rgba(${ACCENT_RGB},.8)`
-      ctx.lineWidth = Math.max(1, 1.15 * up)
-      arcs.forEach((arc, ai) => {
-        const p = reduced ? 1 : clamp01((t - (1.0 + ai * 0.18)) / 1.1)
-        if (p <= 0) return
-        const n = Math.max(2, Math.ceil(p * ARC_N))
-        ctx.beginPath()
-        let started = false
-        for (let i = 0; i < n; i++) {
-          const [x, y, z] = arc.pts[i]
-          const L = arc.lifts[i]
-          const x1 = x * cl + z * sl
-          const z1 = z * cl - x * sl
-          const y2 = y * ct - z1 * stl
-          const z2 = y * stl + z1 * ct
-          const X = x1 * L
-          const Y = y2 * L
-          const Z = z2 * L
-          if (!(Z > 0 || X * X + Y * Y > 1)) {
-            started = false
-            continue
-          }
-          const sx = cx + R * X
-          const sy = cy - R * Y
-          if (!started) {
-            ctx.moveTo(sx, sy)
-            started = true
-          } else ctx.lineTo(sx, sy)
-        }
-        ctx.stroke()
-      })
-
-      // pins + labels
-      const labelSize = st.port ? Math.max(9.5, 12.5 * up) : 12.5 * up
-      ctx.font = `500 ${labelSize}px "JetBrains Mono", ui-monospace, monospace`
-      if ('letterSpacing' in ctx) {
-        // @ts-expect-error canvas letterSpacing is not in TS lib yet
-        ctx.letterSpacing = `${labelSize * 0.05}px`
-      }
-      ctx.textAlign = 'center'
-      cityVecs.forEach(([x, y, z], i) => {
-        const pinP = reduced ? 1 : clamp01((t - (0.8 + i * 0.16)) / 0.6)
-        if (pinP <= 0) return
-        const x1 = x * cl + z * sl
-        const z1 = z * cl - x * sl
-        const y2 = y * ct - z1 * stl
-        const z2 = y * stl + z1 * ct
-        const alpha = Math.max(0, Math.min(1, z2 * 5)) * pinP
-        if (alpha <= 0.01) return
-        const sx = cx + R * x1
-        const sy = cy - R * y2
-        const pr = Math.max(3, 4.6 * up)
-        ctx.globalAlpha = introA * alpha
-        ctx.fillStyle = ACCENT
-        ctx.beginPath()
-        ctx.arc(sx, sy, pr, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.strokeStyle = 'rgba(255,255,255,.95)'
-        ctx.lineWidth = 1.5
-        ctx.stroke()
-        ctx.fillStyle = '#111111'
-        ctx.fillText(CITIES[i].name, sx, sy - pr - 0.55 * labelSize)
-      })
-      ctx.globalAlpha = introA
-      ctx.restore()
-    }
-
     // ---------- frame loop ----------
     function update(now: number) {
       const t = (now - t0) / 1000
       const scrollY = window.scrollY
       const vh = st.vh
       const vw = st.vw
+
+      // navbar glass state (quantized boolean write)
+      const scrolled = scrollY > 28
+      if (scrolled !== lastNavScrolled) {
+        lastNavScrolled = scrolled
+        navRef.current?.classList.toggle('lb-scrolled', scrolled)
+      }
 
       // horizon glow (transform-only movement, quantized writes)
       const e = (st.wrapperH - scrollY) / vh - 0.47
@@ -1006,21 +785,22 @@ export function LandingPage() {
             const j = ((Math.floor(kQ * 16) * 9301 + 49297) % 233280) / 233280 - 0.5
             const o = j * 0.09 * (i % 2 === 0 ? 1 : -1)
             ln.style.transform = `translateX(${o}em)`
-            ln.style.textShadow = `${-1.6 * o}em 0 0 rgba(${ACCENT_RGB},${0.7 * kQ + 0.15}), ${0.8 * o}em 0 0 rgba(17,17,17,.25)`
+            ln.style.textShadow = `${-1.6 * o}em 0 0 rgba(${ACCENT_RGB},${0.7 * kQ + 0.15}), ${0.8 * o}em 0 0 rgba(0,0,0,.4)`
             ln.style.clipPath = `inset(0 ${kQ * kQ * 100}% 0 0)`
           })
         }
-        const chromeFade = Math.round((1 - clamp01((0.85 - e) / 0.4)) * 100) / 100
-        ;[logoRef.current, navRef.current, portalRef.current].forEach((el) => {
-          if (el) el.style.opacity = String(chromeFade)
-        })
       }
 
-      // globe
-      const dim = 0.45 + 0.55 * clamp01(e / 0.7)
-      if (e >= -0.1) drawGlobe(now, dim)
-      else canvas.style.opacity = '0'
-      if (st.sticky) hero.style.visibility = e < -0.06 ? 'hidden' : 'visible'
+      // hero video power (sticky hero parks off-screen with the video paused)
+      if (st.sticky) {
+        const hide = e < -0.06
+        if (hide !== heroHidden) {
+          heroHidden = hide
+          hero.style.visibility = hide ? 'hidden' : 'visible'
+          if (hide) heroVideo.pause()
+          else if (!reduced) heroVideo.play().catch(() => {})
+        }
+      }
 
       // services scrub (skipped entirely while the scene is out of view)
       const trackTop = st.trackTop
@@ -1168,37 +948,133 @@ export function LandingPage() {
       <style dangerouslySetInnerHTML={{ __html: LB_CSS }} />
       <p className="lb-sr">
         LaneBook runs quoting, carrier tendering, live GPS tracking and proof of delivery as one
-        auditable freight network. The globe shows Rotterdam, Lagos and Santos on the network.
+        auditable freight network. The hero plays real drone footage of a truck running a highway.
       </p>
+
+      {/* fixed glass navbar */}
+      <header className="lb-nav" ref={navRef}>
+        <a className="lb-navlogo lb-ent" href="#top" ref={logoRef} aria-label="LaneBook home">
+          <LaneBookLogo height={34} tone="bright" word animated={false} />
+        </a>
+        <nav className="lb-navlinks" aria-label="Primary">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <button type="button" onClick={openCarrier}>
+            Carriers
+          </button>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div className="lb-navcta">
+          <button type="button" className="lb-navlogin lb-ent" ref={portalRef} onClick={enterPortal}>
+            Portal login
+          </button>
+          <button
+            type="button"
+            className={`lb-burger${menuOpen ? ' lb-open' : ''}`}
+            aria-expanded={menuOpen}
+            aria-controls="lb-mmenu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+      </header>
+
+      {/* mobile menu */}
+      <div id="lb-mmenu" className={`lb-mmenu${menuOpen ? ' lb-open' : ''}`} aria-hidden={!menuOpen}>
+        <nav aria-label="Mobile primary">
+          <a
+            className="lb-mlink"
+            href="#about"
+            style={{ transitionDelay: menuOpen ? '90ms' : '0ms' }}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>About</span>
+            <span className="lb-midx">01</span>
+          </a>
+          <a
+            className="lb-mlink"
+            href="#services"
+            style={{ transitionDelay: menuOpen ? '150ms' : '0ms' }}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>Services</span>
+            <span className="lb-midx">02</span>
+          </a>
+          <button
+            type="button"
+            className="lb-mlink"
+            style={{ transitionDelay: menuOpen ? '210ms' : '0ms' }}
+            onClick={() => {
+              setMenuOpen(false)
+              openCarrier()
+            }}
+          >
+            <span>Carriers</span>
+            <span className="lb-midx">03</span>
+          </button>
+          <a
+            className="lb-mlink"
+            href="#contact"
+            style={{ transitionDelay: menuOpen ? '270ms' : '0ms' }}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>Contact</span>
+            <span className="lb-midx">04</span>
+          </a>
+        </nav>
+        <div className="lb-mcta">
+          <button
+            type="button"
+            className="lb-pill lb-fill"
+            onClick={() => {
+              setMenuOpen(false)
+              enterPortal()
+            }}
+          >
+            Portal login
+          </button>
+          <button
+            type="button"
+            className="lb-pill lb-ghost"
+            onClick={() => {
+              setMenuOpen(false)
+              openCarrier()
+            }}
+          >
+            Become a carrier
+          </button>
+        </div>
+      </div>
 
       <div className="lb-hwrap" ref={wrapRef}>
         <section className="lb-hero" id="top" ref={heroRef}>
-          <div className="lb-gwrap" ref={gwrapRef}>
-            <canvas ref={canvasRef} aria-hidden="true" />
-          </div>
-          <div className="lb-hf" ref={hfRef}>
-            <a className="lb-logo lb-ent" href="#top" ref={logoRef} aria-label="LaneBook home">
-              <LaneBookLogo fill tone="ink" word={false} />
-            </a>
-            <ul className="lb-vnav" ref={navRef} aria-label="Primary">
-              <li>
-                <a className="lb-ent" href="#about">
-                  ABOUT
-                </a>
-              </li>
-              <li>
-                <a className="lb-ent" href="#services">
-                  SERVICES
-                </a>
-              </li>
-            </ul>
-            <button type="button" className="lb-portal lb-ent" ref={portalRef} onClick={enterPortal}>
-              Portal login
-            </button>
-            <div className="lb-copy" ref={copyRef}>
-              <p className="lb-overline lb-ent">ONE NETWORK</p>
+          <video
+            className="lb-hvideo"
+            ref={heroVideoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/videos/hero-poster.jpg"
+            aria-hidden="true"
+          >
+            <source src="/videos/hero-truck.mp4" type="video/mp4" />
+            <source
+              src="https://assets.mixkit.co/videos/28787/28787-720.mp4"
+              type="video/mp4"
+            />
+          </video>
+          <div className="lb-hshade" aria-hidden="true" />
+          <div className="lb-hinner">
+            <div className="lb-hcopy" ref={copyRef}>
+              <p className="lb-overline lb-ent">One network. One record.</p>
               <h1 className="lb-hl">
-                {['EVERY LEG', 'OF THE', 'ROUTE'].map((line, i) => (
+                {['BOOK IT.', 'TRACK IT.', 'PROVE IT.'].map((line, i) => (
                   <span
                     key={line}
                     className="lb-ln lb-ent"
@@ -1206,13 +1082,13 @@ export function LandingPage() {
                       if (el) hlLinesRef.current[i] = el
                     }}
                   >
-                    {line}
+                    {i === 2 ? <span className="lb-accentw">{line}</span> : line}
                   </span>
                 ))}
               </h1>
               <p className="lb-lede lb-ent">
-                Quotes, carrier tendering, live GPS tracking and proof of delivery, run as one
-                auditable system of record.
+                Quotes, carrier tendering, live GPS tracking and signed proof of delivery — on one
+                auditable record, from pickup to drop-off.
               </p>
               <div className="lb-btns">
                 <button type="button" className="lb-pill lb-fill lb-ent" onClick={enterPortal}>
@@ -1224,6 +1100,11 @@ export function LandingPage() {
               </div>
             </div>
           </div>
+          <ul className="lb-hchips" aria-label="LaneBook highlights">
+            <li className="lb-hchip lb-ent">2,500+ shipments / mo</li>
+            <li className="lb-hchip lb-ent">98.2% on-time delivery</li>
+            <li className="lb-hchip lb-ent">24/7 live GPS tracking</li>
+          </ul>
         </section>
       </div>
 
