@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef } from 'react'
+import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useAppStore } from '@/lib/store/app-store'
 
 const VIDEO_1080 =
@@ -55,7 +56,7 @@ const LB_CSS = `
 .lb-gwrap{position:absolute;inset:0}
 .lb-gwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lb-hf{position:absolute;left:0;top:0;width:calc(1440*var(--uc)*1px);height:calc(900*var(--uc)*1px)}
-.lb-logo{position:absolute;left:calc(40*var(--uc)*1px);top:calc(36*var(--uc)*1px);width:calc(71*var(--uc)*1px);display:block}
+.lb-logo{position:absolute;left:calc(40*var(--uc)*1px);top:calc(36*var(--uc)*1px);width:calc(132*var(--uc)*1px);display:block}
 .lb-logo svg{display:block;width:100%;height:auto}
 #lb-root .lb-vnav{position:absolute;left:calc(218*var(--uc)*1px);top:calc(77*var(--uc)*1px);list-style:none;display:flex;flex-direction:column}
 #lb-root .lb-vnav a{display:block;padding:calc(6.1*var(--uc)*1px) 0;font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(max(13*var(--uc),11)*1px);line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--lb-ink);transition:color .25s}
@@ -76,6 +77,34 @@ const LB_CSS = `
 
 /* ---------- horizon glow ---------- */
 .lb-hz{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}
+.lb-hzg{position:absolute;left:0;top:0;will-change:transform}
+
+/* ---------- footer ---------- */
+.lb-foot{position:relative;z-index:5;background:#0b0a08;color:#fff;overflow:hidden}
+.lb-foot::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(245,158,11,.6) 50%,transparent 100%)}
+.lb-fwrap{position:relative;max-width:1440px;margin:0 auto;padding:88px 40px 0;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:56px}
+.lb-fbrand .lblg{margin-bottom:26px}
+.lb-ftag{max-width:360px;font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.62)}
+.lb-fmono{margin-top:18px;font-family:var(--font-jbmono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;color:rgba(245,158,11,.85)}
+.lb-fcta{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+#lb-root .lb-foot .lb-pill.lb-ghost:hover{color:#0b0a08}
+.lb-fh{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:11px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.lb-fl{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:13px}
+#lb-root .lb-fl a,#lb-root .lb-fl button{font-family:var(--font-archivo),system-ui,sans-serif;font-size:14px;color:rgba(255,255,255,.66);transition:color .25s;text-align:left;padding:0}
+#lb-root .lb-fl a:hover,#lb-root .lb-fl button:hover{color:var(--lb-accent)}
+.lb-fgiant{margin:84px auto 0;text-align:center;font-family:var(--font-anton),Impact,sans-serif;font-size:min(16.5vw,236px);line-height:.8;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);user-select:none;pointer-events:none}
+.lb-fbar{max-width:1440px;margin:30px auto 0;padding:22px 40px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
+.lb-fbar span{font-family:var(--font-jbmono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+@media (max-width:980px){
+  .lb-fwrap{grid-template-columns:1fr 1fr;gap:44px;padding:64px 22px 0}
+  .lb-fbrand{grid-column:1/-1}
+  .lb-fgiant{margin-top:56px}
+}
+@media (max-width:560px){
+  .lb-fwrap{grid-template-columns:1fr;gap:36px}
+  .lb-fbar{flex-direction:column;align-items:flex-start;gap:8px}
+  .lb-fgiant{font-size:14.5vw}
+}
 
 /* ---------- stats ---------- */
 .lb-stats{position:relative;z-index:3}
@@ -100,7 +129,7 @@ const LB_CSS = `
 /* ---------- services ---------- */
 .lb-track{position:relative;z-index:4;background:#fff}
 .lb-scene{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#fff 0,#fff var(--scene-line),#111 var(--scene-line),#111 100%)}
-.lb-scene video{position:absolute;display:block;max-width:none;will-change:width,height,left,top}
+.lb-scene video{position:absolute;display:block;max-width:none}
 .lb-letters{position:absolute;left:0;white-space:nowrap;text-transform:uppercase;font-family:var(--font-anton),Impact,sans-serif;font-weight:400;font-size:calc(330*var(--u)*1px);line-height:.8;color:var(--lb-giant);mix-blend-mode:darken;will-change:transform}
 .lb-readout{position:absolute;left:calc(26*var(--u)*1px);top:calc(52*var(--u)*1px);font-family:var(--font-jbmono),ui-monospace,monospace;font-weight:400;font-size:calc(10.5*var(--u)*1px);letter-spacing:.06em;color:var(--lb-ink);opacity:0;transition:opacity .5s}
 #lb-root.lb-ph1 .lb-readout{opacity:1}
@@ -123,10 +152,10 @@ const LB_CSS = `
 /* ---------- portrait phones / portrait tablets ---------- */
 .lb-port .lb-hero{height:auto;min-height:100svh;display:flex;flex-direction:column}
 .lb-port .lb-hf{position:static;order:1;width:auto;height:auto;padding:20px 22px 0}
-.lb-port .lb-logo{position:static;width:58px}
-.lb-port .lb-vnav{left:auto;right:22px;top:20px;flex-direction:row;gap:14px}
-.lb-port .lb-vnav a{font-size:12px;padding:4px 0}
-.lb-port .lb-portal{right:22px;top:52px;font-size:12px;padding:4px 0}
+.lb-port .lb-logo{position:static;width:104px}
+#lb-root.lb-port .lb-vnav{left:auto;right:22px;top:24px;flex-direction:row;gap:14px}
+#lb-root.lb-port .lb-vnav a{font-size:12px;padding:4px 0}
+#lb-root.lb-port .lb-portal{right:22px;top:56px;font-size:12px;padding:4px 0}
 .lb-port .lb-copy{position:static;width:auto;margin-top:clamp(44px,9vh,96px)}
 .lb-port .lb-overline{font-size:14px}
 .lb-port .lb-hl{margin-top:12px;font-size:min(23vw,150px)}
@@ -320,6 +349,7 @@ declare global {
 export function LandingPage() {
   const navigate = useAppStore((s) => s.navigate)
   const enterPortal = () => navigate('login')
+  const openCarrier = () => navigate('apply-carrier')
 
   const rootRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -333,6 +363,7 @@ export function LandingPage() {
   const copyRef = useRef<HTMLDivElement>(null)
   const hlLinesRef = useRef<HTMLSpanElement[]>([])
   const hzRef = useRef<HTMLDivElement>(null)
+  const hzgRef = useRef<HTMLDivElement>(null)
   const phRef = useRef<HTMLDivElement>(null)
   const phImgRef = useRef<HTMLElement>(null)
   const bigLinesRef = useRef<HTMLSpanElement[]>([])
@@ -356,6 +387,7 @@ export function LandingPage() {
     const canvas = canvasRef.current!
     const hf = hfRef.current!
     const hz = hzRef.current!
+    const hzg = hzgRef.current!
     const ph = phRef.current!
     const phImg = phImgRef.current!
     const intro = introRef.current!
@@ -407,6 +439,7 @@ export function LandingPage() {
       wrapperH: 0,
       heroH: 0,
       trackTop: 0,
+      trackH: 0,
       stripW: 0,
       lettersW: 0,
       dur: 4.04,
@@ -420,6 +453,21 @@ export function LandingPage() {
     let failsafe = 0
     const t0 = performance.now()
     let disposeVideoListener: (() => void) | null = null
+
+    // last-written values (avoid redundant style writes each frame)
+    let lastGlowY = -999999
+    let lastGlowO = -1
+    let hzVisible = false
+    let lastK = -1
+    let lastSpd = -1
+
+    // card sweep caches (no per-frame DOM reads)
+    const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
+      Array.from(c.querySelectorAll<HTMLElement>('h3, p')),
+    )
+    let cardOffsets: number[] = []
+    let cardWidths: number[] = []
+    let cardPct: number[] = []
 
     // ---------- layout ----------
     function applyModeClasses() {
@@ -483,7 +531,7 @@ export function LandingPage() {
       // canvas size
       const cw = st.port ? gwrap.clientWidth : hero.clientWidth
       const ch = st.port ? gwrap.clientHeight : hero.clientHeight
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1)
       canvas.width = Math.round(cw * dpr)
       canvas.height = Math.round(ch * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -496,8 +544,31 @@ export function LandingPage() {
       st.lettersW = letters.offsetWidth
       st.trackTop = track.getBoundingClientRect().top + window.scrollY
       const B = ((st.stripW + 0.45 * st.vw) / st.vw) * 1.1
-      track.style.height = `${(1 + 2.4 + B) * st.vh}px`
+      st.trackH = (1 + 2.4 + B) * st.vh
+      track.style.height = `${st.trackH}px`
+      measureCards()
+      sizeGlow()
+      // start parked off-screen right (matches r = 0 state)
+      strip.style.transform = 'translate3d(100vw,0,0)'
+      letters.style.transform = 'translate3d(100vw,0,0)'
       sizeVideo()
+    }
+
+    function measureCards() {
+      cardOffsets = cardRefs.current.map((c) => c.offsetLeft)
+      cardWidths = cardRefs.current.map((c) => c.offsetWidth)
+      cardPct = cardRefs.current.map(() => -999)
+    }
+
+    // horizon glow: static gradient painted once, moved with transform only
+    function sizeGlow() {
+      const Rx = Math.max(0.75 * st.vw, 0.9 * st.vh)
+      const Ry = 0.72 * st.vh
+      hzg.style.width = `${3.3 * Rx}px`
+      hzg.style.height = `${3.3 * Ry}px`
+      hzg.style.left = `${st.vw / 2 - 1.65 * Rx}px`
+      hzg.style.background = `radial-gradient(${Rx}px ${Ry}px at 50% 50%, rgba(255,255,255,0) 0px, rgba(255,237,213,0) ${0.985 * Rx}px, rgba(255,216,155,.6) ${Rx}px, #fed7aa ${1.06 * Rx}px, #fdba74 ${1.14 * Rx}px, ${ACCENT} ${1.236 * Rx}px, #fdba74 ${1.32 * Rx}px, #fed7aa ${1.42 * Rx}px, #ffedd5 ${1.53 * Rx}px, #ffffff ${1.65 * Rx}px)`
+      lastGlowY = -999999
     }
 
     let videoSrc: '720' | '1080' | null = null
@@ -678,6 +749,29 @@ export function LandingPage() {
     io.observe(intro)
     bigLines.forEach((l) => io.observe(l))
     liRefs.current.forEach((li) => io.observe(li))
+
+    // footer reveals
+    const fents = Array.from(root.querySelectorAll<HTMLElement>('.lb-fent'))
+    let ioF: IntersectionObserver | null = null
+    if (fents.length) {
+      ioF = new IntersectionObserver(
+        (entries) => {
+          for (const en of entries) {
+            if (!en.isIntersecting) continue
+            const el = en.target
+            ioF!.unobserve(el)
+            if (reduced) {
+              el.classList.remove('lb-ent', 'lb-fent')
+            } else {
+              const idx = fents.indexOf(el as HTMLElement)
+              fadeUp(el, 18, Math.min(idx * 70, 420), 800)
+            }
+          }
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -8% 0px' },
+      )
+      fents.forEach((el) => ioF!.observe(el))
+    }
 
     // ---------- globe drawing ----------
     const TILT = (9 * Math.PI) / 180
@@ -866,46 +960,61 @@ export function LandingPage() {
       const vh = st.vh
       const vw = st.vw
 
-      // horizon glow
+      // horizon glow (transform-only movement, quantized writes)
       const e = (st.wrapperH - scrollY) / vh - 0.47
       const drawnE = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15)
       const glowOpacity = 1 - easeInOutQuad(clamp01((-0.12 - e) / 0.4))
       if (glowOpacity < 0.002 || e > 1.04) {
-        hz.style.display = 'none'
+        if (hzVisible) {
+          hz.style.display = 'none'
+          hzVisible = false
+        }
       } else {
-        hz.style.display = 'block'
-        hz.style.opacity = String(glowOpacity)
-        const Rx = Math.max(0.75 * vw, 0.9 * vh)
+        if (!hzVisible) {
+          hz.style.display = 'block'
+          hzVisible = true
+        }
+        const o = Math.round(glowOpacity * 100) / 100
+        if (o !== lastGlowO) {
+          hz.style.opacity = String(o)
+          lastGlowO = o
+        }
         const Ry = 0.72 * vh
-        const cyp = drawnE * vh - Ry
-        hz.style.background = `radial-gradient(${Rx}px ${Ry}px at 50% ${cyp}px, rgba(255,255,255,0) 0px, rgba(255,237,213,0) ${0.985 * Rx}px, rgba(255,216,155,.6) ${Rx}px, #fed7aa ${1.06 * Rx}px, #fdba74 ${1.14 * Rx}px, ${ACCENT} ${1.236 * Rx}px, #fdba74 ${1.32 * Rx}px, #fed7aa ${1.42 * Rx}px, #ffedd5 ${1.53 * Rx}px, #ffffff ${1.65 * Rx}px)`
+        const ty = Math.round(drawnE * vh - Ry - 1.65 * Ry)
+        if (ty !== lastGlowY) {
+          hzg.style.transform = `translate3d(0,${ty}px,0)`
+          lastGlowY = ty
+        }
       }
 
-      // hero reactions
+      // hero reactions (written only when the value stepped)
       const k = clamp01((0.95 - e) / 0.42)
-      const copy = copyRef.current!
-      copy.style.opacity = String(1 - k)
-      copy.style.transform = `translateY(${-5 * k * vh}px)`
-      if (now > entranceDoneAt || reduced) {
-        hlLines.forEach((ln, i) => {
-          if (k <= 0) {
-            ln.style.transform = ''
-            ln.style.textShadow = ''
-            ln.style.clipPath = ''
-            return
-          }
-          const j =
-            ((Math.floor(k * 16) * 9301 + 49297) % 233280) / 233280 - 0.5
-          const o = j * 0.09 * (i % 2 === 0 ? 1 : -1)
-          ln.style.transform = `translateX(${o}em)`
-          ln.style.textShadow = `${-1.6 * o}em 0 0 rgba(${ACCENT_RGB},${0.7 * k + 0.15}), ${0.8 * o}em 0 0 rgba(17,17,17,.25)`
-          ln.style.clipPath = `inset(0 ${k * k * 100}% 0 0)`
+      const kQ = Math.round(k * 200) / 200
+      if (kQ !== lastK) {
+        lastK = kQ
+        const copy = copyRef.current!
+        copy.style.opacity = String(1 - kQ)
+        copy.style.transform = `translate3d(0,${-5 * kQ * vh}px,0)`
+        if (now > entranceDoneAt || reduced) {
+          hlLines.forEach((ln, i) => {
+            if (kQ <= 0) {
+              ln.style.transform = ''
+              ln.style.textShadow = ''
+              ln.style.clipPath = ''
+              return
+            }
+            const j = ((Math.floor(kQ * 16) * 9301 + 49297) % 233280) / 233280 - 0.5
+            const o = j * 0.09 * (i % 2 === 0 ? 1 : -1)
+            ln.style.transform = `translateX(${o}em)`
+            ln.style.textShadow = `${-1.6 * o}em 0 0 rgba(${ACCENT_RGB},${0.7 * kQ + 0.15}), ${0.8 * o}em 0 0 rgba(17,17,17,.25)`
+            ln.style.clipPath = `inset(0 ${kQ * kQ * 100}% 0 0)`
+          })
+        }
+        const chromeFade = Math.round((1 - clamp01((0.85 - e) / 0.4)) * 100) / 100
+        ;[logoRef.current, navRef.current, portalRef.current].forEach((el) => {
+          if (el) el.style.opacity = String(chromeFade)
         })
       }
-      const chromeFade = 1 - clamp01((0.85 - e) / 0.4)
-      ;[logoRef.current, navRef.current, portalRef.current].forEach((el) => {
-        if (el) el.style.opacity = String(chromeFade)
-      })
 
       // globe
       const dim = 0.45 + 0.55 * clamp01(e / 0.7)
@@ -913,16 +1022,20 @@ export function LandingPage() {
       else canvas.style.opacity = '0'
       if (st.sticky) hero.style.visibility = e < -0.06 ? 'hidden' : 'visible'
 
-      // services scrub
+      // services scrub (skipped entirely while the scene is out of view)
       const trackTop = st.trackTop
       const A = 2.4
+      const trackInView =
+        scrollY + vh > trackTop - 0.25 * vh && scrollY < trackTop + st.trackH + 0.25 * vh
+      if (!trackInView) return
+
       const q = clamp01((scrollY - trackTop) / (A * vh))
       let speedNow = 0
       if (rec) {
         speedNow = st.recSpeed
       } else if (st.lastT > 0) {
         const dt = Math.max(1, now - st.lastT)
-        speedNow = (Math.abs(scrollY - st.lastScroll) / dt) * 1000 / 32
+        speedNow = ((Math.abs(scrollY - st.lastScroll) / dt) * 1000) / 32
       }
       st.speed += (speedNow - st.speed) * 0.1
       st.lastScroll = scrollY
@@ -933,30 +1046,40 @@ export function LandingPage() {
 
       const target = q * (st.dur - 1 / 48)
       st.cur += (target - st.cur) * (reduced ? 1 : 0.2)
-      if (Math.abs(target - st.cur) > 1 / 60 && !video.seeking && video.readyState >= 1) {
+      if (
+        Math.abs(target - st.cur) > 0.028 &&
+        !video.seeking &&
+        video.readyState >= 1
+      ) {
         video.currentTime = Math.max(0, Math.min(st.dur - 0.001, st.cur))
       }
 
       const Bv = ((st.stripW + 0.45 * vw) / vw) * 1.1
       const r = clamp01((scrollY - trackTop - A * vh) / (Bv * vh))
       const stripX = vw - r * (st.stripW + 0.45 * vw)
-      strip.style.transform = `translateX(${stripX}px)`
+      strip.style.transform = `translate3d(${stripX}px,0,0)`
       const lettersX = vw - r * (st.lettersW + vw)
-      letters.style.transform = `translateX(${lettersX}px)`
+      letters.style.transform = `translate3d(${lettersX}px,0,0)`
 
-      // card text sweep
-      cardRefs.current.forEach((card) => {
-        const rect = card.getBoundingClientRect()
-        const sPct = Math.max(-40, Math.min(160, ((0.98 - rect.left / vw) / 0.3) * 100))
-        const grad = `linear-gradient(90deg, #fff ${sPct - 34}%, ${ACCENT} ${sPct - 6}%, transparent ${sPct + 26}%)`
-        card.querySelectorAll('h3, p').forEach((el) => {
-          ;(el as HTMLElement).style.backgroundImage = grad
-        })
+      // card text sweep (cached offsets, quantized, skipped off-screen)
+      cardRefs.current.forEach((_, i) => {
+        const left = stripX + cardOffsets[i]
+        if (left > vw + 40 || left + cardWidths[i] < -40) return
+        const sPct = Math.max(-40, Math.min(160, ((0.98 - left / vw) / 0.3) * 100))
+        const sQ = Math.round(sPct)
+        if (sQ === cardPct[i]) return
+        cardPct[i] = sQ
+        const grad = `linear-gradient(90deg, #fff ${sQ - 34}%, ${ACCENT} ${sQ - 6}%, transparent ${sQ + 26}%)`
+        const texts = cardTexts[i]
+        for (let j = 0; j < texts.length; j++) texts[j].style.backgroundImage = grad
       })
 
       // readout
       const spd = Math.min(99, Math.round(st.speed))
-      readout.textContent = `${String(spd).padStart(2, '0')} KM/H`
+      if (spd !== lastSpd) {
+        readout.textContent = `${String(spd).padStart(2, '0')} KM/H`
+        lastSpd = spd
+      }
     }
 
     function loop(now: number) {
@@ -1034,6 +1157,7 @@ export function LandingPage() {
       window.removeEventListener('resize', onResize)
       disposeVideoListener?.()
       io.disconnect()
+      ioF?.disconnect()
       if (rec) delete window.__recTime
     }
   }, [navigate])
@@ -1054,13 +1178,7 @@ export function LandingPage() {
           </div>
           <div className="lb-hf" ref={hfRef}>
             <a className="lb-logo lb-ent" href="#top" ref={logoRef} aria-label="LaneBook home">
-              <svg viewBox="0 0 64 31" fill="#111" aria-hidden="true">
-                <path d="M0 0h9.4v21.6H23V31H0Z" />
-                <path
-                  fillRule="evenodd"
-                  d="M30 0h15c10 0 16 4.8 16 11.5 0 3.7-1.8 6.5-4.6 8.3 4.4 1.8 7 5.1 7 8.7 0 .9-.2 1.8-.5 2.5H30Zm9.3 6.6v8.6h5.3c5.2 0 7.8-1.7 7.8-4.4 0-2.5-2.6-4.2-7.2-4.2Zm0 13.8v5.2h9.7c5.2 0 7.7-1.1 7.7-2.6 0-1.6-2.5-2.6-7.7-2.6Z"
-                />
-              </svg>
+              <LaneBookLogo fill tone="ink" word={false} />
             </a>
             <ul className="lb-vnav" ref={navRef} aria-label="Primary">
               <li>
@@ -1109,7 +1227,9 @@ export function LandingPage() {
         </section>
       </div>
 
-      <div className="lb-hz" ref={hzRef} aria-hidden="true" />
+      <div className="lb-hz" ref={hzRef} aria-hidden="true">
+        <div className="lb-hzg" ref={hzgRef} />
+      </div>
 
       <section className="lb-stats" id="about" aria-label="About LaneBook">
         <div className="lb-pin">
@@ -1223,6 +1343,67 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      <footer className="lb-foot" id="contact" aria-label="LaneBook footer">
+        <div className="lb-fwrap">
+          <div className="lb-fbrand lb-ent lb-fent">
+            <LaneBookLogo height={40} tone="bright" wordFont="anton" />
+            <p className="lb-ftag">
+              The operating system for freight. One record from quote to carrier tender, GPS ping
+              to signed proof of delivery.
+            </p>
+            <p className="lb-fmono">LAHORE — ROTTERDAM — SANTOS</p>
+            <div className="lb-fcta">
+              <button type="button" className="lb-pill lb-fill" onClick={enterPortal}>
+                Portal login
+              </button>
+              <button type="button" className="lb-pill lb-ghost" onClick={openCarrier}>
+                Become a carrier
+              </button>
+            </div>
+          </div>
+
+          <nav className="lb-fcol lb-ent lb-fent" aria-label="Footer services">
+            <p className="lb-fh">Services</p>
+            <ul className="lb-fl">
+              <li><a href="#services">Quote &amp; book</a></li>
+              <li><a href="#services">Carrier tendering</a></li>
+              <li><a href="#services">Live GPS tracking</a></li>
+              <li><a href="#services">Documents &amp; POD</a></li>
+              <li><a href="#services">AI document data</a></li>
+            </ul>
+          </nav>
+
+          <nav className="lb-fcol lb-ent lb-fent" aria-label="Footer platform">
+            <p className="lb-fh">Platform</p>
+            <ul className="lb-fl">
+              <li><a href="#about">About LaneBook</a></li>
+              <li><a href="#about">The numbers</a></li>
+              <li><a href="#top">Our network</a></li>
+              <li><button type="button" onClick={enterPortal}>Portal login</button></li>
+            </ul>
+          </nav>
+
+          <nav className="lb-fcol lb-ent lb-fent" aria-label="Footer contact">
+            <p className="lb-fh">Contact</p>
+            <ul className="lb-fl">
+              <li><a href="mailto:hello@lanebook.io">hello@lanebook.io</a></li>
+              <li><a href="mailto:support@lanebook.io">support@lanebook.io</a></li>
+              <li><a href="mailto:careers@lanebook.io">careers@lanebook.io</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div className="lb-fgiant lb-ent lb-fent" aria-hidden="true">
+          LANEBOOK
+        </div>
+
+        <div className="lb-fbar">
+          <span>© 2025 Lanebook Freight Systems</span>
+          <span>All legs. One record.</span>
+          <span>PK — NL — BR</span>
+        </div>
+      </footer>
     </div>
   )
 }

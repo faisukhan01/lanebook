@@ -7,7 +7,8 @@ import { api, ApiClientError, type SessionUser } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ArrowRight, Boxes, FileText, Loader2, MapPinned, Route, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowRight, FileText, Loader2, MapPinned, Route, ShieldCheck, Truck } from 'lucide-react'
+import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useState } from 'react'
 
 const DEMO_ACCOUNTS = [
@@ -61,18 +62,15 @@ export function LoginView() {
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '26px 26px' }}
         />
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500">
-            <Boxes className="h-5 w-5 text-stone-950" />
-          </div>
+        <div className="relative flex items-center justify-between gap-3">
           <div>
-            <p className="text-lg font-semibold tracking-tight text-white">Lanebook</p>
-            <p className="text-xs text-stone-400">Freight Operations Platform</p>
+            <LaneBookLogo height={30} tone="bright" animated />
+            <p className="mt-2 text-xs text-stone-400">Freight Operations Platform</p>
           </div>
           <button
             type="button"
             onClick={() => navigate('landing')}
-            className="ml-auto rounded-full border border-stone-800 px-3.5 py-1.5 text-xs font-medium text-stone-400 transition-colors hover:border-amber-300/50 hover:text-amber-400"
+            className="rounded-full border border-stone-800 px-3.5 py-1.5 text-xs font-medium text-stone-400 transition-colors hover:border-amber-300/50 hover:text-amber-400"
           >
             ← Back to site
           </button>
@@ -108,11 +106,8 @@ export function LoginView() {
       {/* Login form */}
       <div className="flex items-center justify-center bg-white px-6 py-16 sm:px-12">
         <div className="w-full max-w-sm">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500">
-              <Boxes className="h-4.5 w-4.5 text-stone-950" />
-            </div>
-            <p className="text-base font-semibold tracking-tight text-stone-900">Lanebook</p>
+          <div className="mb-8 lg:hidden">
+            <LaneBookLogo height={24} tone="ink" wordFont="sans" animated={false} />
           </div>
 
           <h2 className="text-xl font-semibold tracking-tight text-stone-900">Sign in to your portal</h2>

@@ -7,7 +7,8 @@ import { api, ApiClientError } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ArrowLeft, Boxes, CheckCircle2, FileUp, Loader2, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, FileUp, Loader2, ShieldCheck, Truck } from 'lucide-react'
+import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useRef, useState } from 'react'
 
 const DOC_FIELDS = [
@@ -124,14 +125,9 @@ export function CarrierApplyView() {
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
           style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)', backgroundSize: '26px 26px' }}
         />
-        <button onClick={() => navigate('dashboard')} className="relative flex w-fit items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500">
-            <Boxes className="h-5 w-5 text-stone-950" />
-          </div>
-          <div className="text-left">
-            <p className="text-lg font-semibold tracking-tight text-white">Lanebook</p>
-            <p className="text-xs text-stone-400">Freight Operations Platform</p>
-          </div>
+        <button onClick={() => navigate('dashboard')} className="relative w-fit text-left">
+          <LaneBookLogo height={28} tone="bright" animated />
+          <p className="mt-2 text-xs text-stone-400">Freight Operations Platform</p>
         </button>
 
         <div className="relative max-w-md">

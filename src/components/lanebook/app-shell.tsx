@@ -16,9 +16,10 @@ import { Separator } from '@/components/ui/separator'
 import { api, type SessionUser } from '@/lib/api-client'
 import { useAppStore, type PortalPage } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Boxes, Bell, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScanText, ScrollText, Truck } from 'lucide-react'
+import { Bell, Boxes, FileText, LayoutDashboard, Loader2, LogOut, Mail, MapPinned, PlusCircle, Radio, ScanText, ScrollText, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LucideIcon } from 'lucide-react'
+import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 
 interface NavItem {
   page: PortalPage
@@ -161,14 +162,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-stone-100">
       {/* Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col bg-stone-950 md:flex">
-        <div className="flex items-center gap-2.5 px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500">
-            <Boxes className="h-4.5 w-4.5 text-stone-950" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-white">Lanebook</p>
-            <p className="text-[11px] text-stone-500">{roleLabel}</p>
-          </div>
+        <div className="px-5 py-5">
+          <LaneBookLogo height={21} tone="bright" wordFont="sans" animated={false} />
+          <p className="mt-2.5 text-[11px] text-stone-500">{roleLabel}</p>
         </div>
         <Separator className="bg-stone-800" />
         <nav className="flex-1 space-y-1 px-3 py-4">
@@ -204,8 +200,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-1 flex-col md:pl-60">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500 md:hidden">
-              <Boxes className="h-3.5 w-3.5 text-stone-950" />
+            <div className="md:hidden">
+              <LaneBookLogo height={20} tone="ink" wordFont="sans" animated={false} word={false} />
             </div>
             <h2 className="text-sm font-semibold text-stone-800">{PAGE_TITLES[page]}</h2>
           </div>
