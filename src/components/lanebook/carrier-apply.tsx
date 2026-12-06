@@ -105,7 +105,7 @@ export function CarrierApplyView() {
             if approved, portal credentials are sent to <span className="font-medium text-stone-700">{email}</span>.
           </p>
           <div className="mt-6 flex items-center justify-center gap-2 text-xs text-stone-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
             MC {mcNumber} · {city}, {state}
           </div>
           <Button variant="outline" className="mt-6 w-full h-10" onClick={() => navigate('dashboard')}>
@@ -131,9 +131,9 @@ export function CarrierApplyView() {
         </button>
 
         <div className="relative max-w-md">
-          <Truck className="h-8 w-8 text-amber-400" />
+          <Truck className="h-8 w-8 text-brand-400" />
           <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight text-white">
-            Haul for Lanebook<span className="text-amber-400"> customers.</span>
+            Haul for Lanebook<span className="text-brand-400"> customers.</span>
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-stone-400">
             Join the carrier network: receive tendered loads in your rate inbox, accept with one click, and get
@@ -142,7 +142,7 @@ export function CarrierApplyView() {
           <ul className="mt-8 space-y-3 text-sm text-stone-300">
             {['Tendered loads with transparent rates', 'One-click rate confirmation acceptance', 'Document compliance tracked for you'].map((t) => (
               <li key={t} className="flex items-center gap-2.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> {t}
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-400" /> {t}
               </li>
             ))}
           </ul>
@@ -204,7 +204,7 @@ export function CarrierApplyView() {
                 placeholder="12 trucks, reefer focus, California + Southwest lanes…"
                 value={fleetNotes}
                 onChange={(e) => setFleetNotes(e.target.value)}
-                className="flex min-h-[60px] w-full rounded-md border border-stone-200 bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-stone-400 focus-visible:border-amber-500 focus-visible:ring-[3px] focus-visible:ring-amber-500/20"
+                className="flex min-h-[60px] w-full rounded-md border border-stone-200 bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-stone-400 focus-visible:border-brand-500 focus-visible:ring-[3px] focus-visible:ring-brand-500/20"
               />
             </div>
 
@@ -236,7 +236,7 @@ export function CarrierApplyView() {
               )}
             </div>
 
-            <Button type="submit" disabled={apply.isPending} className="h-10 w-full bg-amber-600 text-white hover:bg-amber-700">
+            <Button type="submit" disabled={apply.isPending} className="h-10 w-full bg-brand-600 text-white hover:bg-brand-700">
               {apply.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Submit application'}
             </Button>
             <p className="text-center text-xs text-stone-400">

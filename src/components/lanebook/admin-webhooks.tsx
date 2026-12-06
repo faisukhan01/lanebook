@@ -79,7 +79,7 @@ function DeliveryBadge({ status }: { status: string }) {
           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
           : kind === 'dead'
             ? 'border-red-200 bg-red-50 text-red-700'
-            : 'border-amber-200 bg-amber-50 text-amber-700'
+            : 'border-brand-200 bg-brand-50 text-brand-700'
       }
     >
       {kind === 'delivered' ? <CheckCircle2 className="mr-1 h-3 w-3" /> : kind === 'dead' ? <XCircle className="mr-1 h-3 w-3" /> : <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
@@ -250,11 +250,11 @@ export function AdminWebhooks() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {rows.map((e) => (
-            <Card key={e.id} className={`lb-panel border-stone-200/80 bg-white/85 shadow-none transition-colors ${selectedId === e.id ? 'ring-1 ring-amber-500' : ''}`}>
+            <Card key={e.id} className={`lb-panel border-stone-200/80 bg-white/85 shadow-none transition-colors ${selectedId === e.id ? 'ring-1 ring-brand-500' : ''}`}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center justify-between text-base">
                   <span className="flex min-w-0 items-center gap-2">
-                    <Globe className="h-4 w-4 shrink-0 text-amber-600" />
+                    <Globe className="h-4 w-4 shrink-0 text-brand-600" />
                     <span className="truncate">{e.label}</span>
                   </span>
                   <Badge variant="outline" className={e.active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-stone-200 bg-stone-50 text-stone-500'}>
@@ -271,7 +271,7 @@ export function AdminWebhooks() {
                 </div>
                 <div className="flex items-center gap-4 text-xs text-stone-500">
                   <span className="flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> {e.deliveryCounts.delivered} delivered</span>
-                  <span className="flex items-center gap-1"><Activity className="h-3.5 w-3.5 text-amber-600" /> {e.deliveryCounts.pending} in flight</span>
+                  <span className="flex items-center gap-1"><Activity className="h-3.5 w-3.5 text-brand-600" /> {e.deliveryCounts.pending} in flight</span>
                   <span className="flex items-center gap-1"><XCircle className="h-3.5 w-3.5 text-red-500" /> {e.deliveryCounts.dead} dead</span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -355,7 +355,7 @@ export function AdminWebhooks() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-amber-600" /> Signing secret — copy it now
+              <ShieldCheck className="h-5 w-5 text-brand-600" /> Signing secret — copy it now
             </DialogTitle>
             <DialogDescription>
               This secret signs every delivery to “{createdSecret?.label}” with <code className="font-mono">X-Lanebook-Signature</code>.

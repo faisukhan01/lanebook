@@ -90,7 +90,7 @@ function insuranceHealth(expiry: string | null): { label: string; tone: string }
   if (!expiry) return { label: 'No insurance on file', tone: 'border-stone-200 bg-stone-50 text-stone-500' }
   const days = Math.ceil((new Date(expiry).getTime() - Date.now()) / 86_400_000)
   if (days < 0) return { label: `Expired ${Math.abs(days)}d ago`, tone: 'border-red-200 bg-red-50 text-red-700' }
-  if (days <= 30) return { label: `Expires in ${days}d`, tone: 'border-amber-200 bg-amber-50 text-amber-800' }
+  if (days <= 30) return { label: `Expires in ${days}d`, tone: 'border-brand-200 bg-brand-50 text-brand-800' }
   return { label: `Valid to ${fmtDate(expiry)}`, tone: 'border-emerald-200 bg-emerald-50 text-emerald-700' }
 }
 
@@ -289,7 +289,7 @@ function CarrierManageDialog({
                         {d.status === 'PROCESSED' && (
                           <button
                             onClick={() => reviewDoc.mutate({ docId: d.id, status: 'NEEDS_REVIEW' })}
-                            className="rounded-md border border-amber-200 p-1.5 text-amber-700 hover:bg-amber-50"
+                            className="rounded-md border border-brand-200 p-1.5 text-brand-700 hover:bg-brand-50"
                             aria-label="Flag document"
                           >
                             <AlertTriangle className="h-3.5 w-3.5" />
@@ -333,7 +333,7 @@ function CarrierManageDialog({
               <div className="rounded-xl border border-stone-200 p-4">
                 <p className="text-sm font-semibold text-stone-800">Decision</p>
                 {!hasRequiredDocs && (
-                  <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-brand-800">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> MC authority + insurance certificate are required before approval.
                   </p>
                 )}
@@ -366,7 +366,7 @@ function CarrierManageDialog({
                   <Button
                     onClick={() => approve.mutate()}
                     disabled={approve.isPending || !insuranceExpiry || !hasRequiredDocs}
-                    className="bg-amber-600 text-white hover:bg-amber-700"
+                    className="bg-brand-600 text-white hover:bg-brand-700"
                   >
                     {approve.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                     Approve &amp; provision login

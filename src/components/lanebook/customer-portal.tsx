@@ -129,7 +129,7 @@ export function CustomerDashboard() {
         title="Dashboard"
         description="Your freight at a glance — quotes in review and shipments on the road."
         actions={
-          <Button onClick={() => navigate('new-quote')} className="bg-amber-600 text-white hover:bg-amber-700">
+          <Button onClick={() => navigate('new-quote')} className="bg-brand-600 text-white hover:bg-brand-700">
             <PlusCircle className="h-4 w-4" /> Request a Quote
           </Button>
         }
@@ -262,7 +262,7 @@ export function CustomerNewQuote() {
         <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-amber-600" /> Route
+              <MapPin className="h-4 w-4 text-brand-600" /> Route
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -310,7 +310,7 @@ export function CustomerNewQuote() {
         <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Package className="h-4 w-4 text-amber-600" /> Freight
+              <Package className="h-4 w-4 text-brand-600" /> Freight
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -344,7 +344,7 @@ export function CustomerNewQuote() {
             </div>
             <Separator />
             <div className="flex justify-end">
-              <Button type="submit" disabled={create.isPending} className="bg-amber-600 text-white hover:bg-amber-700">
+              <Button type="submit" disabled={create.isPending} className="bg-brand-600 text-white hover:bg-brand-700">
                 {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
                 Submit request
               </Button>
@@ -657,11 +657,11 @@ export function ShipmentDetailView({ id }: { id: string }) {
                       {done ? (
                         <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                       ) : current ? (
-                        <CircleDot className="h-5 w-5 text-amber-600" />
+                        <CircleDot className="h-5 w-5 text-brand-600" />
                       ) : (
                         <Circle className="h-5 w-5 text-stone-300" />
                       )}
-                      <span className={`text-[11px] font-medium ${current ? 'text-amber-700' : done ? 'text-stone-700' : 'text-stone-400'}`}>
+                      <span className={`text-[11px] font-medium ${current ? 'text-brand-700' : done ? 'text-stone-700' : 'text-stone-400'}`}>
                         {STEP_LABELS[step]}
                       </span>
                     </div>
@@ -680,7 +680,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center justify-between text-base">
               <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-amber-600" /> Tracking feed
+                <MapPin className="h-4 w-4 text-brand-600" /> Tracking feed
               </span>
               {shipment.lastPingAt && (
                 <span className="text-xs font-normal text-stone-400">last ping {fmtDateTime(shipment.lastPingAt)}</span>
@@ -731,7 +731,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
             {shipment.events.map((e, i) => (
               <div key={e.id} className="relative flex gap-4 pb-5">
                 {i < shipment.events.length - 1 && <div className="absolute left-[7px] top-5 h-full w-px bg-stone-200" />}
-                <div className={`mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2 ${i === 0 ? 'border-amber-500 bg-amber-100' : 'border-stone-300 bg-white'}`} />
+                <div className={`mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2 ${i === 0 ? 'border-brand-500 bg-brand-100' : 'border-stone-300 bg-white'}`} />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-stone-800">{e.description}</p>
                   <p className="mt-0.5 text-xs text-stone-400">
@@ -815,20 +815,20 @@ function RouteMap({ pings, originLabel, destLabel }: { pings: ShipmentDetail['pi
           </pattern>
         </defs>
         <rect width={W} height={H} fill="url(#grid)" />
-        <polyline points={points} fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.9" />
+        <polyline points={points} fill="none" stroke="#f26522" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.9" />
         {pings.map((p, i) => (
-          <circle key={i} cx={x(p.lng)} cy={y(p.lat)} r={i === pings.length - 1 ? 0 : 3} fill="#fbbf24" opacity={0.35 + (i / pings.length) * 0.5} />
+          <circle key={i} cx={x(p.lng)} cy={y(p.lat)} r={i === pings.length - 1 ? 0 : 3} fill="#f4824c" opacity={0.35 + (i / pings.length) * 0.5} />
         ))}
         {/* current position */}
-        <circle cx={x(last.lng)} cy={y(last.lat)} r="10" fill="#f59e0b" opacity="0.2">
+        <circle cx={x(last.lng)} cy={y(last.lat)} r="10" fill="#f26522" opacity="0.2">
           <animate attributeName="r" values="8;14;8" dur="2s" repeatCount="indefinite" />
         </circle>
-        <circle cx={x(last.lng)} cy={y(last.lat)} r="5" fill="#fbbf24" stroke="#fff" strokeWidth="1.5" />
+        <circle cx={x(last.lng)} cy={y(last.lat)} r="5" fill="#f4824c" stroke="#fff" strokeWidth="1.5" />
         {/* labels */}
         <text x={x(pings[0].lng) + 10} y={y(pings[0].lat) + 4} fill="#a8a29e" fontSize="11" fontFamily="ui-sans-serif">
           {originLabel}
         </text>
-        <text x={x(last.lng) + 12} y={y(last.lat) - 8} fill="#fbbf24" fontSize="11" fontWeight="600" fontFamily="ui-sans-serif">
+        <text x={x(last.lng) + 12} y={y(last.lat) - 8} fill="#f4824c" fontSize="11" fontWeight="600" fontFamily="ui-sans-serif">
           {destLabel}
         </text>
         <text x="12" y={H - 12} fill="#57534e" fontSize="10" fontFamily="ui-monospace">
@@ -904,7 +904,7 @@ function DeviceSimulatorControls({
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-stone-300 bg-stone-50 px-3 py-2.5">
       <span className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
-        <RadioTower className="h-3.5 w-3.5 text-amber-600" /> Device gateway (dev)
+        <RadioTower className="h-3.5 w-3.5 text-brand-600" /> Device gateway (dev)
       </span>
       <div className="ml-auto flex flex-wrap gap-2">
         <Button size="sm" variant="outline" className="h-8" disabled={simulatePing.isPending} onClick={() => simulatePing.mutate()}>

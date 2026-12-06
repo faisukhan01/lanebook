@@ -126,7 +126,7 @@ function SessionGate() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin text-amber-600" />
+          <Loader2 className="h-6 w-6 animate-spin text-brand-600" />
           <p className="text-sm text-stone-500">Loading Lanebook…</p>
         </div>
       </div>

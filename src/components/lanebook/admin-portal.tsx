@@ -176,13 +176,13 @@ export function AdminOverview() {
           </CardHeader>
           <CardContent className="grid gap-2 pt-0">
             <Button variant="outline" className="justify-start" onClick={() => navigate('quote-queue')}>
-              <ScrollText className="h-4 w-4 text-amber-600" /> Price pending quotes ({data.quotesPending})
+              <ScrollText className="h-4 w-4 text-brand-600" /> Price pending quotes ({data.quotesPending})
             </Button>
             <Button variant="outline" className="justify-start" onClick={() => navigate('shipments')}>
-              <Truck className="h-4 w-4 text-amber-600" /> Manage shipments
+              <Truck className="h-4 w-4 text-brand-600" /> Manage shipments
             </Button>
             <Button variant="outline" className="justify-start" onClick={() => navigate('carriers')}>
-              <Boxes className="h-4 w-4 text-amber-600" /> Carrier onboarding ({data.carriers.pending} pending)
+              <Boxes className="h-4 w-4 text-brand-600" /> Carrier onboarding ({data.carriers.pending} pending)
             </Button>
           </CardContent>
         </Card>
@@ -277,7 +277,7 @@ export function AdminQuoteQueue() {
                       {q.weightLbs ? ` · ${q.weightLbs.toLocaleString()} lbs` : ''} · submitted {fmtDateTime(q.createdAt)}
                     </p>
                   </div>
-                  <Button size="sm" className="shrink-0 bg-amber-600 text-white hover:bg-amber-700" onClick={() => openPricing(q)}>
+                  <Button size="sm" className="shrink-0 bg-brand-600 text-white hover:bg-brand-700" onClick={() => openPricing(q)}>
                     Price &amp; issue
                   </Button>
                 </div>
@@ -356,7 +356,7 @@ export function AdminQuoteQueue() {
             <Button
               onClick={() => price.mutate()}
               disabled={price.isPending || !rate}
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
             >
               {price.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Issue quote
@@ -479,12 +479,12 @@ export function AdminShipments() {
                         Detail
                       </Button>
                       {s.status === 'BOOKED' && !s.openRateCon && (
-                        <Button size="sm" variant="outline" className="border-amber-300 text-amber-800 hover:bg-amber-50" onClick={() => openTender(s)}>
+                        <Button size="sm" variant="outline" className="border-brand-300 text-brand-800 hover:bg-brand-50" onClick={() => openTender(s)}>
                           Tender
                         </Button>
                       )}
                       {!terminal && (
-                        <Button size="sm" className="bg-amber-600 text-white hover:bg-amber-700" onClick={() => openAdvance(s)}>
+                        <Button size="sm" className="bg-brand-600 text-white hover:bg-brand-700" onClick={() => openAdvance(s)}>
                           Advance
                         </Button>
                       )}
@@ -538,7 +538,7 @@ export function AdminShipments() {
             <Button
               onClick={() => advance.mutate()}
               disabled={advance.isPending || !nextStatus || (nextStatus === 'CANCELLED' && !reason)}
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
             >
               {advance.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Apply transition
@@ -572,7 +572,7 @@ export function AdminShipments() {
                 </SelectContent>
               </Select>
               {approvedCarriers.length === 0 && (
-                <p className="text-xs text-amber-700">No approved carriers — approve an application in the Carrier Network page first.</p>
+                <p className="text-xs text-brand-700">No approved carriers — approve an application in the Carrier Network page first.</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -595,7 +595,7 @@ export function AdminShipments() {
             <Button
               onClick={() => tender.mutate()}
               disabled={tender.isPending || !tenderCarrier || !Number(tenderRate)}
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
             >
               {tender.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Send rate con
@@ -647,7 +647,7 @@ const EXTRACTION_STATUS_BADGE: Record<string, string> = {
   PENDING: 'border-stone-300 bg-stone-100 text-stone-600',
   RUNNING: 'border-violet-200 bg-violet-100 text-violet-800',
   COMPLETED: 'border-emerald-200 bg-emerald-100 text-emerald-800',
-  NEEDS_REVIEW: 'border-amber-300 bg-amber-100 text-amber-800',
+  NEEDS_REVIEW: 'border-brand-300 bg-brand-100 text-brand-800',
   FAILED: 'border-red-200 bg-red-100 text-red-700',
 }
 
@@ -808,7 +808,7 @@ export function AdminExtractions() {
                               className={
                                 ex.confidence >= 0.75
                                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                  : 'border-amber-300 bg-amber-50 text-amber-700'
+                                  : 'border-brand-300 bg-brand-50 text-brand-700'
                               }
                             >
                               {Math.round(ex.confidence * 100)}% confidence
@@ -817,7 +817,7 @@ export function AdminExtractions() {
                         </div>
                         <button
                           type="button"
-                          className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-700 hover:underline"
+                          className="mt-1 flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
                           onClick={() => navigate('shipment-detail', item.shipment.id)}
                         >
                           {item.shipment.number} · {item.shipment.customer} <ArrowRight className="h-3 w-3" />
@@ -839,7 +839,7 @@ export function AdminExtractions() {
                         <div className="flex shrink-0 gap-2">
                           <Button
                             size="sm"
-                            className="h-8 bg-amber-600 text-white hover:bg-amber-700"
+                            className="h-8 bg-brand-600 text-white hover:bg-brand-700"
                             onClick={() => review.mutate({ id: item.id, action: 'approve' })}
                             disabled={review.isPending}
                           >
@@ -911,7 +911,7 @@ export function AdminExtractions() {
               Cancel
             </Button>
             <Button
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
               disabled={review.isPending}
               onClick={() => {
                 const corrected = Object.fromEntries(correctRows.map((r) => [r.key, r.value === '' ? null : r.value]))

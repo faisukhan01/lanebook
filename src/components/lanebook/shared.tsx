@@ -12,16 +12,16 @@ import { useEffect, useMemo, useState } from 'react'
 
 const DOC_STYLES: Record<string, string> = {
   PENDING: 'bg-stone-100 text-stone-600 border-stone-300',
-  UPLOADED: 'bg-amber-100 text-amber-800 border-amber-200',
+  UPLOADED: 'bg-brand-100 text-brand-800 border-brand-200',
   PROCESSING: 'bg-violet-100 text-violet-800 border-violet-200',
   PROCESSED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  NEEDS_REVIEW: 'bg-amber-100 text-amber-800 border-amber-200',
+  NEEDS_REVIEW: 'bg-brand-100 text-brand-800 border-brand-200',
   FAILED: 'bg-red-100 text-red-700 border-red-200',
   ARCHIVED: 'bg-stone-100 text-stone-600 border-stone-300',
 }
 
 const SHIPMENT_STYLES: Record<string, string> = {
-  BOOKED: 'bg-amber-100 text-amber-800 border-amber-200',
+  BOOKED: 'bg-brand-100 text-brand-800 border-brand-200',
   DISPATCHED: 'bg-teal-100 text-teal-800 border-teal-200',
   PICKED_UP: 'bg-teal-100 text-teal-800 border-teal-200',
   IN_TRANSIT: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -32,7 +32,7 @@ const SHIPMENT_STYLES: Record<string, string> = {
 }
 
 const QUOTE_STYLES: Record<string, string> = {
-  SUBMITTED: 'bg-amber-100 text-amber-800 border-amber-200',
+  SUBMITTED: 'bg-brand-100 text-brand-800 border-brand-200',
   QUOTED: 'bg-violet-100 text-violet-800 border-violet-200',
   ACCEPTED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   DECLINED: 'bg-red-100 text-red-700 border-red-200',
@@ -41,7 +41,7 @@ const QUOTE_STYLES: Record<string, string> = {
 }
 
 const CARRIER_STYLES: Record<string, string> = {
-  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  PENDING: 'bg-brand-100 text-brand-800 border-brand-200',
   UNDER_REVIEW: 'bg-violet-100 text-violet-800 border-violet-200',
   APPROVED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   REJECTED: 'bg-red-100 text-red-700 border-red-200',
@@ -50,13 +50,13 @@ const CARRIER_STYLES: Record<string, string> = {
 
 const RATECONF_STYLES: Record<string, string> = {
   DRAFT: 'bg-stone-100 text-stone-600 border-stone-300',
-  SENT: 'bg-amber-100 text-amber-800 border-amber-200',
+  SENT: 'bg-brand-100 text-brand-800 border-brand-200',
   ACCEPTED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
   DECLINED: 'bg-red-100 text-red-700 border-red-200',
 }
 
 const SETTLEMENT_STYLES: Record<string, string> = {
-  PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
+  PENDING: 'bg-brand-100 text-brand-800 border-brand-200',
   PAID: 'bg-emerald-100 text-emerald-800 border-emerald-200',
 }
 
@@ -157,7 +157,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
     <div className="lb-rise flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 shadow-[0_0_10px_rgb(245_158_11/0.4)]" aria-hidden="true" />
+          <span className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-brand-400 to-brand-600 shadow-[0_0_10px_rgb(242_101_34/0.4)]" aria-hidden="true" />
           <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{title}</h1>
         </div>
         {description && <p className="mt-1.5 pl-3.5 text-sm text-stone-500">{description}</p>}
@@ -181,11 +181,11 @@ export function StatCard({ label, value, icon: Icon, hint }: { label: string; va
           </div>
           <div className="relative shrink-0">
             <span
-              className="absolute inset-0 rounded-xl bg-amber-400/40 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"
+              className="absolute inset-0 rounded-xl bg-brand-400/40 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"
               aria-hidden="true"
             />
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 ring-1 ring-amber-200/70 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-              <Icon className="h-[18px] w-[18px] text-amber-700" />
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-100 to-brand-100 ring-1 ring-brand-200/70 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+              <Icon className="h-[18px] w-[18px] text-brand-700" />
             </div>
           </div>
         </div>
@@ -197,8 +197,8 @@ export function StatCard({ label, value, icon: Icon, hint }: { label: string; va
 export function EmptyState({ title, description, action, icon: Icon = Inbox }: { title: string; description?: string; action?: React.ReactNode; icon?: LucideIcon }) {
   return (
     <div className="lb-rise flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-gradient-to-b from-stone-50/70 to-white px-6 py-14 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200/70 bg-white shadow-sm">
-        <Icon className="h-5 w-5 text-amber-500" />
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-brand-200/70 bg-white shadow-sm">
+        <Icon className="h-5 w-5 text-brand-500" />
       </div>
       <p className="mt-3 text-sm font-semibold text-stone-700">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-stone-500">{description}</p>}
@@ -211,7 +211,7 @@ export function RouteLine({ origin, destination, className }: { origin: string; 
   return (
     <span className={cn('inline-flex items-center gap-1.5 text-sm text-stone-700', className)}>
       <span className="font-medium">{origin}</span>
-      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand-500" />
       <span className="font-medium">{destination}</span>
     </span>
   )

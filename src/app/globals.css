@@ -3,6 +3,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* LaneBook brand scale — anchored EXACTLY at #F26522 (sampled from reference) */
+@theme {
+  --color-brand-50: #fef3ee;
+  --color-brand-100: #fde3d8;
+  --color-brand-200: #fac9b1;
+  --color-brand-300: #f7a47c;
+  --color-brand-400: #f4824c;
+  --color-brand-500: #f26522;
+  --color-brand-600: #e4520d;
+  --color-brand-700: #bd440b;
+  --color-brand-800: #9b3809;
+  --color-brand-900: #832f08;
+  --color-brand-950: #471a04;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -177,7 +192,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(520px circle at 18% 0%, rgb(245 158 11 / 0.07), transparent 55%);
+  background: radial-gradient(520px circle at 18% 0%, rgb(242 101 34 / 0.07), transparent 55%);
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -189,7 +204,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgb(245 158 11 / 0.75), transparent);
+  background: linear-gradient(90deg, transparent, rgb(242 101 34 / 0.75), transparent);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -197,7 +212,7 @@
 }
 .lb-panel:hover {
   transform: translateY(-2px);
-  border-color: rgb(217 119 6 / 0.35);
+  border-color: rgb(228 82 13 / 0.35);
   box-shadow: 0 14px 34px -14px rgb(28 25 23 / 0.16), 0 3px 10px -3px rgb(28 25 23 / 0.07);
 }
 .lb-panel:hover::before { opacity: 1; }

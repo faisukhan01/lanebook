@@ -20,7 +20,7 @@ import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContaine
 // ── Status palette (mirrors the portal badge colors) ─────────
 
 export const STATUS_META: Record<string, { label: string; color: string }> = {
-  BOOKED: { label: 'Booked', color: '#f59e0b' },
+  BOOKED: { label: 'Booked', color: '#f26522' },
   DISPATCHED: { label: 'Dispatched', color: '#14b8a6' },
   PICKED_UP: { label: 'Picked Up', color: '#0d9488' },
   IN_TRANSIT: { label: 'In Transit', color: '#10b981' },
@@ -28,15 +28,15 @@ export const STATUS_META: Record<string, { label: string; color: string }> = {
   DELIVERED: { label: 'Delivered', color: '#57534e' },
   POD_RECEIVED: { label: 'POD Filed', color: '#a8a29e' },
   CANCELLED: { label: 'Cancelled', color: '#ef4444' },
-  SUBMITTED: { label: 'Submitted', color: '#f59e0b' },
+  SUBMITTED: { label: 'Submitted', color: '#f26522' },
   QUOTED: { label: 'Quoted', color: '#8b5cf6' },
   ACCEPTED: { label: 'Accepted', color: '#10b981' },
   DECLINED: { label: 'Declined', color: '#ef4444' },
   EXPIRED: { label: 'Expired', color: '#a8a29e' },
   DRAFT: { label: 'Draft', color: '#a8a29e' },
-  SENT: { label: 'Sent', color: '#f59e0b' },
+  SENT: { label: 'Sent', color: '#f26522' },
   PAID: { label: 'Paid', color: '#10b981' },
-  PENDING: { label: 'Pending', color: '#f59e0b' },
+  PENDING: { label: 'Pending', color: '#f26522' },
 }
 
 export interface SeriesPoint {
@@ -181,9 +181,9 @@ export function PortalTrendChart({
         <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id={`lbTrend${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.35} />
-              <stop offset="55%" stopColor="#f59e0b" stopOpacity={0.1} />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#f26522" stopOpacity={0.35} />
+              <stop offset="55%" stopColor="#f26522" stopOpacity={0.1} />
+              <stop offset="100%" stopColor="#f26522" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e7e5e4" />
@@ -204,16 +204,16 @@ export function PortalTrendChart({
           />
           <Tooltip
             content={<TrendTooltip formatter={formatter} />}
-            cursor={{ stroke: '#f59e0b', strokeOpacity: 0.35, strokeWidth: 1.5 }}
+            cursor={{ stroke: '#f26522', strokeOpacity: 0.35, strokeWidth: 1.5 }}
           />
           <Area
             type="monotone"
             dataKey="value"
-            stroke="#f59e0b"
+            stroke="#f26522"
             strokeWidth={2.4}
             fill={`url(#lbTrend${gradientId})`}
             dot={false}
-            activeDot={{ r: 4.5, fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 2 }}
+            activeDot={{ r: 4.5, fill: '#f26522', stroke: '#ffffff', strokeWidth: 2 }}
             animationDuration={900}
           />
         </AreaChart>

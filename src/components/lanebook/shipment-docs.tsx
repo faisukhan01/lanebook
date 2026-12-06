@@ -183,9 +183,9 @@ export function ShipmentDocumentsCard({
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-amber-600" /> Documents &amp; AI extraction
+            <Bot className="h-4 w-4 text-brand-600" /> Documents &amp; AI extraction
             {needsReviewCount > 0 && (
-              <Badge variant="outline" className="border-amber-300 bg-amber-100 text-amber-800">
+              <Badge variant="outline" className="border-brand-300 bg-brand-100 text-brand-800">
                 {needsReviewCount} to review
               </Badge>
             )}
@@ -195,7 +195,7 @@ export function ShipmentDocumentsCard({
               {podReady && (
                 <Button
                   size="sm"
-                  className="h-8 bg-amber-600 text-white hover:bg-amber-700"
+                  className="h-8 bg-brand-600 text-white hover:bg-brand-700"
                   onClick={() => {
                     setUploadType('POD')
                     setUploadOpen(true)
@@ -252,7 +252,7 @@ export function ShipmentDocumentsCard({
                       href={`/api/v1/files/${doc.fileKey}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-amber-600"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-brand-600"
                     >
                       <Download className="h-3.5 w-3.5" /> View
                     </a>
@@ -261,7 +261,7 @@ export function ShipmentDocumentsCard({
                   {ex && (
                     <div className="mt-2.5 rounded-lg bg-stone-50 px-3 py-2.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <Bot className="h-3.5 w-3.5 text-amber-600" />
+                        <Bot className="h-3.5 w-3.5 text-brand-600" />
                         <span className="font-medium text-stone-700">{EXTRACTION_LABELS[ex.status] ?? ex.status}</span>
                         {ex.confidence !== null && ex.confidence !== undefined && (
                           <Badge
@@ -269,14 +269,14 @@ export function ShipmentDocumentsCard({
                             className={
                               ex.confidence >= 0.75
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : 'border-amber-300 bg-amber-50 text-amber-700'
+                                : 'border-brand-300 bg-brand-50 text-brand-700'
                             }
                           >
                             {Math.round(ex.confidence * 100)}% confidence
                           </Badge>
                         )}
                         {ex.status === 'NEEDS_REVIEW' && userRole === 'ADMIN' && (
-                          <Button size="sm" className="ml-auto h-7 bg-amber-600 px-2.5 text-xs text-white hover:bg-amber-700" onClick={() => openReview(doc)}>
+                          <Button size="sm" className="ml-auto h-7 bg-brand-600 px-2.5 text-xs text-white hover:bg-brand-700" onClick={() => openReview(doc)}>
                             <PenLine className="h-3 w-3" /> Review
                           </Button>
                         )}
@@ -341,7 +341,7 @@ export function ShipmentDocumentsCard({
               />
             </div>
             {uploadType === 'POD' && podReady && (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-brand-800">
                 Filing a POD on a shipment that is At Delivery marks it POD Received and notifies the customer.
               </p>
             )}
@@ -351,7 +351,7 @@ export function ShipmentDocumentsCard({
               Cancel
             </Button>
             <Button
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
               disabled={!pickedFile || upload.isPending}
               onClick={() => upload.mutate()}
             >
@@ -443,7 +443,7 @@ export function ShipmentDocumentsCard({
             </Button>
             <Button
               size="sm"
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand-600 text-white hover:bg-brand-700"
               onClick={() => review.mutate({ action: 'approve' })}
               disabled={review.isPending}
             >

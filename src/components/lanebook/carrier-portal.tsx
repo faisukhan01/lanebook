@@ -377,7 +377,7 @@ export function CarrierDocuments() {
     ? (() => {
         const days = Math.ceil((new Date(profile.insuranceExpiry!).getTime() - Date.now()) / 86_400_000)
         if (days < 0) return { label: `Insurance expired ${Math.abs(days)}d ago`, tone: 'border-red-200 bg-red-50 text-red-700' }
-        if (days <= 30) return { label: `Insurance expires in ${days}d`, tone: 'border-amber-200 bg-amber-50 text-amber-800' }
+        if (days <= 30) return { label: `Insurance expires in ${days}d`, tone: 'border-brand-200 bg-brand-50 text-brand-800' }
         return { label: `Compliance current`, tone: 'border-emerald-200 bg-emerald-50 text-emerald-700' }
       })()
     : { label: 'No insurance on file', tone: 'border-red-200 bg-red-50 text-red-700' }
@@ -464,7 +464,7 @@ export function CarrierDocuments() {
             <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} className="gap-1.5">
               <FileUp className="h-3.5 w-3.5" /> {pickedFile ? pickedFile.name.slice(0, 24) : 'Choose file'}
             </Button>
-            <Button size="sm" onClick={() => upload.mutate()} disabled={!pickedFile || upload.isPending} className="gap-1.5 bg-amber-600 text-white hover:bg-amber-700">
+            <Button size="sm" onClick={() => upload.mutate()} disabled={!pickedFile || upload.isPending} className="gap-1.5 bg-brand-600 text-white hover:bg-brand-700">
               {upload.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileUp className="h-3.5 w-3.5" />} Upload
             </Button>
             <p className="text-xs text-stone-400">PDF or image · max 10 MB · re-uploading replaces the file</p>

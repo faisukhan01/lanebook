@@ -104,7 +104,7 @@ function NotificationsBell() {
         <Button variant="ghost" size="icon" className="relative h-9 w-9 text-stone-600 hover:text-stone-900" aria-label="Notifications">
           <Bell className="h-4.5 w-4.5" />
           {unread > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-semibold text-white">
+            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold text-white">
               {unread}
             </span>
           )}
@@ -114,7 +114,7 @@ function NotificationsBell() {
         <div className="flex items-center justify-between px-4 py-3">
           <p className="text-sm font-semibold text-stone-900">Notifications</p>
           {unread > 0 && (
-            <button onClick={() => markAll.mutate()} className="text-xs font-medium text-amber-700 hover:text-amber-800" disabled={markAll.isPending}>
+            <button onClick={() => markAll.mutate()} className="text-xs font-medium text-brand-700 hover:text-brand-800" disabled={markAll.isPending}>
               Mark all read
             </button>
           )}
@@ -125,10 +125,10 @@ function NotificationsBell() {
             <p className="px-4 py-8 text-center text-sm text-stone-400">No notifications yet.</p>
           ) : (
             notifications.map((n) => (
-              <div key={n.id} className={`border-b border-stone-100 px-4 py-3 ${!n.readAt ? 'bg-amber-50/50' : ''}`}>
+              <div key={n.id} className={`border-b border-stone-100 px-4 py-3 ${!n.readAt ? 'bg-brand-50/50' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-medium leading-snug text-stone-800">{n.title}</p>
-                  {!n.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />}
+                  {!n.readAt && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
                 </div>
                 <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{n.body}</p>
               </div>
@@ -148,9 +148,9 @@ function BrandBlock({ roleLabel }: { roleLabel: string }) {
       <div className="flex h-14 items-center justify-center">
         <LaneBookLogo height={44} tone="ink" wordFont="sans" animated />
       </div>
-      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-1">
-        <span className="lb-live text-amber-500" aria-hidden="true" />
-        <span className="text-[11px] font-semibold tracking-wide text-amber-800">{roleLabel}</span>
+      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-gradient-to-r from-brand-50 to-brand-50 px-3 py-1">
+        <span className="lb-live text-brand-500" aria-hidden="true" />
+        <span className="text-[11px] font-semibold tracking-wide text-brand-800">{roleLabel}</span>
       </div>
     </div>
   )
@@ -173,7 +173,7 @@ function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPa
             className={cn(
               'group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-200',
               active
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-lg shadow-amber-500/25'
+                ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/25'
                 : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900',
             )}
           >
@@ -181,8 +181,8 @@ function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPa
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-105',
                 active
-                  ? 'bg-white text-amber-700 shadow-sm'
-                  : 'bg-stone-100 text-stone-500 group-hover:bg-amber-100/80 group-hover:text-amber-700',
+                  ? 'bg-white text-brand-700 shadow-sm'
+                  : 'bg-stone-100 text-stone-500 group-hover:bg-brand-100/80 group-hover:text-brand-700',
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -190,7 +190,7 @@ function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPa
             <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
             {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/90" aria-hidden="true" />}
             {item.badge && (
-              <span className="ml-auto rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">{item.badge}</span>
+              <span className="ml-auto rounded-full border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">{item.badge}</span>
             )}
           </button>
         )
@@ -202,9 +202,9 @@ function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPa
 function SidebarFooter() {
   return (
     <div className="px-3 pb-4">
-      <div className="rounded-xl border border-stone-200/80 bg-gradient-to-br from-stone-50 to-amber-50/50 px-3.5 py-3">
+      <div className="rounded-xl border border-stone-200/80 bg-gradient-to-br from-stone-50 to-brand-50/50 px-3.5 py-3">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-700">
-          <Truck className="h-3 w-3 text-amber-600" />
+          <Truck className="h-3 w-3 text-brand-600" />
           Lanebook TMS · v0.1.0
         </p>
         <p className="mt-1 text-[10px] leading-relaxed text-stone-400">Auditable freight operations</p>
@@ -247,10 +247,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-stone-100 via-stone-50 to-amber-50/40">
+    <div className="flex min-h-screen bg-gradient-to-br from-stone-100 via-stone-50 to-brand-50/40">
       {/* Desktop sidebar — light, warm, branded */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-stone-200/80 bg-white/85 backdrop-blur md:flex">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-amber-100/50 via-orange-50/30 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-brand-100/50 via-brand-50/30 to-transparent" />
         <BrandBlock roleLabel={roleLabel} />
         <Separator className="bg-gradient-to-r from-transparent via-stone-200 to-transparent" />
         <NavList items={items} page={page} onNavigate={go} />
@@ -279,8 +279,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <NavList items={items} page={page} onNavigate={go} />
                 <div className="border-t border-stone-100 px-4 py-4">
                   <div className="flex items-center gap-3 rounded-xl border border-stone-200/80 bg-stone-50 p-3">
-                    <Avatar className="h-8 w-8 border border-amber-200">
-                      <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-600 text-[10px] font-bold text-white">{initials}</AvatarFallback>
+                    <Avatar className="h-8 w-8 border border-brand-200">
+                      <AvatarFallback className="bg-gradient-to-br from-brand-400 to-brand-600 text-[10px] font-bold text-white">{initials}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-stone-800">{user.name}</p>
@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <LaneBookLogo height={24} tone="ink" wordFont="sans" animated word={false} />
             </div>
             <div className="hidden items-center gap-2.5 md:flex">
-              <span className="h-5 w-1 rounded-full bg-gradient-to-b from-amber-400 to-amber-600" aria-hidden="true" />
+              <span className="h-5 w-1 rounded-full bg-gradient-to-b from-brand-400 to-brand-600" aria-hidden="true" />
               <h2 className="text-sm font-semibold tracking-tight text-stone-800">{PAGE_TITLES[page] ?? 'Portal'}</h2>
             </div>
           </div>
@@ -311,8 +311,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-stone-100" aria-label="Account menu">
-                  <Avatar className="h-7 w-7 ring-2 ring-amber-200/70">
-                    <AvatarFallback className="bg-gradient-to-br from-amber-400 to-amber-600 text-[10px] font-bold text-white">{initials}</AvatarFallback>
+                  <Avatar className="h-7 w-7 ring-2 ring-brand-200/70">
+                    <AvatarFallback className="bg-gradient-to-br from-brand-400 to-brand-600 text-[10px] font-bold text-white">{initials}</AvatarFallback>
                   </Avatar>
                   <div className="hidden text-left sm:block">
                     <p className="text-xs font-semibold leading-tight text-stone-800">{user.name}</p>

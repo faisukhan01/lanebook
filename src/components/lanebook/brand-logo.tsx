@@ -49,7 +49,7 @@ const LOGO_CSS = `
 .lblg[data-tone="ink"] .lblg-word{color:currentColor}
 .lblg[data-font="anton"] .lblg-word{font-family:var(--font-display),Impact,'Arial Narrow',sans-serif;font-weight:600;letter-spacing:.06em}
 .lblg[data-font="sans"] .lblg-word{font-family:var(--font-body),system-ui,sans-serif;font-weight:800;letter-spacing:.035em}
-.lblg-word .lblg-w2{color:var(--lblg-accent,#f59e0b)}
+.lblg-word .lblg-w2{color:var(--lblg-accent,#f26522)}
 .lblg-rim{transform-box:fill-box;transform-origin:center;animation:lblg-spin .8s linear infinite}
 .lblg-road{animation:lblg-road .58s linear infinite}
 .lblg-route{animation:lblg-route .8s linear infinite}
@@ -76,7 +76,7 @@ const LOGO_CSS = `
 
 function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fillMode?: boolean }) {
   const roadLine = tone === 'ink' ? 'rgba(17,17,17,.22)' : 'rgba(255,255,255,.22)'
-  const dash = tone === 'ink' ? '#f59e0b' : '#fbbf24'
+  const dash = tone === 'ink' ? '#f26522' : '#f4824c'
   const streak = tone === 'ink' ? '#111111' : '#ffffff'
   return (
     <svg
@@ -88,13 +88,13 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
     >
       <defs>
         <linearGradient id={`${uid}tr`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fbbf24" />
-          <stop offset=".55" stopColor="#f59e0b" />
-          <stop offset="1" stopColor="#d97706" />
+          <stop offset="0" stopColor="#f4824c" />
+          <stop offset=".55" stopColor="#f26522" />
+          <stop offset="1" stopColor="#e4520d" />
         </linearGradient>
         <linearGradient id={`${uid}cab`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d97706" />
-          <stop offset="1" stopColor="#b45309" />
+          <stop offset="0" stopColor="#e4520d" />
+          <stop offset="1" stopColor="#bd440b" />
         </linearGradient>
         <linearGradient id={`${uid}sheen`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
@@ -102,8 +102,8 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
         <radialGradient id={`${uid}glow`}>
-          <stop offset="0" stopColor="#f59e0b" stopOpacity=".3" />
-          <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
+          <stop offset="0" stopColor="#f26522" stopOpacity=".3" />
+          <stop offset="1" stopColor="#f26522" stopOpacity="0" />
         </radialGradient>
         <clipPath id={`${uid}clip`}>
           <rect x="36" y="8" width="84" height="38" rx="4" />
@@ -121,18 +121,18 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
 
       <g className="lblg-truck">
         {/* trailer — the "book": amber hardcover, bound spine, page block, bookmark */}
-        <rect x="36" y="8" width="84" height="38" rx="4" fill={`url(#${uid}tr)`} stroke="#b45309" strokeWidth="1" />
+        <rect x="36" y="8" width="84" height="38" rx="4" fill={`url(#${uid}tr)`} stroke="#bd440b" strokeWidth="1" />
         <g clipPath={`url(#${uid}clip)`}>
           {/* bound spine */}
           <rect x="36" y="8" width="10.5" height="38" fill={`url(#${uid}cab)`} />
-          <line x1="47.5" y1="9" x2="47.5" y2="45" stroke="#7c2d12" strokeOpacity=".55" strokeWidth="1.3" />
-          <line x1="50" y1="9" x2="50" y2="45" stroke="#7c2d12" strokeOpacity=".28" strokeWidth="1.1" />
+          <line x1="47.5" y1="9" x2="47.5" y2="45" stroke="#832f08" strokeOpacity=".55" strokeWidth="1.3" />
+          <line x1="50" y1="9" x2="50" y2="45" stroke="#832f08" strokeOpacity=".28" strokeWidth="1.1" />
           {/* bookmark ribbon (gently swaying) */}
-          <path className="lblg-ribbon" d="M58.5 8h8.4v16l-4.2-3.6-4.2 3.6Z" fill="#c2410c" />
-          <path className="lblg-ribbon" d="M58.5 8h8.4v2.6h-8.4Z" fill="#9a3412" />
+          <path className="lblg-ribbon" d="M58.5 8h8.4v16l-4.2-3.6-4.2 3.6Z" fill="#bd440b" />
+          <path className="lblg-ribbon" d="M58.5 8h8.4v2.6h-8.4Z" fill="#9b3809" />
           {/* page block on the fore-edge */}
-          <rect x="112.5" y="11.5" width="7" height="31" rx="2" fill="#ffedd5" />
-          <path d="M114.9 12.5v28.5M117 12.5v28.5M119 12.5v28.5" stroke="#f0be74" strokeWidth="1" opacity=".75" fill="none" />
+          <rect x="112.5" y="11.5" width="7" height="31" rx="2" fill="#fde3d8" />
+          <path d="M114.9 12.5v28.5M117 12.5v28.5M119 12.5v28.5" stroke="#f7a47c" strokeWidth="1" opacity=".75" fill="none" />
           {/* sheen sweep */}
           <rect className="lblg-sweep" x="58" y="2" width="28" height="52" fill={`url(#${uid}sheen)`} />
         </g>
@@ -151,7 +151,7 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
         />
         <circle cx="56" cy="27" r="2.7" fill="#ffffff" opacity=".95" />
         <circle cx="107" cy="27" r="3.4" fill="#ffffff" />
-        <circle cx="107" cy="27" r="1.5" fill="#d97706" />
+        <circle cx="107" cy="27" r="1.5" fill="#e4520d" />
 
         {/* chassis */}
         <line x1="44" y1="46.4" x2="160" y2="46.4" stroke="#292524" strokeWidth="3.2" strokeLinecap="round" />
@@ -160,13 +160,13 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
         <path
           d="M124 46V21q0-4 4-4h16.5q14.5 0 19 12.5L166 36v10Z"
           fill={`url(#${uid}cab)`}
-          stroke="#92400e"
+          stroke="#9b3809"
           strokeWidth="1"
           strokeLinejoin="round"
         />
-        <path d="M128 21h15.5q10.8 0 14.9 10.4l1.3 3.6H128Z" fill="#fff7ed" opacity=".92" />
-        <path d="M149 39.5h9.5M149 43h9.5" stroke="#7c2d12" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-        <circle className="lblg-beam" cx="163" cy="43" r="2.1" fill="#fde68a" />
+        <path d="M128 21h15.5q10.8 0 14.9 10.4l1.3 3.6H128Z" fill="#fef3ee" opacity=".92" />
+        <path d="M149 39.5h9.5M149 43h9.5" stroke="#832f08" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+        <circle className="lblg-beam" cx="163" cy="43" r="2.1" fill="#fac9b1" />
       </g>
 
       {/* wheels */}
@@ -175,15 +175,15 @@ function Mark({ uid, tone, fillMode }: { uid: string; tone: 'ink' | 'bright'; fi
           <circle cx={cx} cy="50" r="8.6" fill="#1c1917" />
           <circle cx={cx} cy="50" r="7.7" fill="none" stroke="#0c0a09" strokeWidth="1.2" />
           <g className="lblg-rim">
-            <circle cx={cx} cy="50" r="4.9" fill="#f59e0b" />
+            <circle cx={cx} cy="50" r="4.9" fill="#f26522" />
             <path
               d={`M${cx - 3.3} 50H${cx + 3.3}M${cx} 46.7v6.6M${cx - 2.3} 47.7l4.6 4.6M${cx - 2.3} 52.3l4.6-4.6`}
-              stroke="#7c2d12"
+              stroke="#832f08"
               strokeWidth="1.4"
               strokeLinecap="round"
               fill="none"
             />
-            <circle cx={cx} cy="50" r="1.5" fill="#7c2d12" />
+            <circle cx={cx} cy="50" r="1.5" fill="#832f08" />
           </g>
         </g>
       ))}
@@ -243,7 +243,7 @@ export const LaneBookLogo = memo(function LaneBookLogo({
       data-tone={tone}
       role="img"
       aria-label="LaneBook"
-      style={{ gap: height * 0.16, ['--lblg-accent' as string]: '#f59e0b' }}
+      style={{ gap: height * 0.16, ['--lblg-accent' as string]: '#f26522' }}
     >
       <style dangerouslySetInnerHTML={{ __html: LOGO_CSS }} />
       <span style={{ display: 'block', height, width: height * MARK_RATIO }} aria-hidden="true">
