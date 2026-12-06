@@ -161,7 +161,7 @@ export function CarrierApplyView() {
           <p className="mt-1 text-sm text-stone-500">Company details, authority and insurance documents.</p>
 
           <form onSubmit={submit} className="mt-8 space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="lb-stagger grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="legalName">Legal company name *</Label>
                 <Input id="legalName" className="h-10" placeholder="Sunrise Logistics Inc." value={legalName} onChange={(e) => setLegalName(e.target.value)} />

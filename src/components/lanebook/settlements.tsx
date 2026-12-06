@@ -108,13 +108,13 @@ export function CarrierSettlements() {
     <div className="space-y-6">
       <PageHeader title="Settlements" description="Payouts for your delivered freight — accrued on POD, paid by ops." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-3">
         <StatCard label="Pending payout" value={fmtMoney(totals?.pendingAmount ?? 0)} icon={Clock} hint={`${totals?.pendingCount ?? 0} awaiting payment`} />
         <StatCard label="Paid out" value={fmtMoney(totals?.paidAmount ?? 0)} icon={CheckCircle2} hint={`${totals?.paidCount ?? 0} settlements paid`} />
         <StatCard label="Total earned" value={fmtMoney(totals?.totalAmount ?? 0)} icon={Wallet} hint="All settlements, all time" />
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Payout records ({rows.length})</CardTitle>
         </CardHeader>
@@ -131,7 +131,7 @@ export function CarrierSettlements() {
                 <div key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{s.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{s.number}</span>
                       <StatusBadge status={s.status} kind="settlement" />
                       <Badge variant="outline" className="border-stone-200 text-stone-600">{s.shipment.number}</Badge>
                       {s.method && <Badge variant="outline" className="border-stone-200 text-stone-500">{s.method}</Badge>}
@@ -265,13 +265,13 @@ export function AdminSettlements() {
         description="Carrier payouts — accrued automatically when freight lands, paid out here."
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-3">
         <StatCard label="Pending payouts" value={fmtMoney(totals?.pendingAmount ?? 0)} icon={Clock} hint={`${totals?.pendingCount ?? 0} awaiting payment`} />
         <StatCard label="Paid to carriers" value={fmtMoney(totals?.paidAmount ?? 0)} icon={CheckCircle2} hint={`${totals?.paidCount ?? 0} settlements paid`} />
         <StatCard label="Settled volume" value={fmtMoney(totals?.totalAmount ?? 0)} icon={Banknote} hint={`${totals?.totalCount ?? 0} records, all time`} />
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <CardTitle className="text-base">Payout records</CardTitle>
           <div className="flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 p-1">
@@ -301,7 +301,7 @@ export function AdminSettlements() {
                 <div key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{s.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{s.number}</span>
                       <StatusBadge status={s.status} kind="settlement" />
                       <Badge variant="outline" className="border-stone-200 text-stone-600">{s.carrier.legalName}</Badge>
                       <Badge variant="outline" className="border-stone-200 font-mono text-[10px] text-stone-400">MC {s.carrier.mcNumber}</Badge>

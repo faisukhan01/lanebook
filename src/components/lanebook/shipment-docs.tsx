@@ -179,7 +179,7 @@ export function ShipmentDocumentsCard({
   const needsReviewCount = docs?.filter((d) => d.extraction?.status === 'NEEDS_REVIEW').length ?? 0
 
   return (
-    <Card className="border-stone-200 shadow-none">
+    <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">

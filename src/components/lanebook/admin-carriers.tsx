@@ -425,7 +425,7 @@ export function AdminCarriers() {
     <div className="space-y-6">
       <PageHeader title="Carrier Network" description="Onboarding pipeline, document compliance and the tender book." />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Approved carriers" value={approved.length} icon={Truck} hint="Active in network" />
         <StatCard label="Pending review" value={pending.length} icon={FileCheck2} hint="Applications in queue" />
         <StatCard label="Insurance expiring" value={expiring.length} icon={AlertTriangle} hint="Within 30 days" />
@@ -433,7 +433,7 @@ export function AdminCarriers() {
       </div>
 
       {/* Applications */}
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Carriers ({rows.length})</CardTitle>
         </CardHeader>
@@ -485,7 +485,7 @@ export function AdminCarriers() {
       </Card>
 
       {/* Tender book */}
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Tender book</CardTitle>
         </CardHeader>

@@ -101,7 +101,7 @@ export function AdminOverview() {
     <div className="space-y-6">
       <PageHeader title="Operations Overview" description="The control tower — every number here is live from the audit stream." />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Quotes pending" value={data.quotesPending} icon={ScrollText} hint="Waiting for pricing" />
         <StatCard label="Active shipments" value={data.shipmentsActive} icon={Truck} hint="Booked → in transit" />
         <StatCard label="Delivered (MTD)" value={data.deliveredThisMonth} icon={PackageCheck} hint="Calendar month" />
@@ -113,13 +113,13 @@ export function AdminOverview() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2">
         <StatCard label="Revenue booked" value={fmtMoney(data.revenue.booked)} icon={CircleDollarSign} hint="All non-cancelled shipments" />
         <StatCard label="Revenue delivered" value={fmtMoney(data.revenue.delivered)} icon={CircleDollarSign} hint="Delivered + POD filed" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="border-stone-200 shadow-none">
+      <div className="lb-stagger grid gap-5 lg:grid-cols-2">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Live event stream</CardTitle>
           </CardHeader>
@@ -132,7 +132,7 @@ export function AdminOverview() {
                   <button
                     key={e.id}
                     onClick={() => navigate('shipments')}
-                    className="flex w-full items-start justify-between gap-3 py-2.5 text-left"
+                    className="flex w-full lb-row items-start justify-between gap-3 py-2.5 text-left"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm text-stone-800">{e.description}</p>
@@ -150,7 +150,7 @@ export function AdminOverview() {
           </CardContent>
         </Card>
 
-        <Card className="border-stone-200 shadow-none">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Quick actions</CardTitle>
           </CardHeader>
@@ -230,7 +230,7 @@ export function AdminQuoteQueue() {
   return (
     <div className="space-y-6">
       <PageHeader title="Quote Queue" description="Price incoming requests — margin is computed automatically." />
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Awaiting pricing ({pending.length})</CardTitle>
         </CardHeader>
@@ -247,7 +247,7 @@ export function AdminQuoteQueue() {
                 <div key={q.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{q.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{q.number}</span>
                       <StatusBadge status={q.status} kind="quote" />
                       <Badge variant="outline" className="border-stone-200 text-stone-600">{q.customer}</Badge>
                     </div>
@@ -267,7 +267,7 @@ export function AdminQuoteQueue() {
         </CardContent>
       </Card>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Recently processed</CardTitle>
         </CardHeader>
@@ -423,7 +423,7 @@ export function AdminShipments() {
   return (
     <div className="space-y-6">
       <PageHeader title="Shipments" description="Drive the lifecycle — transitions are validated against the state machine." />
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-10">
@@ -442,7 +442,7 @@ export function AdminShipments() {
                   <div key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <button className="min-w-0 text-left" onClick={() => navigate('shipment-detail', s.id)}>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-semibold text-stone-900 hover:underline">{s.number}</span>
+                        <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900 hover:underline">{s.number}</span>
                         <StatusBadge status={s.status} />
                         <Badge variant="outline" className="border-stone-200 text-stone-600">{s.customer}</Badge>
                         {s.carrier && <Badge variant="outline" className="border-stone-200 text-stone-600">{s.carrier}</Badge>}
@@ -727,7 +727,7 @@ export function AdminExtractions() {
         description="Every uploaded shipment document, read by the AI extraction pipeline. High-confidence reads are auto-processed; the rest wait here for a human."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Needs review" value={summary?.needsReview ?? 0} icon={ScrollText} hint="Below confidence bar" />
         <StatCard label="Auto-processed" value={summary?.completed ?? 0} icon={PackageCheck} hint="Accepted by AI" />
         <StatCard label="Failed" value={summary?.failed ?? 0} icon={CircleDollarSign} hint="Model or file errors" />
@@ -748,7 +748,7 @@ export function AdminExtractions() {
         ))}
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">

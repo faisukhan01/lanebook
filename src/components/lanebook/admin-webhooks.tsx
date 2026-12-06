@@ -229,7 +229,7 @@ export function AdminWebhooks() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Endpoints" value={rows.length} icon={Globe} hint={`${rows.filter((e) => e.active).length} active`} />
         <StatCard label="Delivered" value={totals.delivered} icon={CheckCircle2} hint="Signed payloads accepted" />
         <StatCard label="In flight" value={totals.pending} icon={Activity} hint="Queued or retrying" />
@@ -250,7 +250,7 @@ export function AdminWebhooks() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {rows.map((e) => (
-            <Card key={e.id} className={`border-stone-200 shadow-none transition-colors ${selectedId === e.id ? 'ring-1 ring-amber-500' : ''}`}>
+            <Card key={e.id} className={`lb-panel border-stone-200/80 bg-white/85 shadow-none transition-colors ${selectedId === e.id ? 'ring-1 ring-amber-500' : ''}`}>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center justify-between text-base">
                   <span className="flex min-w-0 items-center gap-2">

@@ -116,13 +116,13 @@ export function CarrierLoads() {
     <div className="space-y-6">
       <PageHeader title="My Loads" description="Dispatched freight for your carrier — track, deliver, get paid." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-3">
         <StatCard label="Active loads" value={active.length} icon={Truck} hint="Dispatched → in transit" />
         <StatCard label="Reporting GPS" value={tracking.length} icon={MapPinned} hint="Device pings flowing" />
         <StatCard label="Total assigned" value={(shipments ?? []).length} icon={Boxes} hint="All time" />
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-0">
           {(shipments ?? []).length === 0 ? (
             <div className="p-4">
@@ -138,11 +138,11 @@ export function CarrierLoads() {
                 <button
                   key={s.id}
                   onClick={() => navigate('shipment-detail', s.id)}
-                  className="flex w-full flex-col gap-3 p-4 text-left transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex w-full lb-row flex-col gap-3 p-4 text-left hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{s.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{s.number}</span>
                       <StatusBadge status={s.status} />
                       {s.lastPingAt && <Badge variant="outline" className="border-emerald-200 text-emerald-700">GPS live</Badge>}
                     </div>
@@ -223,13 +223,13 @@ export function CarrierRateInbox() {
     <div className="space-y-6">
       <PageHeader title="Rate Inbox" description="Load offers from ops — accept the ones that fit your lanes." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-3">
         <StatCard label="Open offers" value={offers.length} icon={ScrollText} hint="Awaiting your response" />
         <StatCard label="Accepted" value={(rateCons ?? []).filter((r) => r.status === 'ACCEPTED').length} icon={CheckCircle2} hint="All time" />
         <StatCard label="Revenue accepted" value={fmtMoney((rateCons ?? []).filter((r) => r.status === 'ACCEPTED').reduce((sum, r) => sum + Number(r.rate), 0))} icon={Truck} hint="From accepted tenders" />
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Open offers ({offers.length})</CardTitle>
         </CardHeader>
@@ -242,7 +242,7 @@ export function CarrierRateInbox() {
                 <div key={rc.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{rc.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{rc.number}</span>
                       <StatusBadge status={rc.status} kind="rateconf" />
                       <Badge variant="outline" className="border-stone-200 text-stone-600">{rc.shipment.customer}</Badge>
                     </div>
@@ -275,7 +275,7 @@ export function CarrierRateInbox() {
       </Card>
 
       {history.length > 0 && (
-        <Card className="border-stone-200 shadow-none">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">History</CardTitle>
           </CardHeader>
@@ -374,7 +374,7 @@ export function CarrierDocuments() {
     <div className="space-y-6">
       <PageHeader title="Compliance Documents" description="Authority, insurance and settlement paperwork — kept current in one place." />
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -392,7 +392,7 @@ export function CarrierDocuments() {
         </CardContent>
       </Card>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Documents on file ({profile.documents.length})</CardTitle>
         </CardHeader>

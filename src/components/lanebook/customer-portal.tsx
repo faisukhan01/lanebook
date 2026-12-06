@@ -129,7 +129,7 @@ export function CustomerDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="lb-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Active shipments" value={active.length} icon={Truck} hint="Booked through in-transit" />
         <StatCard label="Quotes in review" value={inReview.length} icon={FileText} hint="Submitted or priced" />
         <StatCard label="Delivered" value={delivered.length} icon={CheckCircle2} hint="All time" />
@@ -141,7 +141,7 @@ export function CustomerDashboard() {
         />
       </div>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Recent shipments</CardTitle>
         </CardHeader>
@@ -160,7 +160,7 @@ export function CustomerDashboard() {
         </CardContent>
       </Card>
 
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Recent quotes</CardTitle>
         </CardHeader>
@@ -244,7 +244,7 @@ export function CustomerNewQuote() {
     <div className="space-y-6">
       <PageHeader title="Request a Quote" description="Tell us the lane and the freight — ops will price it and notify you." />
       <form onSubmit={submit} className="grid gap-5 lg:grid-cols-2">
-        <Card className="border-stone-200 shadow-none">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
               <MapPin className="h-4 w-4 text-amber-600" /> Route
@@ -292,7 +292,7 @@ export function CustomerNewQuote() {
           </CardContent>
         </Card>
 
-        <Card className="border-stone-200 shadow-none">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base">
               <Package className="h-4 w-4 text-amber-600" /> Freight
@@ -391,7 +391,7 @@ export function CustomerQuotes() {
           </Button>
         }
       />
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-0">
           {isLoading ? (
             <Loading />
@@ -472,7 +472,7 @@ function QuoteRows({
         <div key={q.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-semibold text-stone-900">{q.number}</span>
+              <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{q.number}</span>
               <StatusBadge status={q.status} kind="quote" />
             </div>
             <RouteLine className="mt-1.5" origin={`${q.origin.city}, ${q.origin.state}`} destination={`${q.destination.city}, ${q.destination.state}`} />
@@ -522,7 +522,7 @@ export function CustomerShipments() {
   return (
     <div className="space-y-6">
       <PageHeader title="Shipments" description="Every load with its full auditable lifecycle." />
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-0">
           {isLoading ? (
             <Loading />
@@ -536,11 +536,11 @@ export function CustomerShipments() {
                 <button
                   key={s.id}
                   onClick={() => navigate('shipment-detail', s.id)}
-                  className="flex w-full flex-col gap-3 p-4 text-left transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex w-full lb-row flex-col gap-3 p-4 text-left hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-stone-900">{s.number}</span>
+                      <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{s.number}</span>
                       <StatusBadge status={s.status} />
                       {s.carrier && <Badge variant="outline" className="border-stone-200 text-stone-600">{s.carrier}</Badge>}
                     </div>
@@ -625,7 +625,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
       />
 
       {/* Status stepper */}
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardContent className="p-5">
           {cancelled ? (
             <div className="flex items-center gap-2 text-sm font-medium text-red-600">
@@ -661,7 +661,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* Route map */}
-        <Card className="border-stone-200 shadow-none lg:col-span-3">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none lg:col-span-3">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center justify-between text-base">
               <span className="flex items-center gap-2">
@@ -687,7 +687,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
         </Card>
 
         {/* Freight facts */}
-        <Card className="border-stone-200 shadow-none lg:col-span-2">
+        <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none lg:col-span-2">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Freight details</CardTitle>
           </CardHeader>
@@ -707,7 +707,7 @@ export function ShipmentDetailView({ id }: { id: string }) {
       <ShipmentDocumentsCard shipmentId={shipment.id} shipmentStatus={shipment.status} />
 
       {/* Timeline */}
-      <Card className="border-stone-200 shadow-none">
+      <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Audit timeline</CardTitle>
         </CardHeader>
@@ -750,11 +750,11 @@ function ShipmentRows({ rows }: { rows: ShipmentRow[] }) {
         <button
           key={s.id}
           onClick={() => navigate('shipment-detail', s.id)}
-          className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-stone-50"
+          className="flex w-full lb-row items-center justify-between gap-3 p-4 text-left hover:bg-stone-50"
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-semibold text-stone-900">{s.number}</span>
+              <span className="font-mono text-sm font-semibold whitespace-nowrap text-stone-900">{s.number}</span>
               <StatusBadge status={s.status} />
             </div>
             <RouteLine className="mt-1" origin={`${s.origin.city}, ${s.origin.state}`} destination={`${s.destination.city}, ${s.destination.state}`} />
