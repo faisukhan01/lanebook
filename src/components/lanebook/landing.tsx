@@ -117,7 +117,7 @@ const LB_CSS = `
  * rAF loop. */
 .lb-hfx{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:var(--font-mono),ui-monospace,monospace}
 .lb-hfx svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;animation:lb-hfx-in 1s cubic-bezier(.2,.7,.2,1) 1.5s backwards}
-.lb-hfx path{fill:none;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.lb-hfx path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .lb-hfx .h-cross{stroke:rgba(255,255,255,.42)}
 .lb-hfx .h-brk{stroke:rgba(255,255,255,.4)}
 .lb-hfx .h-route{stroke:rgba(245,158,11,.8);stroke-dasharray:5 6}
@@ -125,9 +125,9 @@ const LB_CSS = `
 .lb-hfx circle{fill:var(--lb-accent);stroke:none}
 .lb-hfx .h-open{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .lb-hal{position:absolute;white-space:nowrap;animation:lb-hfx-in .8s cubic-bezier(.2,.7,.2,1) backwards;text-shadow:0 1px 10px rgba(11,8,5,.55)}
-.lb-halt{display:flex;align-items:center;gap:9px;margin:0;font-size:clamp(9.5px,.8vw,11.5px);line-height:1;letter-spacing:.16em;font-weight:500;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.lb-halt{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(10.5px,.95vw,13.5px);line-height:1;letter-spacing:.16em;font-weight:500;text-transform:uppercase;color:rgba(255,255,255,.9)}
 .lb-halt i{font-style:normal;color:var(--lb-accent);font-size:.82em;letter-spacing:.12em}
-.lb-hald{margin:7px 0 0;font-size:clamp(8.5px,.7vw,10px);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.52)}
+.lb-hald{margin:7px 0 0;font-size:clamp(9.5px,.8vw,11.5px);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.52)}
 .lb-hal.lb-right .lb-halt{justify-content:flex-end}
 .lb-hal.lb-right .lb-hald{text-align:right}
 @keyframes lb-hfx-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
@@ -136,7 +136,7 @@ const LB_CSS = `
 /* ---------- footer ---------- */
 .lb-foot{position:relative;z-index:5;background:#0b0a08;color:#fff;overflow:hidden}
 .lb-foot::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(245,158,11,.6) 50%,transparent 100%)}
-.lb-fwrap{position:relative;max-width:1440px;margin:0 auto;padding:88px 40px 0;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:56px}
+.lb-fwrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:88px 40px 0;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:56px}
 .lb-fbrand .lblg{margin-bottom:26px}
 .lb-ftag{max-width:360px;font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.62)}
 .lb-fmono{margin-top:18px;font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.14em;color:rgba(245,158,11,.85)}
@@ -146,13 +146,12 @@ const LB_CSS = `
 .lb-fl{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:13px}
 #lb-root .lb-fl a,#lb-root .lb-fl button{font-family:var(--font-body),system-ui,sans-serif;font-size:14px;color:rgba(255,255,255,.66);transition:color .25s;text-align:left;padding:0}
 #lb-root .lb-fl a:hover,#lb-root .lb-fl button:hover{color:var(--lb-accent)}
-.lb-fgiant{margin:84px auto 0;text-align:center;font-family:var(--font-display),Impact,sans-serif;font-size:min(16.5vw,236px);line-height:.8;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.1);user-select:none;pointer-events:none}
-.lb-fbar{max-width:1440px;margin:30px auto 0;padding:22px 40px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
+.lb-fgiant{position:absolute;left:50%;bottom:-.06em;translate:-50% 0;z-index:0;text-align:center;font-family:var(--font-display),Impact,sans-serif;font-size:min(16.5vw,236px);line-height:.8;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.12);user-select:none;pointer-events:none}
+.lb-fbar{position:relative;z-index:1;max-width:1440px;margin:30px auto 0;padding:22px 40px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
 .lb-fbar span{font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 @media (max-width:980px){
   .lb-fwrap{grid-template-columns:1fr 1fr;gap:44px;padding:64px 22px 0}
   .lb-fbrand{grid-column:1/-1}
-  .lb-fgiant{margin-top:56px}
 }
 @media (max-width:560px){
   .lb-fwrap{grid-template-columns:1fr;gap:36px}
@@ -246,56 +245,90 @@ const LB_CSS = `
 .lb-land .lb-hl{font-size:clamp(38px,10vh,72px)}
 
 /* ---------- services phone / landscape framing ---------- */
-.lb-hp .lb-strip{top:calc(44*var(--u)*1px);gap:calc(56*var(--u)*1px);padding-left:22px}
+.lb-hp .lb-strip{top:calc(var(--scene-line) - var(--edge-px) + 12px);gap:calc(56*var(--u)*1px);padding-left:22px}
 .lb-hp .lb-lead{flex-direction:column;gap:calc(24*var(--u)*1px)}
 .lb-hp .lb-sh{font-size:calc(46*var(--u)*1px)}
 .lb-hp .lb-leadp{width:calc(300*var(--u)*1px);font-size:calc(13*var(--u)*1px)}
 .lb-hp .lb-card{width:calc(250*var(--u)*1px)}
 .lb-hp .lb-card p{font-size:calc(13*var(--u)*1px)}
-.lb-hp .lb-readout{left:20px;top:22px;font-size:11px}
+.lb-hp .lb-readout{left:auto;right:16px;top:auto;bottom:14px;font-size:11px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}
 
 /* ---------- scene annotations (aesthetic labeling + doodles) ---------- */
 .lb-vfx{position:absolute;z-index:1;pointer-events:none;font-family:var(--font-mono),ui-monospace,monospace;color:var(--lb-ink)}
 .lb-vfx svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
-.lb-vfx path{fill:none;stroke:rgba(17,17,17,.4);stroke-width:1.3;vector-effect:non-scaling-stroke}
-.lb-vfx .lb-ambdash{stroke:var(--lb-accent);stroke-width:1.5;stroke-dasharray:5 6;opacity:0;transition:opacity .5s ease .2s}
+.lb-vfx path{fill:none;stroke:rgba(17,17,17,.42);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.lb-vfx .lb-ambdash{stroke:var(--lb-accent);stroke-width:1.8;stroke-dasharray:6 7;opacity:0;transition:opacity .5s ease .2s}
 #lb-root.lb-ann.lb-sh2 .lb-ambdash{opacity:1}
 .lb-vfx circle{fill:var(--lb-accent);stroke:none;opacity:0;transition:opacity .45s ease .5s}
+.lb-vfx .lb-elc{fill:none;stroke:var(--lb-accent);stroke-width:1.8;stroke-dasharray:7 8;opacity:0;transition:opacity .6s ease .3s}
+#lb-root.lb-ann.lb-sh1 .lb-elc{opacity:.85}
 #lb-root .lb-vfx{opacity:0;transition:opacity .55s ease}
 #lb-root.lb-ann .lb-vfx{opacity:1}
+/* scene chrome — viewport-pinned, safe at every breakpoint */
+.lb-ui{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:var(--font-mono),ui-monospace,monospace;color:var(--lb-ink)}
+.lb-corner{position:absolute;width:clamp(22px,3vw,42px);height:clamp(22px,3vw,42px);border:0 solid rgba(180,83,9,.6);opacity:0;transition:opacity .6s ease .15s}
+.lb-corner.c-tl{top:12px;left:12px;border-top-width:2px;border-left-width:2px}
+.lb-corner.c-tr{top:12px;right:12px;border-top-width:2px;border-right-width:2px}
+.lb-corner.c-bl{bottom:12px;left:12px;border-bottom-width:2px;border-left-width:2px}
+.lb-corner.c-br{bottom:12px;right:12px;border-bottom-width:2px;border-right-width:2px}
+#lb-root.lb-ann .lb-corner{opacity:1}
+.lb-sprog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;background:rgba(255,255,255,.16);opacity:0;transition:opacity .5s ease;pointer-events:none}
+.lb-sprog i{display:block;height:100%;background:var(--lb-accent);transform:scaleX(0);transform-origin:left;will-change:transform}
+#lb-root.lb-ann .lb-sprog{opacity:1}
 .lb-al{position:absolute;opacity:0;translate:0 12px;transition:opacity .5s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1);white-space:nowrap}
-.lb-alt{display:flex;align-items:center;gap:9px;margin:0;font-size:calc(11.5*var(--u)*1px);line-height:1;letter-spacing:.14em;font-weight:500;text-transform:uppercase;color:var(--lb-ink)}
-.lb-alt i{font-style:normal;color:var(--lb-accent-deep);font-size:calc(9.5*var(--u)*1px);letter-spacing:.1em}
-.lb-ald{margin:7px 0 0;font-size:calc(9.8*var(--u)*1px);line-height:1.45;letter-spacing:.11em;text-transform:uppercase;color:rgba(17,17,17,.52)}
+.lb-alt{display:flex;align-items:center;gap:10px;margin:0;font-size:calc(15*var(--u)*1px);line-height:1;letter-spacing:.13em;font-weight:500;text-transform:uppercase;color:var(--lb-ink);text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.lb-alt i{font-style:normal;color:var(--lb-accent-deep);font-size:calc(11.5*var(--u)*1px);letter-spacing:.1em}
+.lb-ald{margin:8px 0 0;font-size:calc(11.5*var(--u)*1px);line-height:1.45;letter-spacing:.11em;text-transform:uppercase;color:rgba(17,17,17,.6);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .lb-al.lb-right .lb-alt{justify-content:flex-end}
 .lb-al.lb-right .lb-ald{text-align:right}
-.lb-al.lb-white .lb-alt{color:#fff}
-.lb-al.lb-white .lb-ald{color:rgba(255,255,255,.6)}
+.lb-al.lb-white .lb-alt{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.lb-al.lb-white .lb-ald{color:rgba(255,255,255,.62);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.al-hud{border:1px solid rgba(17,17,17,.32);background:rgba(255,255,255,.82);padding:12px 16px 13px;box-shadow:0 16px 34px -24px rgba(17,17,17,.5)}
+.lb-bcode{width:calc(118*var(--u)*1px);height:calc(30*var(--u)*1px);display:block;margin-bottom:10px}
+.lb-bcode path{stroke:rgba(255,255,255,.85);stroke-width:2.4;fill:none}
+.lb-al.lb-right .lb-bcode{margin-left:auto}
 .lb-huddot{width:7px;height:7px;border-radius:50%;background:var(--lb-accent);flex-shrink:0;box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:lb-hudp 2.2s ease-out infinite}
 @keyframes lb-hudp{0%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
 .lb-seq{display:none}
 #lb-root.lb-sh1 .lb-seq1{display:inline}
 #lb-root.lb-sh2 .lb-seq2{display:inline}
 #lb-root.lb-sh3 .lb-seq3{display:inline}
-#lb-root.lb-ann .al-hud,#lb-root.lb-ann .al-fl{opacity:1;translate:0 0}
-#lb-root.lb-ann.lb-sh1 .al-a2,#lb-root.lb-ann.lb-sh1 .al-a4,#lb-root.lb-ann.lb-sh2 .al-b5,#lb-root.lb-ann.lb-sh2 .al-b6,#lb-root.lb-ann.lb-sh3 .al-c7,#lb-root.lb-ann.lb-sh3 .al-c8{opacity:1;translate:0 0}
+#lb-root.lb-ann .al-hud,#lb-root.lb-ann .al-fl,#lb-root.lb-ann .al-man{opacity:1;translate:0 0}
+#lb-root.lb-ann.lb-sh1 .al-a2,#lb-root.lb-ann.lb-sh1 .al-a4,#lb-root.lb-ann.lb-sh1 .al-a7,#lb-root.lb-ann.lb-sh1 .al-a8,#lb-root.lb-ann.lb-sh2 .al-b5,#lb-root.lb-ann.lb-sh2 .al-b6,#lb-root.lb-ann.lb-sh2 .al-b7,#lb-root.lb-ann.lb-sh2 .al-b8,#lb-root.lb-ann.lb-sh3 .al-c7,#lb-root.lb-ann.lb-sh3 .al-c8,#lb-root.lb-ann.lb-sh3 .al-c9,#lb-root.lb-ann.lb-sh3 .al-c10{opacity:1;translate:0 0}
 #lb-root.lb-ann.lb-sh1 .al-a2{transition-delay:.12s}
 #lb-root.lb-ann.lb-sh1 .al-a4{transition-delay:.24s}
+#lb-root.lb-ann.lb-sh1 .al-a7{transition-delay:.36s}
+#lb-root.lb-ann.lb-sh1 .al-a8{transition-delay:.48s}
 #lb-root.lb-ann.lb-sh2 .al-b5{transition-delay:.12s}
 #lb-root.lb-ann.lb-sh2 .al-b6{transition-delay:.24s}
+#lb-root.lb-ann.lb-sh2 .al-b7{transition-delay:.36s}
+#lb-root.lb-ann.lb-sh2 .al-b8{transition-delay:.48s}
 #lb-root.lb-ann.lb-sh3 .al-c7{transition-delay:.12s}
 #lb-root.lb-ann.lb-sh3 .al-c8{transition-delay:.24s}
+#lb-root.lb-ann.lb-sh3 .al-c9{transition-delay:.36s}
+#lb-root.lb-ann.lb-sh3 .al-c10{transition-delay:.48s}
 .lb-draw path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .85s cubic-bezier(.7,0,.2,1)}
 #lb-root.lb-ann.lb-sh1 .dw-a2 path{stroke-dashoffset:0;transition-delay:.3s}
 #lb-root.lb-ann.lb-sh1 .dw-a4 path{stroke-dashoffset:0;transition-delay:.42s}
+#lb-root.lb-ann.lb-sh1 .dw-a7 path{stroke-dashoffset:0;transition-delay:.54s}
+#lb-root.lb-ann.lb-sh1 .dw-a8 path{stroke-dashoffset:0;transition-delay:.6s}
 #lb-root.lb-ann.lb-sh2 .dw-b5 path{stroke-dashoffset:0;transition-delay:.3s}
+#lb-root.lb-ann.lb-sh2 .dw-b7 path{stroke-dashoffset:0;transition-delay:.42s}
+#lb-root.lb-ann.lb-sh2 .dw-b8 path{stroke-dashoffset:0;transition-delay:.54s}
 #lb-root.lb-ann.lb-sh3 .dw-c7 path{stroke-dashoffset:0;transition-delay:.3s}
 #lb-root.lb-ann.lb-sh3 .dw-c8 path,#lb-root.lb-ann.lb-sh3 .dw-c8h path{stroke-dashoffset:0;transition-delay:.42s}
-#lb-root.lb-ann.lb-sh1 .dt-a2,#lb-root.lb-ann.lb-sh1 .dt-a4,#lb-root.lb-ann.lb-sh2 .dt-b5,#lb-root.lb-ann.lb-sh2 .dt-b6,#lb-root.lb-ann.lb-sh3 .dt-c7,#lb-root.lb-ann.lb-sh3 .dt-c8{opacity:1}
+#lb-root.lb-ann.lb-sh3 .dw-c9 path,#lb-root.lb-ann.lb-sh3 .dw-c10 path{stroke-dashoffset:0;transition-delay:.54s}
+#lb-root.lb-ann.lb-sh1 .dt-a2,#lb-root.lb-ann.lb-sh1 .dt-a4,#lb-root.lb-ann.lb-sh1 .dt-a7,#lb-root.lb-ann.lb-sh1 .dt-a8,#lb-root.lb-ann.lb-sh2 .dt-b5,#lb-root.lb-ann.lb-sh2 .dt-b6,#lb-root.lb-ann.lb-sh2 .dt-b7,#lb-root.lb-ann.lb-sh2 .dt-b8,#lb-root.lb-ann.lb-sh3 .dt-c7,#lb-root.lb-ann.lb-sh3 .dt-c8,#lb-root.lb-ann.lb-sh3 .dt-c9,#lb-root.lb-ann.lb-sh3 .dt-c10{opacity:1}
 .lb-hp .lb-vfx{display:none}
+.lb-hp .al-fl{display:none}
+.lb-hp .al-hud{left:16px!important;top:74px!important}
+.lb-hp .al-man{left:auto!important;right:14px!important;top:auto!important;bottom:40px!important}
+.lb-hp .lb-opill{bottom:118px}
+.lb-hp .lb-letters{font-size:calc(150*var(--u)*1px)}
 @media (prefers-reduced-motion:reduce){
   #lb-root .lb-vfx,#lb-root .lb-al,#lb-root .lb-draw path,#lb-root .lb-vfx circle{transition:none!important;animation:none!important}
   .lb-hfx svg,.lb-hal,.lb-huddot{animation:none!important}
+  .lb-corner,.lb-sprog{transition:none!important}
 }
 
 .lb-land .lb-strip{top:calc(14*var(--u)*1px);gap:calc(48*var(--u)*1px)}
@@ -446,6 +479,7 @@ export function LandingPage() {
   const stripRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<HTMLDivElement[]>([])
   const pillRef = useRef<HTMLAnchorElement>(null)
+  const sprogRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const root = rootRef.current!
@@ -462,6 +496,7 @@ export function LandingPage() {
     const readout = readoutRef.current!
     const strip = stripRef.current!
     const pill = pillRef.current!
+    const sprog = sprogRef.current!
 
     registerHl()
 
@@ -483,6 +518,7 @@ export function LandingPage() {
       lettersW: 0,
       dur: 4.04,
       cur: 0,
+      lastSeek: -1,
       lastScroll: 0,
       lastT: 0,
       frameT: 0,
@@ -502,6 +538,7 @@ export function LandingPage() {
     let lastShot = 0
     let lastAnn = false
     let lastSettled = false
+    let lastProg = -1
 
     // card sweep caches (no per-frame DOM reads)
     const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
@@ -547,7 +584,7 @@ export function LandingPage() {
       st.lettersW = letters.offsetWidth
       st.trackTop = track.getBoundingClientRect().top + window.scrollY
       const B = ((st.stripW + 0.45 * st.vw) / st.vw) * 1.1
-      st.trackH = (1 + 2.4 + B) * st.vh
+      st.trackH = (1 + 1.6 + B) * st.vh
       track.style.height = `${st.trackH}px`
       measureCards()
       // start parked off-screen right (matches r = 0 state)
@@ -572,7 +609,7 @@ export function LandingPage() {
         if (st.cur > 0) video.currentTime = st.cur
       }
       if (st.hp) {
-        const w = 1.55 * st.vw
+        const w = 1.75 * st.vw
         const hgt = (w * 1080) / 1920
         video.style.width = `${w}px`
         video.style.height = `${hgt}px`
@@ -673,86 +710,134 @@ export function LandingPage() {
     if (reduced) heroVideo.pause()
     else heroVideo.play().catch(() => {})
 
-    // ---------- stats reveals ----------
-    let counted = STATS.map(() => false)
+    // ---------- statement sheet — replays on EVERY viewport entry ----------
+    const ab = root.querySelector('.lb-ab')!
+    const kicker = ab.querySelector('.lb-kicker')!
+    const statementEls: Element[] = [kicker, ...bigLines, ph, intro]
+    const counted = STATS.map(() => false)
+    const countGen = STATS.map(() => 0)
+    const stTimers: number[] = []
+
+    function formatStat(s: (typeof STATS)[number], v: number) {
+      if (s.fmt === 'pct') return `${v.toFixed(1)}%`
+      const n = Math.round(v)
+      return n >= 1000
+        ? `${Math.floor(n / 1000)}\u2009${String(n % 1000).padStart(3, '0')}+`
+        : `${n}+`
+    }
+
     function runCount(i: number) {
       if (counted[i]) return
       counted[i] = true
       const s = STATS[i]
       if (s.fmt === 'static') return
       const el = nRefs.current[i]
+      const gen = countGen[i]
       const t0c = performance.now()
       function tick(now: number) {
+        if (gen !== countGen[i]) return
         const p = Math.min(1, (now - t0c) / 1600)
-        const k = 1 - Math.pow(1 - p, 3)
-        const v = k * s.target
-        if (s.fmt === 'pct') el.textContent = `${v.toFixed(1)}%`
-        else {
-          const n = Math.round(v)
-          el.textContent =
-            n >= 1000 ? `${Math.floor(n / 1000)}\u2009${String(n % 1000).padStart(3, '0')}+` : `${n}+`
-        }
+        const kv = 1 - Math.pow(1 - p, 3)
+        el.textContent = formatStat(s, kv * s.target)
         if (p < 1) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
     }
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries) {
-          if (!en.isIntersecting) continue
-          const el = en.target
-          io.unobserve(el)
-          const idx = liRefs.current.indexOf(el as HTMLLIElement)
-          if (el === ph) {
-            if (!reduced) {
-              ph.animate(
-                [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
-                { duration: 1100, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' },
-              )
-              phImg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], {
-                duration: 1600,
-                easing: 'cubic-bezier(.2,.7,.2,1)',
-                fill: 'backwards',
-              })
-              fadeUp(intro, 14, 250, 900)
-            } else {
-              intro.classList.remove('lb-ent')
-            }
-            ph.classList.remove('lb-ent')
-          } else if (el === intro) {
-            if (reduced) intro.classList.remove('lb-ent')
-          } else if (bigLines.includes(el as HTMLSpanElement)) {
-            if (!reduced) glitch(el, 0)
-            else el.classList.remove('lb-ent')
-          } else if (idx >= 0) {
-            const li = el as HTMLLIElement
-            const n = nRefs.current[idx]
-            if (!reduced) {
-              li.animate(
-                [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
-              )
-              glitch(n, 60)
-              li.classList.add('lb-hair-run')
-              requestAnimationFrame(() => li.style.setProperty('--lb-hl', '1'))
-            } else {
-              n.classList.remove('lb-ent')
-              li.style.setProperty('--lb-hl', '1')
-            }
-            runCount(idx)
-          }
-        }
-      },
-      { threshold: 0, rootMargin: '0px 0px -15% 0px' },
-    )
-    io.observe(ph)
-    io.observe(intro)
-    bigLines.forEach((l) => io.observe(l))
-    liRefs.current.forEach((li) => io.observe(li))
+    function clearStTimers() {
+      while (stTimers.length) window.clearTimeout(stTimers.pop())
+    }
 
-    // footer reveals
-    const fents = Array.from(root.querySelectorAll<HTMLElement>('.lb-fent'))
+    function cancelAnims(el: Element) {
+      el.getAnimations().forEach((a) => {
+        try {
+          a.cancel()
+        } catch {
+          /* noop */
+        }
+      })
+    }
+
+    function resetStatement() {
+      clearStTimers()
+      for (let i = 0; i < STATS.length; i++) countGen[i]++
+      statementEls.forEach((el) => {
+        cancelAnims(el)
+        el.classList.add('lb-ent')
+      })
+      cancelAnims(phImg)
+      liRefs.current.forEach((li, i) => {
+        cancelAnims(li)
+        cancelAnims(nRefs.current[i])
+        li.classList.remove('lb-hair-run')
+        li.style.setProperty('--lb-hl', '0')
+        nRefs.current[i].classList.add('lb-ent')
+        nRefs.current[i].textContent = STATS[i].zero
+        counted[i] = false
+      })
+    }
+
+    function playStatement() {
+      if (reduced) {
+        statementEls.forEach((el) => el.classList.remove('lb-ent'))
+        liRefs.current.forEach((li, i) => {
+          li.style.setProperty('--lb-hl', '1')
+          nRefs.current[i].classList.remove('lb-ent')
+          nRefs.current[i].textContent =
+            STATS[i].fmt === 'static' ? STATS[i].zero : formatStat(STATS[i], STATS[i].target)
+          counted[i] = true
+        })
+        return
+      }
+      fadeUp(kicker, 10, 0)
+      bigLines.forEach((ln, i) => glitch(ln, 60 + i * 130))
+      ph
+        .animate(
+          [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+          { duration: 1100, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'backwards' },
+        )
+        .onfinish = () => ph.classList.remove('lb-ent')
+      phImg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], {
+        duration: 1600,
+        easing: 'cubic-bezier(.2,.7,.2,1)',
+        fill: 'backwards',
+      })
+      fadeUp(intro, 14, 250, 900)
+      liRefs.current.forEach((li, i) => {
+        stTimers.push(
+          window.setTimeout(() => {
+            li.animate(
+              [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' },
+            )
+            glitch(nRefs.current[i], 60)
+            li.classList.add('lb-hair-run')
+            requestAnimationFrame(() => li.style.setProperty('--lb-hl', '1'))
+            runCount(i)
+          }, 140 + i * 110),
+        )
+      })
+    }
+
+    const ioIn = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) if (en.isIntersecting) playStatement()
+      },
+      { threshold: 0, rootMargin: '0px 0px -12% 0px' },
+    )
+    const ioOut = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) if (!en.isIntersecting) resetStatement()
+      },
+      { threshold: 0, rootMargin: '90px 0px 90px 0px' },
+    )
+    ioIn.observe(ab)
+    ioOut.observe(ab)
+
+    // footer reveals (statement-sheet items are handled by the replay observers)
+    const fents = Array.from(root.querySelectorAll<HTMLElement>('.lb-fent')).filter(
+      (el) => !ab.contains(el),
+    )
     let ioF: IntersectionObserver | null = null
     if (fents.length) {
       ioF = new IntersectionObserver(
@@ -813,9 +898,14 @@ export function LandingPage() {
 
       // services scrub (skipped entirely while the scene is out of view)
       const trackTop = st.trackTop
-      const A = 2.4
+      const A = 1.6
       const trackInView =
         scrollY + vh > trackTop - 0.25 * vh && scrollY < trackTop + st.trackH + 0.25 * vh
+      // progress hairline parks itself while the scene is off-screen
+      if (!trackInView && lastProg !== -1) {
+        lastProg = -1
+        sprog.style.transform = 'scaleX(0)'
+      }
 
       // aesthetic labeling: cheap class toggles — shot detection follows the
       // (lerped) video time, the master switch gates the whole annotation layer
@@ -857,25 +947,37 @@ export function LandingPage() {
       }
 
       const target = q * (st.dur - 1 / 48)
-      // frame-rate independent smoothing (same feel at 60 / 120 / 144 Hz)
+      // frame-rate independent smoothing with a catch-up gear after fast flicks
       const dtf = Math.min(100, Math.max(1, now - (st.frameT || now)))
       st.frameT = now
-      const sm = 1 - Math.pow(1 - 0.22, dtf / 16.67)
+      const lag = Math.abs(target - st.cur)
+      const smF = lag > 0.55 ? 0.36 : 0.24
+      const sm = 1 - Math.pow(1 - smF, dtf / 16.67)
       st.cur += (target - st.cur) * (reduced ? 1 : sm)
-      if (
-        Math.abs(target - st.cur) > 0.02 &&
-        !video.seeking &&
-        video.readyState >= 1
-      ) {
-        video.currentTime = Math.max(0, Math.min(st.dur - 0.001, st.cur))
+      // quantized seeks: land only on the footage's 30fps frame grid and only
+      // when the decoder is idle — no seek-thrash, steady filmic steps
+      const tQ = Math.round(st.cur * 30) / 30
+      if (tQ !== st.lastSeek && !video.seeking && video.readyState >= 1) {
+        st.lastSeek = tQ
+        video.currentTime = Math.max(0, Math.min(st.dur - 0.001, tQ))
       }
 
       const Bv = Bv0
       const r = rAnn
+      // the giant letters pre-drift during the approach so something is always
+      // in motion; the strip stays parked (its white headline would be invisible
+      // on the white footage and its amber accent would clip at the edge)
       const stripX = vw - r * (st.stripW + 0.45 * vw)
       strip.style.transform = `translate3d(${stripX}px,0,0)`
-      const lettersX = vw - r * (st.lettersW + vw)
+      const lettersX = vw - q * 0.2 * vw - r * (st.lettersW + vw)
       letters.style.transform = `translate3d(${lettersX}px,0,0)`
+
+      // scrub progress hairline (transform-only, quantized writes)
+      const pQ = Math.round(q * 200) / 200
+      if (pQ !== lastProg) {
+        lastProg = pQ
+        sprog.style.transform = `scaleX(${pQ})`
+      }
 
       // card text sweep (cached offsets, quantized, skipped off-screen)
       cardRefs.current.forEach((_, i) => {
@@ -972,8 +1074,10 @@ export function LandingPage() {
       window.clearTimeout(failsafe)
       window.removeEventListener('resize', onResize)
       disposeVideoListener?.()
-      io.disconnect()
+      ioIn.disconnect()
+      ioOut.disconnect()
       ioF?.disconnect()
+      clearStTimers()
       if (rec) delete window.__recTime
     }
   }, [navigate])
@@ -1278,55 +1382,57 @@ export function LandingPage() {
               <path d="M204 284 h34 M221 267 v34" />
               <path d="M1651 216 h34 M1668 199 v34" />
               <path d="M885 534 h34 M902 517 v34" />
+              <path d="M414 128 h30 M429 113 v30" />
+              <path d="M1786 700 h30 M1801 685 v30" />
               {/* shot 01 — stacker */}
+              <ellipse className="lb-elc" cx="1150" cy="380" rx="152" ry="132" />
               <g className="lb-draw dw-a2">
                 <path d="M1272 168 V212" pathLength="1" />
               </g>
-              <circle className="dt-a2" cx="1272" cy="222" r="5" />
+              <circle className="dt-a2" cx="1272" cy="222" r="6" />
               <g className="lb-draw dw-a4">
                 <path d="M372 588 H436 L512 642" pathLength="1" />
               </g>
-              <circle className="dt-a4" cx="522" cy="650" r="5" />
+              <circle className="dt-a4" cx="522" cy="650" r="6" />
+              <g className="lb-draw dw-a7">
+                <path d="M1345 268 H1288" pathLength="1" />
+              </g>
+              <circle className="dt-a7" cx="1280" cy="268" r="6" />
+              <g className="lb-draw dw-a8">
+                <path d="M1010 662 H1178" pathLength="1" />
+              </g>
+              <circle className="dt-a8" cx="1186" cy="662" r="6" />
               {/* shot 02 — transload */}
               <g className="lb-draw dw-b5">
                 <path d="M1680 168 V548" pathLength="1" />
               </g>
-              <circle className="dt-b5" cx="1680" cy="560" r="5" />
+              <circle className="dt-b5" cx="1680" cy="560" r="6" />
               <path className="lb-ambdash" d="M265 498 V786" />
-              <circle className="dt-b6" cx="265" cy="800" r="5" />
+              <circle className="dt-b6" cx="265" cy="800" r="6" />
+              <g className="lb-draw dw-b7">
+                <path d="M940 134 V206" pathLength="1" />
+              </g>
+              <circle className="dt-b7" cx="940" cy="216" r="6" />
+              <g className="lb-draw dw-b8">
+                <path d="M420 660 H556" pathLength="1" />
+              </g>
+              <circle className="dt-b8" cx="566" cy="660" r="6" />
               {/* shot 03 — road leg */}
               <g className="lb-draw dw-c7">
                 <path d="M806 190 V276" pathLength="1" />
               </g>
-              <circle className="dt-c7" cx="806" cy="288" r="5" />
+              <circle className="dt-c7" cx="806" cy="288" r="6" />
               <g className="lb-draw dw-c8">
                 <path d="M1270 352 H1716" pathLength="1" />
               </g>
               <g className="lb-draw dw-c8h">
                 <path d="M1692 338 L1716 352 L1692 366" pathLength="1" />
               </g>
+              <g className="lb-draw dw-c10">
+                <path d="M1720 262 V322" pathLength="1" />
+              </g>
+              <circle className="dt-c10" cx="1720" cy="330" r="6" />
             </svg>
-
-            {/* persistent HUD */}
-            <div className="lb-al al-hud" style={{ left: '12%', top: '11%' }}>
-              <p className="lb-alt">
-                <span className="lb-huddot" />
-                LIVE — GT-4 TERMINAL
-              </p>
-              <p className="lb-ald">
-                <span className="lb-seq lb-seq1">SEQ 01 — STACKING</span>
-                <span className="lb-seq lb-seq2">SEQ 02 — TRANSLOAD</span>
-                <span className="lb-seq lb-seq3">SEQ 03 — ROAD LEG</span>
-              </p>
-            </div>
-
-            {/* persistent yard tag on the dark floor */}
-            <div className="lb-al lb-white al-fl" style={{ left: '7%', top: '83%' }}>
-              <p className="lb-alt">
-                <i>YD</i>YARD GRID — ROW B / 04
-              </p>
-              <p className="lb-ald">Every slot on record</p>
-            </div>
 
             {/* shot 01 — reach stacker */}
             <div className="lb-al al-a2" style={{ left: '66.4%', top: '8.5%' }}>
@@ -1341,33 +1447,106 @@ export function LandingPage() {
               </p>
               <p className="lb-ald">Max lift 45,000 kg</p>
             </div>
+            <div className="lb-al al-a7" style={{ left: '71%', top: '18%' }}>
+              <p className="lb-alt">
+                <i>03</i>SPREADER LOCKED
+              </p>
+              <p className="lb-ald">Twistlock ×4 · auto</p>
+            </div>
+            <div className="lb-al al-a8" style={{ left: '39.5%', top: '59%' }}>
+              <p className="lb-alt">
+                <i>04</i>ROW B — SLOT 07
+              </p>
+              <p className="lb-ald">40&#39; HC · grounded</p>
+            </div>
 
             {/* shot 02 — transload */}
             <div className="lb-al lb-right al-b5" style={{ right: '10%', top: '8.5%' }}>
               <p className="lb-alt">
-                <i>03</i>HANDOFF — ROAD LEG
+                <i>05</i>HANDOFF — ROAD LEG
               </p>
               <p className="lb-ald">Chassis 40&#39; · 3 axle · Slot 07</p>
             </div>
-            <div className="lb-al al-b6" style={{ left: '10%', top: '42%' }}>
+            <div className="lb-al al-b6" style={{ left: '10%', top: '44.5%' }}>
               <p className="lb-alt">
-                <i>04</i>40&#39; CHASSIS
+                <i>06</i>40&#39; CHASSIS
               </p>
               <p className="lb-ald">3 axle — slide tandem</p>
+            </div>
+            <div className="lb-al al-b7" style={{ left: '46%', top: '9%' }}>
+              <p className="lb-alt">
+                <i>07</i>TWIN-PICK READY
+              </p>
+              <p className="lb-ald">Spreader 40&#39; · mode auto</p>
+            </div>
+            <div className="lb-al al-b8" style={{ left: '10%', top: '60%' }}>
+              <p className="lb-alt">
+                <i>08</i>YARD TCP — GREEN
+              </p>
+              <p className="lb-ald">Chassis swap · 12 min</p>
             </div>
 
             {/* shot 03 — road leg */}
             <div className="lb-al al-c7" style={{ left: '31.5%', top: '11%' }}>
               <p className="lb-alt">
-                <i>05</i>GATE-OUT — 04:12 UTC
+                <i>09</i>GATE-OUT — 04:12 UTC
               </p>
               <p className="lb-ald">Manifest LB-2841 · POD pending</p>
             </div>
             <div className="lb-al al-c8" style={{ left: '66%', top: '26.5%' }}>
               <p className="lb-alt">
-                <i>06</i>NEXT LEG — POD AT DOOR
+                <i>10</i>NEXT LEG — POD AT DOOR
               </p>
             </div>
+            <div className="lb-al lb-white al-c9" style={{ left: '28%', top: '92.5%' }}>
+              <p className="lb-alt">
+                <i>11</i>GROSS 36,410 KG — LEGAL
+              </p>
+              <p className="lb-ald">5 axles · weighbridge ticket</p>
+            </div>
+            <div className="lb-al al-c10 lb-right" style={{ right: '6%', top: '20%' }}>
+              <p className="lb-alt">
+                <i>12</i>TRK 14-B — M2 BOUND
+              </p>
+              <p className="lb-ald">Toll lane 2 · FastTag</p>
+            </div>
+          </div>
+
+          {/* scene chrome — viewport-pinned HUD, corners, manifest + progress */}
+          <div className="lb-ui" aria-hidden="true">
+            <i className="lb-corner c-tl" />
+            <i className="lb-corner c-tr" />
+            <i className="lb-corner c-bl" />
+            <i className="lb-corner c-br" />
+            <div className="lb-al al-hud" style={{ left: '4.5%', top: '9.5%' }}>
+              <p className="lb-alt">
+                <span className="lb-huddot" />
+                LIVE — GT-4 TERMINAL
+              </p>
+              <p className="lb-ald">
+                <span className="lb-seq lb-seq1">SEQ 01 — STACKING</span>
+                <span className="lb-seq lb-seq2">SEQ 02 — TRANSLOAD</span>
+                <span className="lb-seq lb-seq3">SEQ 03 — ROAD LEG</span>
+              </p>
+            </div>
+            <div className="lb-al lb-white al-fl" style={{ left: '4.5%', bottom: '12%' }}>
+              <p className="lb-alt">
+                <i>YD</i>YARD GRID — ROW B / 04
+              </p>
+              <p className="lb-ald">Every slot on record</p>
+            </div>
+            <div className="lb-al lb-white lb-right al-man" style={{ right: '4%', bottom: '20px' }}>
+              <svg className="lb-bcode" viewBox="0 0 120 34" focusable="false">
+                <path d="M4 0V34M12 0V34M16 0V34M26 0V34M34 0V34M44 0V34M48 0V34M58 0V34M62 0V34M72 0V34M82 0V34M86 0V34M96 0V34M106 0V34M110 0V34M116 0V34" />
+              </svg>
+              <p className="lb-alt">
+                <i>LB</i>MANIFEST LB-2841
+              </p>
+              <p className="lb-ald">8 units · seal intact</p>
+            </div>
+          </div>
+          <div className="lb-sprog" aria-hidden="true">
+            <i ref={sprogRef} />
           </div>
           <div className="lb-letters" ref={lettersRef} aria-hidden="true">
             OUR SERVICES
