@@ -69,6 +69,9 @@ const LG_CSS = `
 .lbg-vframe{position:relative;aspect-ratio:16/9;overflow:hidden;background:#141210;border:1px solid rgba(20,19,17,.35)}
 .lbg-vframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .lbg-vframe::after{content:'';position:absolute;inset:10px;border:1px solid rgba(255,255,255,.34);pointer-events:none}
+.lbg-scan{position:absolute;inset:0;z-index:1;pointer-events:none;animation:lbg-scan-m 7.5s linear 1.2s infinite}
+.lbg-scan::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(245,158,11,.6) 50%,transparent 100%)}
+@keyframes lbg-scan-m{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
 .lbg-vcap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.55)}
 .lbg-vlive{display:inline-flex;align-items:center;gap:9px;color:rgba(20,19,17,.78)}
 .lbg-dot{width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:lbg-pulse 2.2s ease-out infinite;flex-shrink:0}
@@ -78,7 +81,8 @@ const LG_CSS = `
 .lbg-meta p b{font-weight:400;color:rgba(20,19,17,.78)}
 
 /* ---------- panel ---------- */
-.lbg-panel{grid-area:panel;width:100%;max-width:464px;justify-self:end;background:#fff;border:1px solid #e5dfd2;box-shadow:0 34px 70px -42px rgba(24,18,8,.35), 0 1px 0 rgba(255,255,255,.8) inset;padding:clamp(30px,3.4vw,44px) clamp(26px,3vw,40px) clamp(24px,2.6vw,32px);animation:lbg-in .85s cubic-bezier(.2,.7,.2,1) .25s backwards}
+.lbg-panel{grid-area:panel;position:relative;width:100%;max-width:464px;justify-self:end;background:#fff;border:1px solid #e5dfd2;box-shadow:0 34px 70px -42px rgba(24,18,8,.35), 0 1px 0 rgba(255,255,255,.8) inset;padding:clamp(30px,3.4vw,44px) clamp(26px,3vw,40px) clamp(24px,2.6vw,32px);animation:lbg-in .85s cubic-bezier(.2,.7,.2,1) .25s backwards}
+.lbg-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f59e0b 0%,rgba(245,158,11,.12) 100%)}
 .lbg-pk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(20,19,17,.45)}
 .lbg-pk b{font-weight:400;color:#b45309}
 .lbg-title{margin-top:14px;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(40px,4.6vw,56px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;color:#141311}
@@ -87,7 +91,7 @@ const LG_CSS = `
 
 .lbg-form{margin-top:26px;display:flex;flex-direction:column;gap:20px}
 .lbg-field label{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,19,17,.5);margin-bottom:6px}
-#lblogin .lbg-input{width:100%;height:44px;border:0;border-bottom:1px solid #ddd6c7;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15px;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
+#lblogin .lbg-input{width:100%;height:46px;border:0;border-bottom:1px solid #ddd6c7;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15.5px;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
 #lblogin .lbg-input::placeholder{color:rgba(20,19,17,.3)}
 #lblogin .lbg-input:focus{outline:none;border-bottom-color:#f59e0b;box-shadow:0 1px 0 0 rgba(245,158,11,.5)}
 
@@ -307,6 +311,7 @@ export function LoginView() {
             >
               <source src="/videos/hero-day.mp4" type="video/mp4" />
             </video>
+            <div className="lbg-scan" aria-hidden="true" />
           </div>
           <div className="lbg-vcap">
             <span className="lbg-vlive">

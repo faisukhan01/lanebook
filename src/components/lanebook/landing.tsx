@@ -96,9 +96,9 @@ const LB_CSS = `
 .lb-hcopy{max-width:680px;will-change:transform,opacity}
 .lb-overline{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-mono),ui-monospace,monospace;font-weight:500;font-size:clamp(11px,.92vw,13.5px);line-height:1;text-transform:uppercase;letter-spacing:.24em;color:var(--lb-accent)}
 .lb-overline::before{content:'';width:36px;height:2px;background:var(--lb-accent);flex-shrink:0}
-.lb-hl{margin-top:16px;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(46px,min(8.6vw,13.5vh),122px);line-height:.97;letter-spacing:.012em;text-transform:uppercase;color:#fff}
+.lb-hl{margin-top:16px;font-family:var(--font-display),Impact,sans-serif;font-weight:700;font-size:clamp(46px,min(8.6vw,13.5vh),122px);line-height:.97;letter-spacing:.012em;text-transform:uppercase;color:#fff;text-shadow:0 2px 26px rgba(11,8,5,.4)}
 .lb-hl .lb-accentw{color:var(--lb-accent)}
-.lb-ln{display:block;white-space:nowrap;will-change:transform,clip-path}
+.lb-ln{display:block;white-space:nowrap}
 .lb-lede{margin-top:24px;font-family:var(--font-body),system-ui,sans-serif;font-weight:400;font-size:clamp(15px,1.3vw,18px);line-height:1.55;color:rgba(255,255,255,.85);max-width:470px}
 .lb-btns{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px}
 #lb-root .lb-pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 28px;border-radius:999px;border:1.3px solid var(--lb-accent);font-family:var(--font-mono),ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
@@ -110,6 +110,28 @@ const LB_CSS = `
 .lb-hchips{position:absolute;left:clamp(22px,7vw,104px);right:clamp(22px,7vw,104px);bottom:26px;z-index:2;display:flex;flex-wrap:wrap;gap:12px 30px;list-style:none}
 .lb-hchip{display:flex;align-items:center;gap:10px;font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
 .lb-hchip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lb-accent);flex-shrink:0}
+
+/* ---------- hero aesthetic labeling (mono HUD + hairline doodles) ----------
+ * Static overlay, CSS-only entrance: zero per-frame JS, zero repaint —
+ * scroll smoothness is non-negotiable, so the layer never touches the
+ * rAF loop. */
+.lb-hfx{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:var(--font-mono),ui-monospace,monospace}
+.lb-hfx svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;animation:lb-hfx-in 1s cubic-bezier(.2,.7,.2,1) 1.5s backwards}
+.lb-hfx path{fill:none;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.lb-hfx .h-cross{stroke:rgba(255,255,255,.42)}
+.lb-hfx .h-brk{stroke:rgba(255,255,255,.4)}
+.lb-hfx .h-route{stroke:rgba(245,158,11,.8);stroke-dasharray:5 6}
+.lb-hfx .h-dim{stroke:rgba(255,255,255,.26);stroke-dasharray:2 5}
+.lb-hfx circle{fill:var(--lb-accent);stroke:none}
+.lb-hfx .h-open{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.lb-hal{position:absolute;white-space:nowrap;animation:lb-hfx-in .8s cubic-bezier(.2,.7,.2,1) backwards;text-shadow:0 1px 10px rgba(11,8,5,.55)}
+.lb-halt{display:flex;align-items:center;gap:9px;margin:0;font-size:clamp(9.5px,.8vw,11.5px);line-height:1;letter-spacing:.16em;font-weight:500;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.lb-halt i{font-style:normal;color:var(--lb-accent);font-size:.82em;letter-spacing:.12em}
+.lb-hald{margin:7px 0 0;font-size:clamp(8.5px,.7vw,10px);line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.52)}
+.lb-hal.lb-right .lb-halt{justify-content:flex-end}
+.lb-hal.lb-right .lb-hald{text-align:right}
+@keyframes lb-hfx-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+#lb-root.lb-hp .hfx-m{display:none}
 
 /* ---------- footer ---------- */
 .lb-foot{position:relative;z-index:5;background:#0b0a08;color:#fff;overflow:hidden}
@@ -273,6 +295,7 @@ const LB_CSS = `
 .lb-hp .lb-vfx{display:none}
 @media (prefers-reduced-motion:reduce){
   #lb-root .lb-vfx,#lb-root .lb-al,#lb-root .lb-draw path,#lb-root .lb-vfx circle{transition:none!important;animation:none!important}
+  .lb-hfx svg,.lb-hal,.lb-huddot{animation:none!important}
 }
 
 .lb-land .lb-strip{top:calc(14*var(--u)*1px);gap:calc(48*var(--u)*1px)}
@@ -478,6 +501,7 @@ export function LandingPage() {
     let heroPaused = false
     let lastShot = 0
     let lastAnn = false
+    let lastSettled = false
 
     // card sweep caches (no per-frame DOM reads)
     const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
@@ -644,8 +668,6 @@ export function LandingPage() {
       fadeUp(root.querySelector('.lb-btns')!, 14, 1040)
       failsafe = window.setTimeout(() => root.classList.add('lb-anim-done'), 4000)
     }
-    const entranceDoneAt = t0 + 1420
-
     // ---------- hero video (real stock footage, muted looping bg) ----------
     heroVideo.muted = true
     if (reduced) heroVideo.pause()
@@ -767,8 +789,11 @@ export function LandingPage() {
       }
 
       // hero progress. In-flow hero: k ramps 0 → 1 across the first 72% of
-      // the hero's exit. The copy drifts up gently and dissolves while text
-      // and video leave the screen together — no pinned-video dead zone.
+      // the hero's exit. The copy drifts up and dissolves as ONE composited
+      // unit — transform/opacity writes only. Per-line text-shadow / clip-path
+      // glitching was removed: those forced full glyph repaints of the huge
+      // headline on every scrolled frame, which is exactly what made scrolling
+      // feel stuck. The compositor now owns the whole effect — butter smooth.
       const k = clamp01(scrollY / (st.heroH * 0.72))
       const kQ = Math.round(k * 200) / 200
       if (kQ !== lastK) {
@@ -776,21 +801,6 @@ export function LandingPage() {
         const copy = copyRef.current!
         copy.style.opacity = String(1 - 0.55 * kQ)
         copy.style.transform = `translate3d(0,${-70 * kQ}px,0)`
-        if (now > entranceDoneAt || reduced) {
-          hlLines.forEach((ln, i) => {
-            if (kQ <= 0) {
-              ln.style.transform = ''
-              ln.style.textShadow = ''
-              ln.style.clipPath = ''
-              return
-            }
-            const j = ((Math.floor(kQ * 16) * 9301 + 49297) % 233280) / 233280 - 0.5
-            const o = j * 0.09 * (i % 2 === 0 ? 1 : -1)
-            ln.style.transform = `translateX(${o}em)`
-            ln.style.textShadow = `${-1.6 * o}em 0 0 rgba(${ACCENT_RGB},${0.7 * kQ + 0.15}), ${0.8 * o}em 0 0 rgba(0,0,0,.4)`
-            ln.style.clipPath = `inset(0 ${kQ * kQ * 100}% 0 0)`
-          })
-        }
       }
 
       // hero video power (pause once the hero has fully left the viewport)
@@ -841,7 +851,10 @@ export function LandingPage() {
       st.lastT = now
 
       const settled = q >= 0.94
-      root.classList.toggle('lb-ph1', settled)
+      if (settled !== lastSettled) {
+        lastSettled = settled
+        root.classList.toggle('lb-ph1', settled)
+      }
 
       const target = q * (st.dur - 1 / 48)
       // frame-rate independent smoothing (same feel at 60 / 120 / 144 Hz)
@@ -1094,6 +1107,54 @@ export function LandingPage() {
             />
           </video>
           <div className="lb-hshade" aria-hidden="true" />
+          {/* aesthetic labeling — mono HUD tags + hairline doodles over the footage */}
+          <div className="lb-hfx" aria-hidden="true">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false" className="hfx-m">
+              {/* registration plus-marks */}
+              <path className="h-cross" d="M148 150 h30 M163 135 v30" />
+              <path className="h-cross" d="M552 764 h30 M567 749 v30" />
+              {/* framing brackets around the route corridor */}
+              <path className="h-brk" d="M1148 176 V142 H1184" />
+              <path className="h-brk" d="M1388 668 V704 H1352" />
+              {/* route — pickup to pod, dashed with interval ticks */}
+              <path className="h-route" d="M1268 236 V582" />
+              <path className="h-route" d="M1261 582 L1268 594 L1275 582" />
+              <circle cx="1268" cy="236" r="4.5" />
+              <circle className="h-open" cx="1268" cy="594" r="4.5" />
+              <path className="h-dim" d="M1259 328 H1277 M1259 415 H1277 M1259 502 H1277" />
+            </svg>
+
+            {/* live HUD — top right */}
+            <div className="lb-hal" style={{ right: '4.5%', top: 'max(88px, 12.5%)', animationDelay: '1.55s' }}>
+              <p className="lb-halt">
+                <span className="lb-huddot" />
+                LIVE — M2 MOTORWAY
+              </p>
+              <p className="lb-hald">CAM 07 · 31.52°N 74.35°E</p>
+            </div>
+
+            {/* route waypoints */}
+            <div className="lb-hal lb-right hfx-m" style={{ right: '14%', top: '22.5%', animationDelay: '1.7s' }}>
+              <p className="lb-halt">
+                <i>01</i>PICKUP — LHE GATE 08:12
+              </p>
+              <p className="lb-hald">Sealed · BOL on file</p>
+            </div>
+            <div className="lb-hal lb-right hfx-m" style={{ right: '14%', top: '64.5%', animationDelay: '1.85s' }}>
+              <p className="lb-halt">
+                <i>02</i>POD SIGNED — ISB 15:47
+              </p>
+              <p className="lb-hald">Geofence · 14:32 UTC</p>
+            </div>
+
+            {/* rolling stock tag — bottom right, above the chips */}
+            <div className="lb-hal lb-right hfx-m" style={{ right: '4.5%', bottom: '92px', animationDelay: '2s' }}>
+              <p className="lb-halt">
+                <i>TRK 14-B</i>GPS LOCKED
+              </p>
+              <p className="lb-hald">62 km/h · Lane 2 · Axles 3</p>
+            </div>
+          </div>
           <div className="lb-hinner">
             <div className="lb-hcopy" ref={copyRef}>
               <p className="lb-overline lb-ent">One network. One record.</p>
