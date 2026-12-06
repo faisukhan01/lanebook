@@ -16,12 +16,12 @@ import { useEffect, useRef, useState } from 'react'
 import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useAppStore } from '@/lib/store/app-store'
 
-const VIDEO_1080 =
-  'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4'
-const VIDEO_720 =
-  'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4'
-const VIDEO_POSTER =
-  'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg'
+// Self-hosted and re-encoded all-intra (every frame a keyframe): scroll-scrubbed
+// seeks resolve in a single frame decode, which is what keeps the services
+// scene butter-smooth instead of hitching on network range requests.
+const VIDEO_1080 = '/videos/scene-stack-hd.mp4'
+const VIDEO_720 = '/videos/scene-stack-sd.mp4'
+const VIDEO_POSTER = '/videos/scene-stack-poster.jpg'
 const PORT_PHOTO =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261116_131941_31d10ef7-4bff-4a6b-94a7-27e15c950f26.png&w=1200&q=85'
 
@@ -231,6 +231,50 @@ const LB_CSS = `
 .lb-hp .lb-card{width:calc(250*var(--u)*1px)}
 .lb-hp .lb-card p{font-size:calc(13*var(--u)*1px)}
 .lb-hp .lb-readout{left:20px;top:22px;font-size:11px}
+
+/* ---------- scene annotations (aesthetic labeling + doodles) ---------- */
+.lb-vfx{position:absolute;z-index:1;pointer-events:none;font-family:var(--font-mono),ui-monospace,monospace;color:var(--lb-ink)}
+.lb-vfx svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.lb-vfx path{fill:none;stroke:rgba(17,17,17,.4);stroke-width:1.3;vector-effect:non-scaling-stroke}
+.lb-vfx .lb-ambdash{stroke:var(--lb-accent);stroke-width:1.5;stroke-dasharray:5 6;opacity:0;transition:opacity .5s ease .2s}
+#lb-root.lb-ann.lb-sh2 .lb-ambdash{opacity:1}
+.lb-vfx circle{fill:var(--lb-accent);stroke:none;opacity:0;transition:opacity .45s ease .5s}
+#lb-root .lb-vfx{opacity:0;transition:opacity .55s ease}
+#lb-root.lb-ann .lb-vfx{opacity:1}
+.lb-al{position:absolute;opacity:0;translate:0 12px;transition:opacity .5s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1);white-space:nowrap}
+.lb-alt{display:flex;align-items:center;gap:9px;margin:0;font-size:calc(11.5*var(--u)*1px);line-height:1;letter-spacing:.14em;font-weight:500;text-transform:uppercase;color:var(--lb-ink)}
+.lb-alt i{font-style:normal;color:var(--lb-accent-deep);font-size:calc(9.5*var(--u)*1px);letter-spacing:.1em}
+.lb-ald{margin:7px 0 0;font-size:calc(9.8*var(--u)*1px);line-height:1.45;letter-spacing:.11em;text-transform:uppercase;color:rgba(17,17,17,.52)}
+.lb-al.lb-right .lb-alt{justify-content:flex-end}
+.lb-al.lb-right .lb-ald{text-align:right}
+.lb-al.lb-white .lb-alt{color:#fff}
+.lb-al.lb-white .lb-ald{color:rgba(255,255,255,.6)}
+.lb-huddot{width:7px;height:7px;border-radius:50%;background:var(--lb-accent);flex-shrink:0;box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:lb-hudp 2.2s ease-out infinite}
+@keyframes lb-hudp{0%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.lb-seq{display:none}
+#lb-root.lb-sh1 .lb-seq1{display:inline}
+#lb-root.lb-sh2 .lb-seq2{display:inline}
+#lb-root.lb-sh3 .lb-seq3{display:inline}
+#lb-root.lb-ann .al-hud,#lb-root.lb-ann .al-fl{opacity:1;translate:0 0}
+#lb-root.lb-ann.lb-sh1 .al-a2,#lb-root.lb-ann.lb-sh1 .al-a4,#lb-root.lb-ann.lb-sh2 .al-b5,#lb-root.lb-ann.lb-sh2 .al-b6,#lb-root.lb-ann.lb-sh3 .al-c7,#lb-root.lb-ann.lb-sh3 .al-c8{opacity:1;translate:0 0}
+#lb-root.lb-ann.lb-sh1 .al-a2{transition-delay:.12s}
+#lb-root.lb-ann.lb-sh1 .al-a4{transition-delay:.24s}
+#lb-root.lb-ann.lb-sh2 .al-b5{transition-delay:.12s}
+#lb-root.lb-ann.lb-sh2 .al-b6{transition-delay:.24s}
+#lb-root.lb-ann.lb-sh3 .al-c7{transition-delay:.12s}
+#lb-root.lb-ann.lb-sh3 .al-c8{transition-delay:.24s}
+.lb-draw path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .85s cubic-bezier(.7,0,.2,1)}
+#lb-root.lb-ann.lb-sh1 .dw-a2 path{stroke-dashoffset:0;transition-delay:.3s}
+#lb-root.lb-ann.lb-sh1 .dw-a4 path{stroke-dashoffset:0;transition-delay:.42s}
+#lb-root.lb-ann.lb-sh2 .dw-b5 path{stroke-dashoffset:0;transition-delay:.3s}
+#lb-root.lb-ann.lb-sh3 .dw-c7 path{stroke-dashoffset:0;transition-delay:.3s}
+#lb-root.lb-ann.lb-sh3 .dw-c8 path,#lb-root.lb-ann.lb-sh3 .dw-c8h path{stroke-dashoffset:0;transition-delay:.42s}
+#lb-root.lb-ann.lb-sh1 .dt-a2,#lb-root.lb-ann.lb-sh1 .dt-a4,#lb-root.lb-ann.lb-sh2 .dt-b5,#lb-root.lb-ann.lb-sh2 .dt-b6,#lb-root.lb-ann.lb-sh3 .dt-c7,#lb-root.lb-ann.lb-sh3 .dt-c8{opacity:1}
+.lb-hp .lb-vfx{display:none}
+@media (prefers-reduced-motion:reduce){
+  #lb-root .lb-vfx,#lb-root .lb-al,#lb-root .lb-draw path,#lb-root .lb-vfx circle{transition:none!important;animation:none!important}
+}
+
 .lb-land .lb-strip{top:calc(14*var(--u)*1px);gap:calc(48*var(--u)*1px)}
 .lb-land .lb-lead{flex-direction:row;gap:calc(28*var(--u)*1px)}
 .lb-land .lb-sh{font-size:calc(34*var(--u)*1px)}
@@ -373,6 +417,7 @@ export function LandingPage() {
   const trackRef = useRef<HTMLElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const vfxRef = useRef<HTMLDivElement>(null)
   const lettersRef = useRef<HTMLDivElement>(null)
   const readoutRef = useRef<HTMLDivElement>(null)
   const stripRef = useRef<HTMLDivElement>(null)
@@ -389,6 +434,7 @@ export function LandingPage() {
     const track = trackRef.current!
     const scene = sceneRef.current!
     const video = videoRef.current!
+    const vfx = vfxRef.current!
     const letters = lettersRef.current!
     const readout = readoutRef.current!
     const strip = stripRef.current!
@@ -416,6 +462,7 @@ export function LandingPage() {
       cur: 0,
       lastScroll: 0,
       lastT: 0,
+      frameT: 0,
       speed: 0,
       recSpeed: 0,
     }
@@ -429,6 +476,8 @@ export function LandingPage() {
     let lastSpd = -1
     let lastNavScrolled = false
     let heroPaused = false
+    let lastShot = 0
+    let lastAnn = false
 
     // card sweep caches (no per-frame DOM reads)
     const cardTexts: HTMLElement[][] = cardRefs.current.map((c) =>
@@ -519,6 +568,12 @@ export function LandingPage() {
         scene.style.setProperty('--scene-line', `${(st.vh - hgt) / 2 + 0.9 * hgt}px`)
         root.style.setProperty('--edge-px', `${(st.vh - hgt) / 2 + 0.448 * hgt}px`)
       }
+      // the annotation layer tracks the video box 1:1 so labels stay glued
+      // to the footage across breakpoints
+      vfx.style.left = video.style.left
+      vfx.style.top = video.style.top
+      vfx.style.width = video.style.width
+      vfx.style.height = video.style.height
     }
 
     // ---------- entrance ----------
@@ -751,9 +806,29 @@ export function LandingPage() {
       const A = 2.4
       const trackInView =
         scrollY + vh > trackTop - 0.25 * vh && scrollY < trackTop + st.trackH + 0.25 * vh
+
+      // aesthetic labeling: cheap class toggles — shot detection follows the
+      // (lerped) video time, the master switch gates the whole annotation layer
+      const Bv0 = ((st.stripW + 0.45 * vw) / vw) * 1.1
+      const qAnn = clamp01((scrollY - trackTop) / (A * vh))
+      const rAnn = clamp01((scrollY - trackTop - A * vh) / (Bv0 * vh))
+      const annOn = trackInView && qAnn > 0.015 && rAnn < 0.045
+      if (annOn !== lastAnn) {
+        lastAnn = annOn
+        root.classList.toggle('lb-ann', annOn)
+      }
+      if (trackInView) {
+        const shot = st.cur < 1.15 ? 1 : st.cur < 3.3 ? 2 : 3
+        if (shot !== lastShot) {
+          lastShot = shot
+          root.classList.toggle('lb-sh1', shot === 1)
+          root.classList.toggle('lb-sh2', shot === 2)
+          root.classList.toggle('lb-sh3', shot === 3)
+        }
+      }
       if (!trackInView) return
 
-      const q = clamp01((scrollY - trackTop) / (A * vh))
+      const q = qAnn
       let speedNow = 0
       if (rec) {
         speedNow = st.recSpeed
@@ -769,17 +844,21 @@ export function LandingPage() {
       root.classList.toggle('lb-ph1', settled)
 
       const target = q * (st.dur - 1 / 48)
-      st.cur += (target - st.cur) * (reduced ? 1 : 0.2)
+      // frame-rate independent smoothing (same feel at 60 / 120 / 144 Hz)
+      const dtf = Math.min(100, Math.max(1, now - (st.frameT || now)))
+      st.frameT = now
+      const sm = 1 - Math.pow(1 - 0.22, dtf / 16.67)
+      st.cur += (target - st.cur) * (reduced ? 1 : sm)
       if (
-        Math.abs(target - st.cur) > 0.028 &&
+        Math.abs(target - st.cur) > 0.02 &&
         !video.seeking &&
         video.readyState >= 1
       ) {
         video.currentTime = Math.max(0, Math.min(st.dur - 0.001, st.cur))
       }
 
-      const Bv = ((st.stripW + 0.45 * vw) / vw) * 1.1
-      const r = clamp01((scrollY - trackTop - A * vh) / (Bv * vh))
+      const Bv = Bv0
+      const r = rAnn
       const stripX = vw - r * (st.stripW + 0.45 * vw)
       strip.style.transform = `translate3d(${stripX}px,0,0)`
       const lettersX = vw - r * (st.lettersW + vw)
@@ -790,7 +869,7 @@ export function LandingPage() {
         const left = stripX + cardOffsets[i]
         if (left > vw + 40 || left + cardWidths[i] < -40) return
         const sPct = Math.max(-40, Math.min(160, ((0.98 - left / vw) / 0.3) * 100))
-        const sQ = Math.round(sPct)
+        const sQ = Math.round(sPct / 3) * 3
         if (sQ === cardPct[i]) return
         cardPct[i] = sQ
         const grad = `linear-gradient(90deg, #fff ${sQ - 34}%, ${ACCENT} ${sQ - 6}%, transparent ${sQ + 26}%)`
@@ -1131,6 +1210,104 @@ export function LandingPage() {
       <section className="lb-track" id="services" ref={trackRef} aria-label="Our services">
         <div className="lb-scene" ref={sceneRef}>
           <video ref={videoRef} muted playsInline preload="auto" poster={VIDEO_POSTER} />
+          {/* aesthetic labeling — editorial annotations + doodles over the footage */}
+          <div className="lb-vfx" ref={vfxRef} aria-hidden="true">
+            <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" focusable="false">
+              {/* registration plus-marks */}
+              <path d="M204 284 h34 M221 267 v34" />
+              <path d="M1651 216 h34 M1668 199 v34" />
+              <path d="M885 534 h34 M902 517 v34" />
+              {/* shot 01 — stacker */}
+              <g className="lb-draw dw-a2">
+                <path d="M1272 168 V212" pathLength="1" />
+              </g>
+              <circle className="dt-a2" cx="1272" cy="222" r="5" />
+              <g className="lb-draw dw-a4">
+                <path d="M372 588 H436 L512 642" pathLength="1" />
+              </g>
+              <circle className="dt-a4" cx="522" cy="650" r="5" />
+              {/* shot 02 — transload */}
+              <g className="lb-draw dw-b5">
+                <path d="M1680 168 V548" pathLength="1" />
+              </g>
+              <circle className="dt-b5" cx="1680" cy="560" r="5" />
+              <path className="lb-ambdash" d="M265 498 V786" />
+              <circle className="dt-b6" cx="265" cy="800" r="5" />
+              {/* shot 03 — road leg */}
+              <g className="lb-draw dw-c7">
+                <path d="M806 190 V276" pathLength="1" />
+              </g>
+              <circle className="dt-c7" cx="806" cy="288" r="5" />
+              <g className="lb-draw dw-c8">
+                <path d="M1270 352 H1716" pathLength="1" />
+              </g>
+              <g className="lb-draw dw-c8h">
+                <path d="M1692 338 L1716 352 L1692 366" pathLength="1" />
+              </g>
+            </svg>
+
+            {/* persistent HUD */}
+            <div className="lb-al al-hud" style={{ left: '12%', top: '11%' }}>
+              <p className="lb-alt">
+                <span className="lb-huddot" />
+                LIVE — GT-4 TERMINAL
+              </p>
+              <p className="lb-ald">
+                <span className="lb-seq lb-seq1">SEQ 01 — STACKING</span>
+                <span className="lb-seq lb-seq2">SEQ 02 — TRANSLOAD</span>
+                <span className="lb-seq lb-seq3">SEQ 03 — ROAD LEG</span>
+              </p>
+            </div>
+
+            {/* persistent yard tag on the dark floor */}
+            <div className="lb-al lb-white al-fl" style={{ left: '7%', top: '83%' }}>
+              <p className="lb-alt">
+                <i>YD</i>YARD GRID — ROW B / 04
+              </p>
+              <p className="lb-ald">Every slot on record</p>
+            </div>
+
+            {/* shot 01 — reach stacker */}
+            <div className="lb-al al-a2" style={{ left: '66.4%', top: '8.5%' }}>
+              <p className="lb-alt">
+                <i>01</i>LIFT 26.5 T — 40&#39; HC
+              </p>
+              <p className="lb-ald">Payload 26,500 kg · Tare 3,880</p>
+            </div>
+            <div className="lb-al al-a4" style={{ left: '10%', top: '47%' }}>
+              <p className="lb-alt">
+                <i>02</i>RS-45 STACKER
+              </p>
+              <p className="lb-ald">Max lift 45,000 kg</p>
+            </div>
+
+            {/* shot 02 — transload */}
+            <div className="lb-al lb-right al-b5" style={{ right: '10%', top: '8.5%' }}>
+              <p className="lb-alt">
+                <i>03</i>HANDOFF — ROAD LEG
+              </p>
+              <p className="lb-ald">Chassis 40&#39; · 3 axle · Slot 07</p>
+            </div>
+            <div className="lb-al al-b6" style={{ left: '10%', top: '42%' }}>
+              <p className="lb-alt">
+                <i>04</i>40&#39; CHASSIS
+              </p>
+              <p className="lb-ald">3 axle — slide tandem</p>
+            </div>
+
+            {/* shot 03 — road leg */}
+            <div className="lb-al al-c7" style={{ left: '31.5%', top: '11%' }}>
+              <p className="lb-alt">
+                <i>05</i>GATE-OUT — 04:12 UTC
+              </p>
+              <p className="lb-ald">Manifest LB-2841 · POD pending</p>
+            </div>
+            <div className="lb-al al-c8" style={{ left: '66%', top: '26.5%' }}>
+              <p className="lb-alt">
+                <i>06</i>NEXT LEG — POD AT DOOR
+              </p>
+            </div>
+          </div>
           <div className="lb-letters" ref={lettersRef} aria-hidden="true">
             OUR SERVICES
           </div>
