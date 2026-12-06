@@ -109,12 +109,15 @@ const LG_CSS = `
 #lblogin .lbg-demo button{height:42px;border:1px solid rgba(20,19,17,.22);border-radius:999px;background:transparent;color:rgba(20,19,17,.72);font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:border-color .25s,color .25s,background-color .25s,transform .25s}
 #lblogin .lbg-demo button:hover{border-color:#f26522;color:#bd440b;background:rgba(242,101,34,.08);transform:translateY(-1px)}
 
-#lblogin .lbg-carrier{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 2px 2px;border:0;border-top:1px solid rgba(20,19,17,.14);background:none;color:rgba(20,19,17,.78);cursor:pointer;text-align:left;font-family:var(--font-mono),ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;transition:color .25s}
-#lblogin .lbg-carrier:hover{color:#bd440b}
-.lbg-carin{display:flex;align-items:center;gap:10px}
-.lbg-carin svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-#lblogin .lbg-carrier .lbg-car-a{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-#lblogin .lbg-carrier:hover .lbg-car-a{transform:translateX(4px)}
+#lblogin .lbg-haulwrap{margin-top:22px}
+#lblogin .lbg-haul{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:52px;padding:0 20px 0 22px;border:0;border-radius:999px;cursor:pointer;background:#141311;color:#fff;font-family:var(--font-mono),ui-monospace,monospace;font-weight:600;font-size:10px;letter-spacing:.11em;text-transform:uppercase;transition:background-color .25s,transform .25s,box-shadow .25s}
+#lblogin .lbg-haul:hover{background:#bd440b;transform:translateY(-1px);box-shadow:0 14px 30px -16px rgba(242,101,34,.6)}
+#lblogin .lbg-haul:active{transform:translateY(0)}
+.lbg-haulin{display:flex;align-items:center;gap:11px;min-width:0}
+.lbg-haulin svg{width:16px;height:16px;color:#f26522;flex-shrink:0;transition:color .25s}
+#lblogin .lbg-haul:hover .lbg-haulin svg{color:#fff}
+#lblogin .lbg-haul .lbg-haul-a{width:15px;height:15px;color:#fff;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#lblogin .lbg-haul:hover .lbg-haul-a{transform:translateX(4px)}
 
 /* ---------- footer ---------- */
 .lbg-foot{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 clamp(34px,5vw,62px) 34px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,19,17,.42)}
@@ -203,7 +206,7 @@ export function LoginView() {
 
       {/* chrome */}
       <header className="lbg-head lbg-ent" style={{ animationDelay: '0.05s' }}>
-        <LaneBookLogo height={34} tone="ink" />
+        <LaneBookLogo height={44} tone="ink" />
         <button type="button" className="lbg-back" onClick={() => navigate('landing')}>
           <span aria-hidden="true">&larr;</span> Back to site
         </button>
@@ -290,13 +293,16 @@ export function LoginView() {
             ))}
           </div>
 
-          <button type="button" className="lbg-carrier" onClick={() => navigate('apply-carrier')}>
-            <span className="lbg-carin">
-              <Truck aria-hidden="true" />
-              Haul with Lanebook — apply as a carrier
-            </span>
-            <ArrowRight className="lbg-car-a" aria-hidden="true" />
-          </button>
+          <div className="lbg-haulwrap">
+            <p className="lbg-div">New to Lanebook · Join the network</p>
+            <button type="button" className="lbg-haul" onClick={() => navigate('apply-carrier')}>
+              <span className="lbg-haulin">
+                <Truck aria-hidden="true" />
+                Haul with Lanebook — apply as a carrier
+              </span>
+              <ArrowRight className="lbg-haul-a" aria-hidden="true" />
+            </button>
+          </div>
         </section>
 
         {/* live feed chip */}
