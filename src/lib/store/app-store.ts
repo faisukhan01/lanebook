@@ -31,6 +31,13 @@ export interface AppState {
   reset: () => void
 }
 
+/** first page of each portal — where users land after login / session restore */
+export const HOME_PAGE: Record<SessionUser['role'], PortalPage> = {
+  ADMIN: 'overview',
+  CUSTOMER: 'dashboard',
+  CARRIER: 'loads',
+}
+
 export const useAppStore = create<AppState>((set) => ({
   user: null,
   page: 'landing',

@@ -145,8 +145,10 @@ function NotificationsBell() {
 function BrandBlock({ roleLabel }: { roleLabel: string }) {
   return (
     <div className="flex flex-col items-center px-4 pb-5 pt-6 text-center">
-      <LaneBookLogo fill tone="ink" wordFont="sans" animated className="px-1" />
-      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-1">
+      <div className="flex h-14 items-center justify-center">
+        <LaneBookLogo height={44} tone="ink" wordFont="sans" animated />
+      </div>
+      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-3 py-1">
         <span className="lb-live text-amber-500" aria-hidden="true" />
         <span className="text-[11px] font-semibold tracking-wide text-amber-800">{roleLabel}</span>
       </div>
@@ -156,7 +158,10 @@ function BrandBlock({ roleLabel }: { roleLabel: string }) {
 
 function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPage; onNavigate: (p: PortalPage) => void }) {
   return (
-    <nav className="lb-nav-stagger flex-1 space-y-1.5 overflow-y-auto px-3 py-4" aria-label="Portal navigation">
+    <nav
+      className="lb-nav-stagger flex-1 space-y-1.5 overflow-y-auto px-3 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      aria-label="Portal navigation"
+    >
       <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400">Workspace</p>
       {items.map((item) => {
         const active = page === item.page || (item.page === 'shipments' && page === 'shipment-detail')
@@ -168,25 +173,22 @@ function NavList({ items, page, onNavigate }: { items: NavItem[]; page: PortalPa
             className={cn(
               'group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-200',
               active
-                ? 'bg-gradient-to-r from-amber-500/15 via-amber-500/8 to-transparent text-stone-900 shadow-[inset_0_0_0_1px_rgb(245_158_11/0.22)]'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-lg shadow-amber-500/25'
                 : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-900',
             )}
           >
-            {active && (
-              <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-amber-400 to-amber-600 shadow-[0_0_8px_rgb(245_158_11/0.55)]" aria-hidden="true" />
-            )}
             <span
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-105',
                 active
-                  ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/30'
+                  ? 'bg-white text-amber-700 shadow-sm'
                   : 'bg-stone-100 text-stone-500 group-hover:bg-amber-100/80 group-hover:text-amber-700',
               )}
             >
               <item.icon className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-            {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />}
+            {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/90" aria-hidden="true" />}
             {item.badge && (
               <span className="ml-auto rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">{item.badge}</span>
             )}
@@ -301,7 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="hidden items-center gap-2.5 md:flex">
               <span className="h-5 w-1 rounded-full bg-gradient-to-b from-amber-400 to-amber-600" aria-hidden="true" />
-              <h2 className="text-sm font-semibold tracking-tight text-stone-800">{PAGE_TITLES[page]}</h2>
+              <h2 className="text-sm font-semibold tracking-tight text-stone-800">{PAGE_TITLES[page] ?? 'Portal'}</h2>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

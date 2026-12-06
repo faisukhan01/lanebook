@@ -23,6 +23,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState, PageHeader, RouteLine, StatusBadge, StatCard, fmtDateTime, fmtMoney } from '@/components/lanebook/shared'
+import { ChartCard, PortalDonutChart, PortalTrendChart, statusDistribution, weeklySeries } from '@/components/lanebook/portal-charts'
 import { ShipmentDocumentsCard } from '@/components/lanebook/shipment-docs'
 import { api, ApiClientError } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
@@ -44,7 +45,7 @@ import {
   Truck,
   XCircle,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -116,6 +117,11 @@ export function CustomerDashboard() {
   const active = (shipments ?? []).filter((s) => !['DELIVERED', 'POD_RECEIVED', 'CANCELLED'].includes(s.status))
   const inReview = (quotes ?? []).filter((q) => ['SUBMITTED', 'QUOTED'].includes(q.status))
   const delivered = (shipments ?? []).filter((s) => ['DELIVERED', 'POD_RECEIVED'].includes(s.status))
+  const activitySeries = useMemo(
+    () => weeklySeries(shipments ?? [], (s) => s.createdAt, () => 1),
+    [shipments],
+  )
+  const quoteDist = useMemo(() => statusDistribution(quotes ?? [], (q) => q.status), [quotes])
 
   return (
     <div className="space-y-6">
@@ -139,6 +145,15 @@ export function CustomerDashboard() {
           icon={Package}
           hint="Customer-side total"
         />
+      </div>
+
+      <div className="lb-stagger grid gap-5 lg:grid-cols-5">
+        <ChartCard title="Booking activity" hint="Shipments booked per week — last 8 weeks" className="lg:col-span-3">
+          <PortalTrendChart data={activitySeries} ariaLabel="Shipment booking activity for the last 8 weeks" />
+        </ChartCard>
+        <ChartCard title="Quote outcomes" hint="Every quote by status" className="lg:col-span-2">
+          <PortalDonutChart data={quoteDist} ariaLabel="Quotes by status" />
+        </ChartCard>
       </div>
 
       <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">

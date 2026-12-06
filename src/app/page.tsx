@@ -17,7 +17,7 @@ import {
 import { LandingPage } from '@/components/lanebook/landing'
 import { LoginView } from '@/components/lanebook/login-view'
 import { api, type SessionUser } from '@/lib/api-client'
-import { useAppStore } from '@/lib/store/app-store'
+import { HOME_PAGE, useAppStore } from '@/lib/store/app-store'
 import { Toaster } from '@/components/ui/sonner'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
@@ -93,6 +93,7 @@ function SessionGate() {
   const authChecked = useAppStore((s) => s.authChecked)
   const setUser = useAppStore((s) => s.setUser)
   const setAuthChecked = useAppStore((s) => s.setAuthChecked)
+  const navigate = useAppStore((s) => s.navigate)
 
   useQuery({
     queryKey: ['session'],
@@ -100,6 +101,11 @@ function SessionGate() {
       try {
         const data = await api<{ user: SessionUser | null }>('/auth/me')
         setUser(data.user)
+        // session restored while sitting on a public page → jump into the role's portal home
+        if (data.user) {
+          const current = useAppStore.getState().page
+          if (current === 'landing' || current === 'login') navigate(HOME_PAGE[data.user.role])
+        }
       } catch {
         setUser(null)
       } finally {

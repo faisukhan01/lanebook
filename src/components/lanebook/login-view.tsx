@@ -11,7 +11,7 @@
  */
 
 import { api, ApiClientError, type SessionUser } from '@/lib/api-client'
-import { useAppStore } from '@/lib/store/app-store'
+import { HOME_PAGE, useAppStore } from '@/lib/store/app-store'
 import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -165,6 +165,7 @@ export function LoginView() {
       api<{ user: SessionUser }>('/auth/login', { method: 'POST', json: input }),
     onSuccess: (data) => {
       setUser(data.user)
+      navigate(HOME_PAGE[data.user.role])
       toast.success(`Welcome back, ${data.user.name}`)
     },
     onError: (error) => {

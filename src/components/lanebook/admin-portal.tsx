@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState, PageHeader, RouteLine, StatusBadge, StatCard, fmtDateTime, fmtMoney } from '@/components/lanebook/shared'
+import { ChartCard, PortalDonutChart, PortalTrendChart, statusDistribution, weeklySeries } from '@/components/lanebook/portal-charts'
 import { api, ApiClientError } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -88,6 +89,16 @@ export function AdminOverview() {
     queryFn: () => api<Overview>('/admin/overview'),
     refetchInterval: 30_000,
   })
+  const { data: shipments } = useQuery({
+    queryKey: ['shipments'],
+    queryFn: () => api<ShipmentRow[]>('/shipments'),
+  })
+
+  const revenueSeries = useMemo(
+    () => weeklySeries(shipments ?? [], (s) => s.createdAt, (s) => Number(s.customerRate ?? 0)),
+    [shipments],
+  )
+  const fleetDist = useMemo(() => statusDistribution(shipments ?? [], (s) => s.status), [shipments])
 
   if (isLoading || !data) {
     return (
@@ -116,6 +127,15 @@ export function AdminOverview() {
       <div className="lb-stagger grid gap-4 sm:grid-cols-2">
         <StatCard label="Revenue booked" value={fmtMoney(data.revenue.booked)} icon={CircleDollarSign} hint="All non-cancelled shipments" />
         <StatCard label="Revenue delivered" value={fmtMoney(data.revenue.delivered)} icon={CircleDollarSign} hint="Delivered + POD filed" />
+      </div>
+
+      <div className="lb-stagger grid gap-5 lg:grid-cols-5">
+        <ChartCard title="Revenue trend" hint="Booked revenue per week — last 8 weeks" className="lg:col-span-3">
+          <PortalTrendChart data={revenueSeries} formatter={(v) => fmtMoney(v)} ariaLabel="Revenue trend for the last 8 weeks" />
+        </ChartCard>
+        <ChartCard title="Fleet status" hint="Every shipment by lifecycle stage" className="lg:col-span-2">
+          <PortalDonutChart data={fleetDist} ariaLabel="Shipments by status" />
+        </ChartCard>
       </div>
 
       <div className="lb-stagger grid gap-5 lg:grid-cols-2">

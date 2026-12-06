@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState, PageHeader, RouteLine, StatusBadge, StatCard, fmtDate, fmtDateTime, fmtMoney } from '@/components/lanebook/shared'
+import { ChartCard, PortalDonutChart, PortalTrendChart, statusDistribution, weeklySeries } from '@/components/lanebook/portal-charts'
 import { api, ApiClientError } from '@/lib/api-client'
 import { useAppStore } from '@/lib/store/app-store'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -103,6 +104,8 @@ export function CarrierLoads() {
 
   const active = (shipments ?? []).filter((s) => !['DELIVERED', 'POD_RECEIVED', 'CANCELLED'].includes(s.status))
   const tracking = (shipments ?? []).filter((s) => s.lastPingAt)
+  const loadSeries = useMemo(() => weeklySeries(shipments ?? [], (s) => s.createdAt, () => 1), [shipments])
+  const loadDist = useMemo(() => statusDistribution(shipments ?? [], (s) => s.status), [shipments])
 
   if (isLoading) {
     return (
@@ -120,6 +123,15 @@ export function CarrierLoads() {
         <StatCard label="Active loads" value={active.length} icon={Truck} hint="Dispatched → in transit" />
         <StatCard label="Reporting GPS" value={tracking.length} icon={MapPinned} hint="Device pings flowing" />
         <StatCard label="Total assigned" value={(shipments ?? []).length} icon={Boxes} hint="All time" />
+      </div>
+
+      <div className="lb-stagger grid gap-5 lg:grid-cols-5">
+        <ChartCard title="Load volume" hint="Loads assigned per week — last 8 weeks" className="lg:col-span-3">
+          <PortalTrendChart data={loadSeries} ariaLabel="Load volume for the last 8 weeks" />
+        </ChartCard>
+        <ChartCard title="Load status" hint="Your freight by lifecycle stage" className="lg:col-span-2">
+          <PortalDonutChart data={loadDist} ariaLabel="Loads by status" />
+        </ChartCard>
       </div>
 
       <Card className="lb-panel border-stone-200/80 bg-white/85 shadow-none">
