@@ -4,10 +4,11 @@
  * LaneBook sign-in — the quiet door.
  *
  * Simple premium editorial: warm paper sheet, hairline frame, Barlow
- * Condensed display type, IBM Plex Mono labels and the amber accent —
+ * Condensed display type, IBM Plex Mono labels and the #f26522 accent —
  * the same language as the landing page. One clean white panel carries
- * the form; a small keyline-framed live feed keeps the freight texture.
- * No tilt, no orbs, no glare — just type, hairlines and light.
+ * the form. The old live-feed video is gone; its slot now carries the
+ * "Haul with Lanebook" key — a physical 3D call to action floating on
+ * a dark stage with a sheen sweep and a driving route dot.
  */
 
 import { api, ApiClientError, type SessionUser } from '@/lib/api-client'
@@ -16,7 +17,7 @@ import { LaneBookLogo } from '@/components/lanebook/brand-logo'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ArrowRight, Loader2, Truck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 const DEMO_ACCOUNTS = [
   { label: 'Ops', email: 'admin@lanebook.io', password: 'Lanebook!2025' },
@@ -52,7 +53,7 @@ const LG_CSS = `
 .lbg-back:hover{border-color:rgba(189,68,11,.6);color:#bd440b;background:rgba(242,101,34,.07)}
 
 /* ---------- main grid ---------- */
-.lbg-main{position:relative;z-index:1;flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(10px,2.5vh,26px) clamp(34px,5vw,62px) clamp(30px,4vh,44px);display:grid;grid-template-columns:1.08fr .92fr;grid-template-rows:1fr auto;grid-template-areas:'copy panel' 'media panel';gap:clamp(26px,3.5vw,52px);align-items:start}
+.lbg-main{position:relative;z-index:1;flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(10px,2.5vh,26px) clamp(34px,5vw,62px) clamp(30px,4vh,44px);display:grid;grid-template-columns:1.08fr .92fr;grid-template-rows:1fr auto;grid-template-areas:'copy panel' 'cta panel';gap:clamp(26px,3.5vw,52px);align-items:start}
 
 .lbg-copy{grid-area:copy}
 .lbg-kicker{display:inline-flex;align-items:center;gap:13px;font-family:var(--font-mono),ui-monospace,monospace;font-size:11px;line-height:1;letter-spacing:.26em;text-transform:uppercase;color:#bd440b}
@@ -64,19 +65,41 @@ const LG_CSS = `
 @keyframes lbg-rule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .lbg-lede{margin-top:20px;max-width:430px;font-size:clamp(14.5px,1.15vw,16.5px);line-height:1.62;color:rgba(20,19,17,.62)}
 
-/* ---------- live feed chip ---------- */
-.lbg-media{grid-area:media;max-width:460px}
-.lbg-vframe{position:relative;aspect-ratio:16/9;overflow:hidden;background:#141210;border:1px solid rgba(20,19,17,.35)}
-.lbg-vframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.lbg-vframe::after{content:'';position:absolute;inset:10px;border:1px solid rgba(255,255,255,.34);pointer-events:none}
+/* ---------- 3D haul key ---------- */
+.lbg-cta3d{grid-area:cta;max-width:460px;width:100%}
+.lbg-cta-stage{position:relative;overflow:hidden;background:#141210;border:1px solid rgba(20,19,17,.35);padding:clamp(26px,3vw,38px) clamp(22px,2.6vw,32px) clamp(24px,2.6vw,30px);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.lbg-cta-stage::before{content:'';position:absolute;inset:10px;border:1px solid rgba(255,255,255,.16);pointer-events:none;z-index:1}
+.lbg-cta-stage::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 74% at 50% 30%,rgba(242,101,34,.2),transparent 62%),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px);pointer-events:none}
 .lbg-scan{position:absolute;inset:0;z-index:1;pointer-events:none;animation:lbg-scan-m 7.5s linear 1.2s infinite}
-.lbg-scan::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(242,101,34,.6) 50%,transparent 100%)}
+.lbg-scan::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(242,101,34,.55) 50%,transparent 100%)}
 @keyframes lbg-scan-m{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
-.lbg-vcap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.55)}
-.lbg-vlive{display:inline-flex;align-items:center;gap:9px;color:rgba(20,19,17,.78)}
+.lbg-cta-cap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .lbg-dot{width:7px;height:7px;border-radius:50%;background:#f26522;box-shadow:0 0 0 0 rgba(242,101,34,.5);animation:lbg-pulse 2.2s ease-out infinite;flex-shrink:0}
 @keyframes lbg-pulse{0%{box-shadow:0 0 0 0 rgba(242,101,34,.5)}70%{box-shadow:0 0 0 8px rgba(242,101,34,0)}100%{box-shadow:0 0 0 0 rgba(242,101,34,0)}}
-.lbg-meta{margin-top:18px;display:flex;flex-direction:column;gap:9px;border-top:1px solid rgba(20,19,17,.14);padding-top:14px}
+
+/* the key itself — physical, pressable, sheen-swept */
+#lblogin .lbg-cta3d-btn{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:360px;height:74px;border:0;cursor:pointer;border-radius:20px;color:#fff;font-family:var(--font-mono),ui-monospace,monospace;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(180deg,#f8894f 0%,#f26522 52%,#e4520d 100%);box-shadow:0 8px 0 0 #a63a08,0 26px 46px -14px rgba(242,101,34,.55),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(122,42,6,.55);transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .16s;overflow:hidden;translate:0 0;animation:lbg-float 3.6s ease-in-out infinite}
+#lblogin .lbg-cta3d-btn:hover{transform:translateY(-3px);box-shadow:0 11px 0 0 #a63a08,0 36px 58px -14px rgba(242,101,34,.65),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(122,42,6,.55)}
+#lblogin .lbg-cta3d-btn:active{transform:translateY(5px);box-shadow:0 3px 0 0 #a63a08,0 14px 26px -10px rgba(242,101,34,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(122,42,6,.5);transition-duration:.06s}
+@keyframes lbg-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+#lblogin .lbg-cta3d-btn::before{content:'';position:absolute;top:3px;left:3px;right:3px;height:46%;border-radius:16px 16px 999px 999px/16px 16px 26px 26px;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.05));pointer-events:none}
+#lblogin .lbg-cta3d-btn::after{content:'';position:absolute;top:-40%;bottom:-40%;left:-70%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);animation:lbg-sheen 3.8s cubic-bezier(.45,0,.25,1) 1.4s infinite;pointer-events:none}
+@keyframes lbg-sheen{0%{left:-70%}52%,100%{left:150%}}
+.lbg-cta-trk{width:26px;height:26px;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(122,42,6,.55));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+#lblogin .lbg-cta3d-btn:hover .lbg-cta-trk{transform:translateX(7px)}
+.lbg-cta-arrow{width:16px;height:16px;flex-shrink:0;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#lblogin .lbg-cta3d-btn:hover .lbg-cta-arrow{transform:translateX(4px)}
+
+/* route strip + chips on the stage */
+.lbg-cta-route{position:relative;z-index:1;width:min(340px,92%);height:14px}
+.lbg-cta-route::before{content:'';position:absolute;left:0;right:0;top:6px;border-top:2px dashed rgba(255,255,255,.26)}
+.lbg-cta-route::after{content:'';position:absolute;top:2px;left:-4%;width:9px;height:9px;border-radius:50%;background:#f4824c;box-shadow:0 0 12px rgba(242,101,34,.95);animation:lbg-drive 3.4s linear infinite}
+@keyframes lbg-drive{0%{left:-4%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
+.lbg-cta-sub{position:relative;z-index:1;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:1.7}
+.lbg-cta-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lbg-cta-chips span{display:inline-flex;align-items:center;height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.05);font-family:var(--font-mono),ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+
+.lbg-meta{margin-top:16px;display:flex;flex-direction:column;gap:9px;border-top:1px solid rgba(20,19,17,.14);padding-top:14px}
 .lbg-meta p{margin:0;display:flex;justify-content:space-between;gap:18px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:rgba(20,19,17,.5)}
 .lbg-meta p b{font-weight:400;color:rgba(20,19,17,.78)}
 
@@ -90,9 +113,9 @@ const LG_CSS = `
 .lbg-sub{margin-top:12px;font-size:14px;line-height:1.55;color:rgba(20,19,17,.6)}
 
 .lbg-form{margin-top:26px;display:flex;flex-direction:column;gap:20px}
-.lbg-field label{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,19,17,.5);margin-bottom:6px}
-#lblogin .lbg-input{width:100%;height:46px;border:0;border-bottom:1px solid #ddd6c7;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15.5px;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
-#lblogin .lbg-input::placeholder{color:rgba(20,19,17,.3)}
+.lbg-field label{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.85);margin-bottom:7px}
+#lblogin .lbg-input{width:100%;height:46px;border:0;border-bottom:1px solid #cfc7b2;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15.5px;font-weight:500;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
+#lblogin .lbg-input::placeholder{color:rgba(20,19,17,.5)}
 #lblogin .lbg-input:focus{outline:none;border-bottom-color:#f26522;box-shadow:0 1px 0 0 rgba(242,101,34,.5)}
 
 #lblogin .lbg-btn{position:relative;margin-top:4px;width:100%;height:50px;border:0;border-radius:999px;cursor:pointer;background:#f26522;color:#fff;font-family:var(--font-mono),ui-monospace,monospace;font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;transition:background-color .25s,transform .25s,opacity .25s}
@@ -109,16 +132,6 @@ const LG_CSS = `
 #lblogin .lbg-demo button{height:42px;border:1px solid rgba(20,19,17,.22);border-radius:999px;background:transparent;color:rgba(20,19,17,.72);font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:border-color .25s,color .25s,background-color .25s,transform .25s}
 #lblogin .lbg-demo button:hover{border-color:#f26522;color:#bd440b;background:rgba(242,101,34,.08);transform:translateY(-1px)}
 
-#lblogin .lbg-haulwrap{margin-top:22px}
-#lblogin .lbg-haul{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:52px;padding:0 20px 0 22px;border:0;border-radius:999px;cursor:pointer;background:#141311;color:#fff;font-family:var(--font-mono),ui-monospace,monospace;font-weight:600;font-size:10px;letter-spacing:.11em;text-transform:uppercase;transition:background-color .25s,transform .25s,box-shadow .25s}
-#lblogin .lbg-haul:hover{background:#bd440b;transform:translateY(-1px);box-shadow:0 14px 30px -16px rgba(242,101,34,.6)}
-#lblogin .lbg-haul:active{transform:translateY(0)}
-.lbg-haulin{display:flex;align-items:center;gap:11px;min-width:0}
-.lbg-haulin svg{width:16px;height:16px;color:#f26522;flex-shrink:0;transition:color .25s}
-#lblogin .lbg-haul:hover .lbg-haulin svg{color:#fff}
-#lblogin .lbg-haul .lbg-haul-a{width:15px;height:15px;color:#fff;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-#lblogin .lbg-haul:hover .lbg-haul-a{transform:translateX(4px)}
-
 /* ---------- footer ---------- */
 .lbg-foot{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 clamp(34px,5vw,62px) 34px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,19,17,.42)}
 
@@ -128,9 +141,9 @@ const LG_CSS = `
 
 /* ---------- responsive ---------- */
 @media (max-width:1020px){
-  .lbg-main{grid-template-columns:1fr;grid-template-areas:'copy' 'panel' 'media';gap:30px}
+  .lbg-main{grid-template-columns:1fr;grid-template-areas:'copy' 'panel' 'cta';gap:30px}
   .lbg-panel{max-width:520px;justify-self:start}
-  .lbg-media{max-width:520px}
+  .lbg-cta3d{max-width:520px}
   .lbg-lede{max-width:520px}
 }
 @media (max-width:600px){
@@ -153,15 +166,6 @@ export function LoginView() {
   const navigate = useAppStore((s) => s.navigate)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-
-  // respect reduced motion: park the looping feed
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      const v = document.querySelector<HTMLVideoElement>('#lblogin .lbg-vframe video')
-      v?.pause()
-    }
-  }, [])
 
   const login = useMutation({
     mutationFn: (input: { email: string; password: string }) =>
@@ -292,42 +296,35 @@ export function LoginView() {
               </button>
             ))}
           </div>
-
-          <div className="lbg-haulwrap">
-            <p className="lbg-div">New to Lanebook · Join the network</p>
-            <button type="button" className="lbg-haul" onClick={() => navigate('apply-carrier')}>
-              <span className="lbg-haulin">
-                <Truck aria-hidden="true" />
-                Haul with Lanebook — apply as a carrier
-              </span>
-              <ArrowRight className="lbg-haul-a" aria-hidden="true" />
-            </button>
-          </div>
         </section>
 
-        {/* live feed chip */}
-        <div className="lbg-media lbg-ent" style={{ animationDelay: '0.5s' }} aria-hidden="true">
-          <div className="lbg-vframe">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/videos/hero-poster.jpg"
+        {/* haul key — the 3D CTA where the live feed used to live */}
+        <div className="lbg-cta3d lbg-ent" style={{ animationDelay: '0.5s' }}>
+          <div className="lbg-cta-stage">
+            <p className="lbg-cta-cap">
+              <span className="lbg-dot" aria-hidden="true" />
+              Carriers wanted — join the network
+            </p>
+            <button
+              type="button"
+              className="lbg-cta3d-btn"
+              onClick={() => navigate('apply-carrier')}
+              aria-label="Haul with Lanebook — apply as a carrier"
             >
-              <source src="/videos/hero-day.mp4" type="video/mp4" />
-            </video>
+              <Truck aria-hidden="true" className="lbg-cta-trk" />
+              <span>Haul with Lanebook</span>
+              <ArrowRight aria-hidden="true" className="lbg-cta-arrow" />
+            </button>
+            <div className="lbg-cta-route" aria-hidden="true" />
+            <p className="lbg-cta-sub">Apply as a carrier · 2-minute form · Ops-verified onboarding</p>
+            <div className="lbg-cta-chips" aria-hidden="true">
+              <span>1-click tenders</span>
+              <span>48h review</span>
+              <span>Weekly settlements</span>
+            </div>
             <div className="lbg-scan" aria-hidden="true" />
           </div>
-          <div className="lbg-vcap">
-            <span className="lbg-vlive">
-              <span className="lbg-dot" />
-              Live feed — M-2 interchange
-            </span>
-            <span>CAM 07 · DAYLIGHT</span>
-          </div>
-          <div className="lbg-meta">
+          <div className="lbg-meta" aria-hidden="true">
             <p>
               <span>Session</span>
               <b>Encrypted · JWT / TLS</b>

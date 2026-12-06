@@ -84,13 +84,14 @@ const LA_CSS = `
 /* ---------- form ---------- */
 .lba-form{margin-top:24px;display:flex;flex-direction:column;gap:22px}
 .lba-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
-.lba-field label{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(20,19,17,.5);margin-bottom:6px}
-#lbapply .lba-input{width:100%;height:44px;border:0;border-bottom:1px solid #ddd6c7;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15.5px;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
-#lbapply .lba-input::placeholder{color:rgba(20,19,17,.3)}
+.lba-field label{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.85);margin-bottom:7px}
+.lba-field label b{font-weight:600;color:#bd440b}
+#lbapply .lba-input{width:100%;height:44px;border:0;border-bottom:1px solid #cfc7b2;background:transparent;padding:0 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15.5px;font-weight:500;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
+#lbapply .lba-input::placeholder{color:rgba(20,19,17,.52)}
 #lbapply .lba-input:focus{outline:none;border-bottom-color:#f26522;box-shadow:0 1px 0 0 rgba(242,101,34,.5)}
 .lba-fieldwide{grid-column:1/-1}
-#lbapply .lba-area{width:100%;min-height:64px;resize:vertical;border:0;border-bottom:1px solid #ddd6c7;background:transparent;padding:8px 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15px;line-height:1.5;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
-#lbapply .lba-area::placeholder{color:rgba(20,19,17,.3)}
+#lbapply .lba-area{width:100%;min-height:64px;resize:vertical;border:0;border-bottom:1px solid #cfc7b2;background:transparent;padding:8px 2px;font-family:var(--font-body),system-ui,sans-serif;font-size:15px;line-height:1.5;font-weight:500;color:#141311;transition:border-color .25s,box-shadow .25s;border-radius:0}
+#lbapply .lba-area::placeholder{color:rgba(20,19,17,.52)}
 #lbapply .lba-area:focus{outline:none;border-bottom-color:#f26522;box-shadow:0 1px 0 0 rgba(242,101,34,.5)}
 
 /* ---------- documents ---------- */
@@ -98,8 +99,8 @@ const LA_CSS = `
 #lbapply .lba-doc{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 16px;border:1px dashed rgba(20,19,17,.32);border-radius:2px;background:transparent;cursor:pointer;text-align:left;transition:border-color .25s,background-color .25s,transform .25s}
 #lbapply .lba-doc:hover{border-color:#f26522;background:rgba(242,101,34,.05);transform:translateY(-1px)}
 .lba-docname{min-width:0}
-.lba-docname .t{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.78)}
-.lba-docname .h{display:block;margin-top:4px;font-size:11.5px;line-height:1.4;color:rgba(20,19,17,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lba-docname .t{display:block;font-family:var(--font-mono),ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.9)}
+.lba-docname .h{display:block;margin-top:4px;font-size:11.5px;line-height:1.4;color:rgba(20,19,17,.58);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lba-docname .h.lba-hasfile{color:#047857}
 .lba-docact{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#bd440b;flex-shrink:0}
 .lba-docact svg{width:13px;height:13px}
@@ -115,7 +116,7 @@ const LA_CSS = `
 #lbapply .lba-btn:hover:not(:disabled) .lba-btnin svg{transform:translateX(4px)}
 .lba-spin{animation:lba-rot 1s linear infinite}
 @keyframes lba-rot{to{transform:rotate(360deg)}}
-.lba-fine{margin:2px 0 0;text-align:center;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.14em;line-height:1.8;text-transform:uppercase;color:rgba(20,19,17,.4)}
+.lba-fine{margin:2px 0 0;text-align:center;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.14em;line-height:1.8;text-transform:uppercase;color:rgba(20,19,17,.55)}
 
 /* ---------- done state ---------- */
 .lba-done-ic{display:flex;height:46px;width:46px;align-items:center;justify-content:center;border-radius:50%;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);color:#047857}
@@ -349,7 +350,7 @@ export function CarrierApplyView() {
           <form className="lba-form" onSubmit={submit}>
             <div className="lba-grid">
               <div className="lba-field">
-                <label htmlFor="ca-legalName">Legal company name *</label>
+                <label htmlFor="ca-legalName">Legal company name <b>*</b></label>
                 <input
                   id="ca-legalName"
                   className="lba-input"
@@ -369,7 +370,7 @@ export function CarrierApplyView() {
                 />
               </div>
               <div className="lba-field">
-                <label htmlFor="ca-mcNumber">MC number *</label>
+                <label htmlFor="ca-mcNumber">MC number <b>*</b></label>
                 <input
                   id="ca-mcNumber"
                   className="lba-input"
@@ -391,7 +392,7 @@ export function CarrierApplyView() {
                 />
               </div>
               <div className="lba-field">
-                <label htmlFor="ca-email">Dispatch email *</label>
+                <label htmlFor="ca-email">Dispatch email <b>*</b></label>
                 <input
                   id="ca-email"
                   className="lba-input"
@@ -403,7 +404,7 @@ export function CarrierApplyView() {
                 />
               </div>
               <div className="lba-field">
-                <label htmlFor="ca-phone">Phone *</label>
+                <label htmlFor="ca-phone">Phone <b>*</b></label>
                 <input
                   id="ca-phone"
                   className="lba-input"
@@ -413,7 +414,7 @@ export function CarrierApplyView() {
                 />
               </div>
               <div className="lba-field">
-                <label htmlFor="ca-city">City *</label>
+                <label htmlFor="ca-city">City <b>*</b></label>
                 <input
                   id="ca-city"
                   className="lba-input"
@@ -423,7 +424,7 @@ export function CarrierApplyView() {
                 />
               </div>
               <div className="lba-field">
-                <label htmlFor="ca-state">State *</label>
+                <label htmlFor="ca-state">State <b>*</b></label>
                 <input
                   id="ca-state"
                   className="lba-input"
