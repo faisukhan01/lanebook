@@ -7,8 +7,8 @@
  * Condensed display type, IBM Plex Mono labels and the #f26522 accent —
  * the same language as the landing page. One clean white panel carries
  * the form. The old live-feed video is gone; its slot now carries the
- * "Haul with Lanebook" key — a physical 3D call to action floating on
- * a dark stage with a sheen sweep and a driving route dot.
+ * "Haul with Lanebook" key — a physical 3D call to action with a sheen
+ * sweep and a driving route dot, right on the warm paper sheet.
  */
 
 import { api, ApiClientError, type SessionUser } from '@/lib/api-client'
@@ -67,13 +67,8 @@ const LG_CSS = `
 
 /* ---------- 3D haul key ---------- */
 .lbg-cta3d{grid-area:cta;max-width:460px;width:100%}
-.lbg-cta-stage{position:relative;overflow:hidden;background:#141210;border:1px solid rgba(20,19,17,.35);padding:clamp(26px,3vw,38px) clamp(22px,2.6vw,32px) clamp(24px,2.6vw,30px);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-.lbg-cta-stage::before{content:'';position:absolute;inset:10px;border:1px solid rgba(255,255,255,.16);pointer-events:none;z-index:1}
-.lbg-cta-stage::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 74% at 50% 30%,rgba(242,101,34,.2),transparent 62%),repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 44px);pointer-events:none}
-.lbg-scan{position:absolute;inset:0;z-index:1;pointer-events:none;animation:lbg-scan-m 7.5s linear 1.2s infinite}
-.lbg-scan::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0,rgba(242,101,34,.55) 50%,transparent 100%)}
-@keyframes lbg-scan-m{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
-.lbg-cta-cap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.lbg-cta-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.lbg-cta-cap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(20,19,17,.62)}
 .lbg-dot{width:7px;height:7px;border-radius:50%;background:#f26522;box-shadow:0 0 0 0 rgba(242,101,34,.5);animation:lbg-pulse 2.2s ease-out infinite;flex-shrink:0}
 @keyframes lbg-pulse{0%{box-shadow:0 0 0 0 rgba(242,101,34,.5)}70%{box-shadow:0 0 0 8px rgba(242,101,34,0)}100%{box-shadow:0 0 0 0 rgba(242,101,34,0)}}
 
@@ -90,14 +85,14 @@ const LG_CSS = `
 .lbg-cta-arrow{width:16px;height:16px;flex-shrink:0;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 #lblogin .lbg-cta3d-btn:hover .lbg-cta-arrow{transform:translateX(4px)}
 
-/* route strip + chips on the stage */
+/* route strip + chips on the sheet */
 .lbg-cta-route{position:relative;z-index:1;width:min(340px,92%);height:14px}
-.lbg-cta-route::before{content:'';position:absolute;left:0;right:0;top:6px;border-top:2px dashed rgba(255,255,255,.26)}
+.lbg-cta-route::before{content:'';position:absolute;left:0;right:0;top:6px;border-top:2px dashed rgba(20,19,17,.3)}
 .lbg-cta-route::after{content:'';position:absolute;top:2px;left:-4%;width:9px;height:9px;border-radius:50%;background:#f4824c;box-shadow:0 0 12px rgba(242,101,34,.95);animation:lbg-drive 3.4s linear infinite}
 @keyframes lbg-drive{0%{left:-4%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:100%;opacity:0}}
-.lbg-cta-sub{position:relative;z-index:1;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:1.7}
+.lbg-cta-sub{position:relative;z-index:1;margin:0;font-family:var(--font-mono),ui-monospace,monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(20,19,17,.55);line-height:1.7}
 .lbg-cta-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.lbg-cta-chips span{display:inline-flex;align-items:center;height:26px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.05);font-family:var(--font-mono),ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.lbg-cta-chips span{display:inline-flex;align-items:center;height:26px;padding:0 12px;border:1px solid rgba(20,19,17,.2);border-radius:999px;background:transparent;font-family:var(--font-mono),ui-monospace,monospace;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(20,19,17,.66)}
 
 .lbg-meta{margin-top:16px;display:flex;flex-direction:column;gap:9px;border-top:1px solid rgba(20,19,17,.14);padding-top:14px}
 .lbg-meta p{margin:0;display:flex;justify-content:space-between;gap:18px;font-family:var(--font-mono),ui-monospace,monospace;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:rgba(20,19,17,.5)}
@@ -322,7 +317,6 @@ export function LoginView() {
               <span>48h review</span>
               <span>Weekly settlements</span>
             </div>
-            <div className="lbg-scan" aria-hidden="true" />
           </div>
           <div className="lbg-meta" aria-hidden="true">
             <p>
