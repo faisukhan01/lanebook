@@ -142,15 +142,11 @@ function NotificationsBell() {
 
 // ── Shared nav bits ──────────────────────────────────────────
 
-function BrandBlock({ roleLabel }: { roleLabel: string }) {
+function BrandBlock() {
   return (
-    <div className="flex flex-col items-center px-4 pb-5 pt-6 text-center">
+    <div className="relative flex items-center justify-center px-4 pb-5 pt-6">
       <div className="flex h-14 items-center justify-center">
         <LaneBookLogo height={44} tone="ink" wordFont="sans" animated />
-      </div>
-      <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-gradient-to-r from-brand-50 to-brand-50 px-3 py-1">
-        <span className="lb-live text-brand-500" aria-hidden="true" />
-        <span className="text-[11px] font-semibold tracking-wide text-brand-800">{roleLabel}</span>
       </div>
     </div>
   )
@@ -251,7 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar — light, warm, branded */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-stone-200/80 bg-white/85 backdrop-blur md:flex">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-brand-100/50 via-brand-50/30 to-transparent" />
-        <BrandBlock roleLabel={roleLabel} />
+        <BrandBlock />
         <Separator className="bg-gradient-to-r from-transparent via-stone-200 to-transparent" />
         <NavList items={items} page={page} onNavigate={go} />
         <SidebarFooter />
@@ -272,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <SheetHeader className="border-b border-stone-100 px-0 pb-4 pt-5">
                   <SheetTitle asChild>
                     <div>
-                      <BrandBlock roleLabel={roleLabel} />
+                      <BrandBlock />
                     </div>
                   </SheetTitle>
                 </SheetHeader>
